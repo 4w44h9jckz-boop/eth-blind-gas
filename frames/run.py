@@ -436,6 +436,16 @@ def wait_peered():
     sys.exit("the two skandha nodes did not peer")
 
 
+def wait_heads(d, block):
+    """Until both nodes have logged a head at `block` or later: a payer a node
+    still counts as busy with an included transaction is not free there yet."""
+    for _ in range(100):
+        if all(any(x.get("event") == "head" and x.get("head", -1) >= block
+                   for x in frames_log(os.path.join(d, f"{name}.frames.jsonl"))) for name in ("A", "B")):
+            return
+        time.sleep(0.2)
+
+
 def through_skandha(chain_id, s, d, profile_on):
     """Frame transactions to node A alone; node B hands what it admits to the client."""
     a, enr, _ = start_node("A", d, s, profile_on)
@@ -475,6 +485,8 @@ def through_skandha(chain_id, s, d, profile_on):
             if sent["accepted"] and wait:
                 r = receipt(tx["tx_hash"])
                 row["included"] = r is not None and int(r["status"], 16) == 1
+                if r is not None:
+                    wait_heads(d, int(r["blockNumber"], 16))
             else:
                 row["included"] = False
             out["cases"].append(row)
@@ -520,13 +532,7 @@ def through_skandha(chain_id, s, d, profile_on):
         out["fixtures"][-2]["included"] = out["cases"][-2]["included"]
         # Both nodes must see the block that included it before the payer is free.
         if r is not None:
-            block = int(r["blockNumber"], 16)
-            for _ in range(100):
-                if sum(1 for name in ("A", "B") if any(
-                        x.get("event") == "head" and x.get("head", -1) >= block
-                        for x in frames_log(os.path.join(d, f"{name}.frames.jsonl")))) == 2:
-                    break
-                time.sleep(0.2)
+            wait_heads(d, int(r["blockNumber"], 16))
         case("the second again, once the first is included", 8, "valid", "included")
         time.sleep(3)
     finally:
