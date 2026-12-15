@@ -19,3 +19,5 @@ to add a dated note that points to the record that supersedes it.
 | [0011](0011-all-phases-on-the-working-branch.md) | Phases 2 to 5 on the working branch without stopping; Phase 6 the write-up only, with no deployment |
 | [0012](0012-forgery-evidence-and-the-bond.md) | After the count-based breaker was shown wrong: evidence of unspent tickets trips it, either trip burns the bond, and a bond not burned returns |
 | [0013](0013-phase-2-contract-choices.md) | Phase 2's contract choices: template data contracts, the payer's configuration read back, route bytes and salt, the binding's failure code, the count in both modes |
+| [0014](0014-skandha-as-found-and-patched.md) | skandha already simulates EntryPoint v0.9.0; its tracer's precompile list is too narrow; the patches live here, not on the fork |
+| [0015](0015-admission-order-and-a-stopped-key.md) | The admission checks run cheapest first; A-3 no longer refuses a stopped key, whose payer still honours its tickets |

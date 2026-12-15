@@ -25,6 +25,15 @@ are not on the branch `plan` are the files on `main` and its phase branches.
   branch). The validation fits ERC-7562's limit. The count-based breaker was
   shown wrong for a forgery, as "an attack is accepted"; the remedy came
   after the result (`decisions/0012`).
+- **Phase 3:** built and run (`results/phase-3/` on the working branch).
+  skandha as it is refuses the staked payer's operation for a reason other
+  than the ticket, its tracer's precompile list, which shows the first claim
+  wrong for skandha's defaults; with that list widened, the stealth first
+  spend is included and its next operation paid from its credit. With the
+  profile no duplicate enters the mempool and no valid ticket is refused;
+  without it, one duplicate made skandha cancel a whole bundle. The plan's
+  premise that skandha lacked EntryPoint v0.9.0 was wrong
+  (`decisions/0014`).
 
 The phases below are unchanged: what each delivers, when it is done and what
 would show it wrong are as first written.
