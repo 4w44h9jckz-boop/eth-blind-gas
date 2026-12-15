@@ -34,9 +34,10 @@ Only then does it ask the client to simulate. A failure at this step refuses
 the transaction with `ErrTicketInvalid` or `ErrTicketUnbound`, without any
 simulation.
 
-**A-3. Inside the key's window.** The node refuses a ticket outside its key's
-window with `ErrTicketWindow`, and refuses one whose key's bond is spent with
-`ErrKeyUnbonded`.
+**A-3. Inside the key's spending window.** The node refuses a ticket outside
+its key's spending window, `start` to `end` $+ G$ (`01-ticket.md`,
+section 1), with `ErrTicketWindow`, and refuses one whose key's bond is spent
+with `ErrKeyUnbonded`.
 
 **A-4. One pending transaction per ticket.** The node holds at most one
 pending transaction per payer and $\kappa$, and, in slot mode, per slot. It
@@ -50,8 +51,9 @@ record for $\kappa$, one storage read, and refuses a spent ticket with
 `ErrTicketSpent`.
 
 **A-6. One validation per ticket.** If simulation fails after A-2 passed,
-the node records the payer and $\kappa$ until the key's window ends, and
-refuses the ticket again with `ErrTicketUsed`. This is what makes a junk
+the node records the payer and $\kappa$ until the key's spending window
+ends, and refuses the ticket again with `ErrTicketUsed`. This is what makes a
+junk
 validation cost a ticket. Every ticket is backed by $D$ paid into a pot no
 issuer can withdraw (`04-escrow-and-caps.md`). So a junk ticket costs
 $D + f$ even to someone who is both issuer and sender, and cannot be minted

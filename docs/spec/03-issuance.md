@@ -12,10 +12,10 @@ issuer reads.
 | --- | --- | --- |
 | `register(scheme, pk, start, end, D, f, B, b)` | the issuers' registrant | runs `checkKey`, applies the overlap rule of `01-ticket.md`, takes the bond as the call's value, and records the key under $\chi$ |
 | `deployPayer(chi, route)` | anyone | deploys the key's payer for a route with `CREATE2`, using the route's template as init code and a salt made from $\chi$ and the route, so its address follows from $\chi$ (`07-admission.md`, A-1) |
-| `buy(chi, req)` | anyone | takes exactly $D + f$, runs `checkRequest`, refuses after `end`, and records the request with its buyer and block |
+| `buy(chi, req)` | anyone | takes exactly $D + f$, runs `checkRequest`, refuses after `end`, and records the request with its buyer and block. It names no route, because the route is inside $m$ |
 | `answer(chi, ids, resps)` | anyone, usually one issuer for the committee | for each open request in `ids`, runs `checkAnswer`; on success it moves $D$ to the key's escrow and $f$ to its fees, and logs the answer |
 | `expire(id)` | anyone | once a request has been open more than $B$ blocks, refunds $D + f$ to its buyer and burns $b$ of the key's bond |
-| `topUp(payer)` | anyone | refills a payer from its key's escrow (`04-escrow-and-caps.md`) |
+| `topUp(payer)` | anyone | refills either of a key's payers from its one escrow, until the key's spending window ends (`04-escrow-and-caps.md`) |
 | `withdrawFees(chi)` | the registrant | sends the key's accrued fees to the registrant |
 
 Events log every registration, purchase, answer, expiry and refill, with the
@@ -92,5 +92,3 @@ drawn at random, between a purchase and the spend of the ticket it bought.
 ## 6. Open in this document
 
 - $B$, $b$ and the bond's size, in Phase 2.
-- What happens to the escrow of tickets never spent (`04-escrow-and-caps.md`,
-  section 5).

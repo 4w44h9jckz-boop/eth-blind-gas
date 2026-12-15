@@ -5,6 +5,12 @@ owner approves before the next starts. Each phase states, before any work,
 when it is done and what would show its claim wrong. Those two are not edited
 after a result is seen.
 
+## Branches
+
+The plan, the specification and the decisions are revised on the branch
+`plan`, and reach `main` by pull request. Each phase is built on a branch of
+its own, and reaches `main` by one pull request (`decisions/0002`).
+
 ## Where the pieces come from
 
 Blind gas tickets have been built before, in parts, in public repositories
@@ -90,8 +96,8 @@ TypeScript package and play its vectors.
   - Foundry invariant tests for solvency.
 - **Measures:** the gas of `verify`, of `answer` per batch size, of each call,
   and of the paymaster's validation and `postOp`; the constant $h$; and a
-  proposal for $B$ and $b$. It also prices the fallback of answers off chain
-  (`docs/spec/03-issuance.md`, section 5).
+  proposal for $B$, $b$, $K$ and the grace period $G$. It also prices the
+  fallback of answers off chain (`docs/spec/03-issuance.md`, section 5).
 - **Licences:** the paymaster builds on the reference `IPaymaster`,
   `BasePaymaster` and `UserOperationLib`, which are MIT. The GPL-3.0
   EntryPoint is fetched at its pinned tag for tests, and not vendored.
@@ -204,12 +210,14 @@ Each deployment is the owner's decision, made at the time it would happen.
 1. Answers checked on chain, with answers off chain as the fallback
    (`docs/spec/03-issuance.md`), or the reverse?
 2. What happens to the escrow of tickets never spent
-   (`docs/spec/04-escrow-and-caps.md`, section 5)?
-3. One pot per key shared by both routes, or one per route?
+   (`docs/spec/04-escrow-and-caps.md`, section 5)? Answered: it stays in the
+   pot (`decisions/0002`).
+3. One pot per key shared by both routes, or one per route? Answered: shared.
 4. A grace period after a key's window, at the cost of a smaller crowd for
-   tickets spent late?
+   tickets spent late? Answered: yes, as $G$ (`docs/spec/01-ticket.md`,
+   section 1).
 5. skandha's integration: patches in skandha that import `ts/ticket`, as
-   proposed, or a package kept in this repository?
+   proposed, or a package kept in this repository? Answered: patches.
 6. May Phase 1 depend on kohaku-rs crates by a pinned git reference for the
    frames transaction types, or should Phase 4 port what it needs? kohaku-rs
    has no licence file at the commit read.

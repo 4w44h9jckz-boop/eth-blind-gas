@@ -103,7 +103,7 @@ them.
 
 ## 5. Open in this document
 
-- How the payer enforces the key's window. `TIMESTAMP` is banned in
+- How the payer enforces the key's spending window. `TIMESTAMP` is banned in
   validation except inside EIP-8141's canonical expiry verifier
   (`01-ticket.md`, section 7).
 - Whether a key-mode ticket can ever run on this route. It would need a payer

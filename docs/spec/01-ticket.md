@@ -20,6 +20,14 @@ payer reads the scheme, the denomination and the window from its own code,
 never from the ticket or the transaction. A ticket cannot claim a larger $D$
 or another scheme than its key was registered with.
 
+**Buying and spending.** A ticket can be bought from `start` until `end`, and
+spent from `start` until `end` $+ G$. The grace period $G$ is a constant of
+the issuer contract, the same for every key it registers, so $\chi$ fixes it
+through $I$. It lets a ticket bought just before `end` still be spent. Each
+ticket spent in the grace period sits in a smaller crowd (`decisions/0002`).
+Phase 2 proposes $G$. Throughout this specification, "the key's spending
+window" means `start` to `end` $+ G$.
+
 **One key per scheme, denomination and epoch window.** Each further key under
 the same terms splits the crowd. The issuer contract refuses a registration
 from the same registrant whose window overlaps one of that registrant's keys
@@ -139,9 +147,6 @@ $\kappa$ and $\rho$, which the signature covers.
 - How the frames route enforces the epoch window. EIP-8141 bans `TIMESTAMP`
   during validation, except inside its canonical expiry verifier. So either
   the payer requires the transaction to carry an expiry no later than the
-  key's `end`, or the window is enforced only by nodes at admission and by the
-  escrow's count. The ERC-4337 route enforces it with `validAfter` and
-  `validUntil`.
-- Whether a key's window needs a grace period after `end`, so that a ticket
-  bought late can still be spent. Every ticket spent in the grace period sits
-  in a smaller crowd.
+  key's `end` $+ G$, or the spending window is enforced only by nodes at
+  admission and by the escrow's count. The ERC-4337 route enforces it with
+  `validAfter` and `validUntil`.

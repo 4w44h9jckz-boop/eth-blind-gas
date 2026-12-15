@@ -58,14 +58,34 @@ A ticket pays at most $D$ for the transaction that carries it:
   costs the user only capital, not gas. The fresh account then pays for its
   later operations itself, with no ticket.
 
-## 5. Open in this document
+## 5. Tickets never spent
 
-- **Tickets never spent.** At a key's `end` plus a refund window, the pot
-  holds $D$ for each unspent ticket. Its holder cannot claim it back without
-  showing the ticket. The options are:
-  - a payout route that redeems a ticket to any address until a deadline;
-  - letting the remainder roll into the issuers' reserve.
+At the end of a key's spending window, `end` $+ G$ (`01-ticket.md`,
+section 1), the pot still holds $D$ for each ticket never spent, and each
+payer still holds what it was last refilled with. Both stay where they are.
+No call moves them: not to the issuers, and not to a payout
+(`decisions/0002`).
+- The issuers gain nothing from a ticket that goes unspent, so they have no
+  motive to make spending fail.
+- The value is out of circulation for good, as if burned. A wallet SHOULD
+  size its stock of tickets to what it expects to spend before the window
+  ends.
+- `topUp` refuses after the window ends, since no payer can redeem then.
 
-  The first keeps users whole. The second is simpler.
-- **One pot or one per route.** Whether a key's pot is shared by its two
-  payers, as proposed, or split per route.
+A payout route that redeems an unspent ticket to any address is not
+scheduled (`PLAN.md`).
+
+## 6. One pot for both routes
+
+A key has one pot, and `topUp` refills either of its payers from it
+(`decisions/0002`). A ticket names its payer inside $m$, which is blinded at
+purchase, so a purchase does not reveal its route. A pot per route would make
+the buyer name its route when buying, and so split the key's crowd by route.
+
+A forgery on either route draws on the one pot. $K \cdot D$ per payer bounds
+what it takes between refills, and the circuit breaker stops refills for the
+whole key.
+
+## 7. Open in this document
+
+- $K$ per route, measured in Phase 2.
