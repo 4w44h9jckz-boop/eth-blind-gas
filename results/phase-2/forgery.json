@@ -1,0 +1,56 @@
+{
+  "phase": 2,
+  "date": "2026-12-15",
+  "commit": "8faf826577ff7e75f1feab16a37f110d18919220b30322854c771032e14194ee",
+  "uncommitted_changes": false,
+  "command": "python3 contracts/measure.py (runs: cd contracts && forge test --match-contract MeasureTest --isolate)",
+  "input": "a three-of-four committee from Commonware's key generation, ticket-tool keygen 4 0 7; K = 4, D = 0.01 ether; 8 and then 16 tickets bought and answered; the forger, holding the committee's shares, signs tickets nobody bought and spends each from a fresh account with the default limits until the payer cannot cover one more, and calls topUp once a block",
+  "toolchain": {
+    "solc": "0.8.28 (foundry.toml: via_ir, optimizer_runs 1000000, evm_version prague)",
+    "forge": "forge Version: 1.7.1",
+    "anvil": "anvil Version: 1.7.1",
+    "rustc": "rustc 1.97.0 (2d8144b78 2026-07-07)",
+    "entry_point": "eth-infinitism/account-abstraction v0.9.0 b36a1ed52ae00da6f8a4c8d50181e2877e4fa410"
+  },
+  "output": {
+    "claim": "docs/spec/08-threats.md: t colluding issuers minting tickets for themselves are stopped by the circuit breaker, and the loss is bounded by K * D per payer between refills",
+    "verdict": "shown wrong for the breaker as specified: it trips only once the pot is empty",
+    "runs": [
+      {
+        "cap_k": 4,
+        "count_breaker_tripped": true,
+        "denomination_wei": 10000000000000000,
+        "forged_tickets_spent_before_trip": 9,
+        "issued": 8,
+        "k_times_d_wei": 40000000000000000,
+        "pot_wei_when_tripped": 0,
+        "redeemed_at_trip": 9,
+        "refills_before_trip": 3,
+        "tickets_bought": 8,
+        "value_drawn_wei": 74014670000000000
+      },
+      {
+        "cap_k": 4,
+        "count_breaker_tripped": true,
+        "denomination_wei": 10000000000000000,
+        "forged_tickets_spent_before_trip": 18,
+        "issued": 16,
+        "k_times_d_wei": 40000000000000000,
+        "pot_wei_when_tripped": 0,
+        "redeemed_at_trip": 18,
+        "refills_before_trip": 5,
+        "tickets_bought": 16,
+        "value_drawn_wei": 154014696000000000
+      }
+    ],
+    "evidence_trip_gas": {
+      "prove_forgery_two_tickets_execution_gas": 346725
+    },
+    "notes": [
+      "each forged ticket draws close to D from the payer, the credit to the forger's own deposit included, and the pot holds D per issued ticket, so the count of redemptions passes the count issued only when the pot is gone",
+      "the honest holders' spends are then refused by the EntryPoint (AA31) before the payer counts them",
+      "K * D bounds the forger's take per block, not in total",
+      "proveForgery, added after this result, trips the breaker and burns the bond on evidence: unspent key-mode tickets that, with the redemptions, outnumber the tickets issued"
+    ]
+  }
+}

@@ -1,0 +1,59 @@
+{
+  "phase": 2,
+  "date": "2026-12-15",
+  "commit": "8faf826577ff7e75f1feab16a37f110d18919220b30322854c771032e14194ee",
+  "uncommitted_changes": false,
+  "command": "python3 contracts/measure.py (runs: cd contracts && forge test --match-contract MeasureTest --isolate)",
+  "input": "the answer batches of gas.json",
+  "toolchain": {
+    "solc": "0.8.28 (foundry.toml: via_ir, optimizer_runs 1000000, evm_version prague)",
+    "forge": "forge Version: 1.7.1",
+    "anvil": "anvil Version: 1.7.1",
+    "rustc": "rustc 1.97.0 (2d8144b78 2026-07-07)",
+    "entry_point": "eth-infinitism/account-abstraction v0.9.0 b36a1ed52ae00da6f8a4c8d50181e2877e4fa410"
+  },
+  "output": {
+    "claim": "prices the two alternatives to answers checked on chain (docs/spec/03-issuance.md, section 5)",
+    "by_batch_size": {
+      "1": {
+        "checked_on_chain_answer_execution_gas_per_ticket": 282324,
+        "weighted_check_execution_gas": 134046,
+        "unchecked_answer_execution_gas_per_ticket": 148278
+      },
+      "2": {
+        "checked_on_chain_answer_execution_gas_per_ticket": 164634,
+        "weighted_check_execution_gas": 158198,
+        "unchecked_answer_execution_gas_per_ticket": 85535
+      },
+      "4": {
+        "checked_on_chain_answer_execution_gas_per_ticket": 102827,
+        "weighted_check_execution_gas": 194563,
+        "unchecked_answer_execution_gas_per_ticket": 54186
+      },
+      "8": {
+        "checked_on_chain_answer_execution_gas_per_ticket": 72237,
+        "weighted_check_execution_gas": 269646,
+        "unchecked_answer_execution_gas_per_ticket": 38531
+      },
+      "16": {
+        "checked_on_chain_answer_execution_gas_per_ticket": 56967,
+        "weighted_check_execution_gas": 419644,
+        "unchecked_answer_execution_gas_per_ticket": 30740
+      },
+      "32": {
+        "checked_on_chain_answer_execution_gas_per_ticket": 50497,
+        "weighted_check_execution_gas": 752721,
+        "unchecked_answer_execution_gas_per_ticket": 26975
+      }
+    },
+    "answers_off_chain": "no answer transaction: saves the whole answer cost above, and loses the refund and the bond's burn, since the contract cannot tell an answered request from an ignored one",
+    "answers_unchecked_with_challenge": {
+      "posting": "the answer call less its weighted check, per ticket above",
+      "challenge_execution_gas": 105397,
+      "settlement": "the money moves after a challenge window, which needs a second write per request or a lazy settlement on refill, not built here"
+    },
+    "notes": [
+      "execution gas from forge test --isolate; the unchecked figure subtracts the measured weighted check from the measured answer call, and is an estimate of a contract not built"
+    ]
+  }
+}

@@ -1,0 +1,30 @@
+{
+  "phase": 2,
+  "date": "2026-12-15",
+  "commit": "8faf826577ff7e75f1feab16a37f110d18919220b30322854c771032e14194ee",
+  "uncommitted_changes": false,
+  "command": "python3 contracts/measure.py (runs: cd contracts && forge test --match-contract MeasureTest --isolate)",
+  "input": "a three-of-four committee from Commonware's key generation, ticket-tool keygen 4 0 7; two key-mode tickets bought, so that the payer's deposit does not cap the credit; one key-mode operation, postOp limits from the least that completes to 60,000 above it in steps of 1,000, the sender's deposit empty before each run",
+  "toolchain": {
+    "solc": "0.8.28 (foundry.toml: via_ir, optimizer_runs 1000000, evm_version prague)",
+    "forge": "forge Version: 1.7.1",
+    "anvil": "anvil Version: 1.7.1",
+    "rustc": "rustc 1.97.0 (2d8144b78 2026-07-07)",
+    "entry_point": "eth-infinitism/account-abstraction v0.9.0 b36a1ed52ae00da6f8a4c8d50181e2877e4fa410"
+  },
+  "output": {
+    "claim": "the final cost is at most c + (g + h) * p, with h the paymaster's POSTOP_OVERHEAD, so that a ticket draws at most D from the payer, final cost and credit together",
+    "verdict": "holds",
+    "bound_holds_with_h_in_contract": true,
+    "h_in_contract": 10000,
+    "h_observed_max": 7385,
+    "h_observed_max_at_limit": 45391,
+    "limits_tried": 61,
+    "postop_least_limit": 45391,
+    "notes": [
+      "h_observed is (final actualGasCost - c) / p - g: the EntryPoint's own gas around postOp, plus its penalty on unused postOp gas, beyond the limit g",
+      "it is largest at the tightest limit, since unused postOp gas above 40,000 is charged at 10%",
+      "the test also asserts, at each limit, that the credit is D - (c + (g + h) * p) and that the final cost plus the credit is at most D; with h set to 0 in the contract both assertions fail"
+    ]
+  }
+}
