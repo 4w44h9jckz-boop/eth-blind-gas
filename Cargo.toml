@@ -7,6 +7,7 @@ members = [
     "crates/ticket-vectors",
     "crates/ticket-tool",
     "crates/ticket-admission",
+    "crates/ticket-frames",
 ]
 
 [workspace.package]
@@ -21,6 +22,7 @@ ticket-core = { path = "crates/ticket-core" }
 ticket-issuer = { path = "crates/ticket-issuer" }
 ticket-wallet = { path = "crates/ticket-wallet" }
 ticket-admission = { path = "crates/ticket-admission" }
+ticket-frames = { path = "crates/ticket-frames" }
 commonware-cryptography = "=2026.11.0"
 commonware-codec = "=2026.11.0"
 commonware-math = "=2026.11.0"

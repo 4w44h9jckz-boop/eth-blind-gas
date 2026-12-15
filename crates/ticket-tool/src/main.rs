@@ -24,6 +24,8 @@
 //! QUORUM is a comma-separated list of share indices, counted from 0. In key
 //! mode SENDER and NONCE are `0x`.
 
+mod frames;
+
 use std::{env, process::exit};
 use ticket_core::{
     G1, binding, bls,
@@ -198,7 +200,12 @@ fn main() {
                 .unwrap_or_else(|e| fail(&format!("bind: {e:?}")));
             encode(&[Abi::Bytes(sig.to_vec())])
         }
-        _ => fail("commands: keygen, request, answer, partial, finish, bind"),
+        Some("frames-tx") => {
+            need(2);
+            println!("{}", frames::frames_tx(&args[1]));
+            return;
+        }
+        _ => fail("commands: keygen, request, answer, partial, finish, bind, frames-tx"),
     };
     println!("0x{}", hex::encode(out));
 }

@@ -1,0 +1,94 @@
+From 7e052e31027ff88ff5b1d38efb7ef156f6cc3b21 Mon Sep 17 00:00:00 2001
+From: eth-blind-gas <noreply@example.invalid>
+Date: Tue, 15 Dec 2026 11:33:17 +0000
+Subject: [PATCH 3/3] levm: name the validation-prefix frame that reverted, and
+ its output
+
+A prefix that fails because one of its frames reverted was reported as
+"validation prefix frame reverted". The report now names the frame's index
+and, when the frame returned data with its revert, that data, so a payer's
+reason for refusing a transaction reaches whoever asked.
+---
+ crates/vm/backends/levm/mod.rs | 14 +++++++++++++-
+ crates/vm/levm/src/vm.rs       | 12 ++++++++++++
+ 2 files changed, 25 insertions(+), 1 deletion(-)
+
+diff --git a/crates/vm/backends/levm/mod.rs b/crates/vm/backends/levm/mod.rs
+index 1f6a81d..7d627d2 100644
+--- a/crates/vm/backends/levm/mod.rs
++++ b/crates/vm/backends/levm/mod.rs
+@@ -3731,7 +3731,19 @@ impl LEVM {
+         if sim.any_revert {
+             return Ok(FrameValidationOutcome {
+                 passed: false,
+-                violation: Some("validation prefix frame reverted".to_string()),
++                violation: Some(match sim.failed_frame {
++                    Some(i) if sim.failed_output.is_empty() => {
++                        format!("validation prefix frame {i} reverted")
++                    }
++                    Some(i) => format!(
++                        "validation prefix frame {i} reverted with 0x{}",
++                        sim.failed_output
++                            .iter()
++                            .map(|b| format!("{b:02x}"))
++                            .collect::<String>()
++                    ),
++                    None => "validation prefix frame reverted".to_string(),
++                }),
+                 reservation_ceiling,
+                 accessed_paymaster,
+                 touched_sender_slots,
+diff --git a/crates/vm/levm/src/vm.rs b/crates/vm/levm/src/vm.rs
+index 103150d..ed33b4e 100644
+--- a/crates/vm/levm/src/vm.rs
++++ b/crates/vm/levm/src/vm.rs
+@@ -660,6 +660,10 @@ pub struct PrefixSimResult {
+     pub sender_approved: bool,
+     /// Total simulated gas used across the prefix frames.
+     pub total_gas_used: u64,
++    /// The index of the prefix frame that reverted, if one did.
++    pub failed_frame: Option<usize>,
++    /// What that frame returned when it reverted.
++    pub failed_output: Bytes,
+ }
+ 
+ pub struct VM<'a> {
+@@ -3240,6 +3244,8 @@ impl<'a> VM<'a> {
+ 
+         let mut total_gas_used: u64 = 0;
+         let mut any_revert = false;
++        let mut failed_frame = None;
++        let mut failed_output = Bytes::new();
+         // The highest prefix-frame index we must run before stopping. We run the
+         // prefix in source order, executing every frame from 0 up to and
+         // including the last prefix index (covering interleaved expiry frames).
+@@ -3435,6 +3441,9 @@ impl<'a> VM<'a> {
+ 
+                 let result = match frame_result {
+                     Ok(ctx_result) => {
++                        if !ctx_result.is_success() {
++                            failed_output = ctx_result.output.clone();
++                        }
+                         let gas_used = ctx_result.gas_used.saturating_add(frame_entry_gas);
+                         // The inner frame is the initial call frame, so `run_execution`
+                         // already committed (success) or reverted + restored the cache
+@@ -3495,6 +3504,7 @@ impl<'a> VM<'a> {
+ 
+             if !frame_success {
+                 any_revert = true;
++                failed_frame = Some(frame_idx);
+             }
+ 
+             // A reverted prefix frame is fatal: the transaction can never reach a
+@@ -3525,6 +3535,8 @@ impl<'a> VM<'a> {
+ 
+         Ok(PrefixSimResult {
+             any_revert,
++            failed_frame,
++            failed_output,
+             payer_address: ctx.payer_address,
+             sender_approved: ctx.sender_approved,
+             total_gas_used,
+-- 
+2.43.0
+

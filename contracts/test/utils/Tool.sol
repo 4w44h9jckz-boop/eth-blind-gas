@@ -10,7 +10,8 @@ abstract contract Tool is CommonBase {
     // The committee: Commonware's key generation for (n, round, seed).
     string internal constant N = "4";
     string internal constant ROUND = "0";
-    string internal constant SEED = "7";
+    // The committee's seed; Phase 4 sets another for its second issuer set.
+    string internal committeeSeed = "7";
     string internal constant QUORUM = "0,1,2";
 
     bytes32 internal chi;
@@ -48,7 +49,7 @@ abstract contract Tool is CommonBase {
 
     function keygen() internal returns (bytes memory key) {
         string[] memory a = new string[](4);
-        (a[0], a[1], a[2], a[3]) = ("keygen", N, ROUND, SEED);
+        (a[0], a[1], a[2], a[3]) = ("keygen", N, ROUND, committeeSeed);
         (key,) = abi.decode(tool(a), (bytes, uint256));
     }
 
@@ -73,14 +74,15 @@ abstract contract Tool is CommonBase {
     /// The committee's combined answer to a blinded request.
     function respond(bytes memory req, string memory quorum) internal returns (bytes memory resp) {
         string[] memory a = new string[](6);
-        (a[0], a[1], a[2], a[3], a[4], a[5]) = ("answer", N, ROUND, SEED, quorum, vm.toString(req));
+        (a[0], a[1], a[2], a[3], a[4], a[5]) = ("answer", N, ROUND, committeeSeed, quorum, vm.toString(req));
         resp = abi.decode(tool(a), (bytes));
     }
 
     /// One issuer's partial answer.
     function partialAnswer(uint256 index, bytes memory req) internal returns (bytes memory p) {
         string[] memory a = new string[](6);
-        (a[0], a[1], a[2], a[3], a[4], a[5]) = ("partial", N, ROUND, SEED, vm.toString(index), vm.toString(req));
+        (a[0], a[1], a[2], a[3], a[4], a[5]) =
+        ("partial", N, ROUND, committeeSeed, vm.toString(index), vm.toString(req));
         (p,) = abi.decode(tool(a), (bytes, bytes));
     }
 
@@ -88,7 +90,7 @@ abstract contract Tool is CommonBase {
     function finish(Ticket memory t) internal {
         (string memory s, string memory n) = slotArgs(t);
         string[] memory a = new string[](12);
-        (a[0], a[1], a[2], a[3], a[4]) = ("finish", N, ROUND, SEED, vm.toString(walletSeed));
+        (a[0], a[1], a[2], a[3], a[4]) = ("finish", N, ROUND, committeeSeed, vm.toString(walletSeed));
         (a[5], a[6], a[7], a[8]) = (vm.toString(chi), vm.toString(t.payer), vm.toString(t.mode), vm.toString(t.index));
         (a[9], a[10], a[11]) = (s, n, vm.toString(t.resp));
         (t.sigma, t.pay) = abi.decode(tool(a), (bytes, bytes));

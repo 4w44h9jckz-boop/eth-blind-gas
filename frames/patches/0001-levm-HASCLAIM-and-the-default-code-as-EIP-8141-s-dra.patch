@@ -1,0 +1,218 @@
+From 5299240d45231f0b133395fd7c4f91e338d1ebc6 Mon Sep 17 00:00:00 2001
+From: eth-blind-gas <noreply@example.invalid>
+Date: Tue, 15 Dec 2026 11:19:46 +0000
+Subject: [PATCH 1/3] levm: HASCLAIM and the default code as EIP-8141's draft
+ of 2026-12-11 has them
+
+0xb4 becomes HASCLAIM(verifier, key, msg), gas 3: 1 if some proof frame's
+resolved target, key and msg (zero resolved to the canonical signature
+hash) are the operands, else 0. It replaces PROOFPARAM, which read a proof
+frame's claim by index. The default code's VERIFY no longer takes a proof
+frame's index as its data: its data must be empty, and it approves when the
+transaction proves (SECP256K1_VERIFIER, resolved target, signature hash),
+as HASCLAIM tests it. Tests that use PROOFPARAM or the index byte are not
+updated.
+---
+ crates/vm/levm/src/gas_cost.rs                |  2 +-
+ .../vm/levm/src/opcode_handlers/frame_tx.rs   | 95 ++++++++-----------
+ crates/vm/levm/src/opcodes.rs                 | 10 +-
+ 3 files changed, 48 insertions(+), 59 deletions(-)
+
+diff --git a/crates/vm/levm/src/gas_cost.rs b/crates/vm/levm/src/gas_cost.rs
+index 90a3f06..b3059b6 100644
+--- a/crates/vm/levm/src/gas_cost.rs
++++ b/crates/vm/levm/src/gas_cost.rs
+@@ -71,7 +71,7 @@ pub const FRAMEDATALOAD: u64 = 3;
+ pub const FRAMEDATACOPY_STATIC: u64 = 3;
+ pub const FRAMEDATACOPY_DYNAMIC_BASE: u64 = 3;
+ pub const FRAMEPARAM: u64 = 2;
+-pub const PROOFPARAM: u64 = 2;
++pub const HASCLAIM: u64 = 3;
+ 
+ /// EIP-7906 `TXTRACE`: `WARM_STORAGE_READ_COST`.
+ pub const TXTRACE: u64 = 100;
+diff --git a/crates/vm/levm/src/opcode_handlers/frame_tx.rs b/crates/vm/levm/src/opcode_handlers/frame_tx.rs
+index f2353e0..137240d 100644
+--- a/crates/vm/levm/src/opcode_handlers/frame_tx.rs
++++ b/crates/vm/levm/src/opcode_handlers/frame_tx.rs
+@@ -6,9 +6,10 @@
+ //!   - `FRAMEDATALOAD` (0xB1)
+ //!   - `FRAMEDATACOPY` (0xB2)
+ //!   - `FRAMEPARAM` (0xB3)
+-//!   - `PROOFPARAM` (0xB4)
++//!   - `HASCLAIM` (0xB4)
+ //!   - `STATICCALL` as the pure context of a proof frame's verifier restricts it
+-//!   - Default code for EOAs: `VERIFY` approves on the claim of a proof frame;
++//!   - Default code for EOAs: `VERIFY` approves when the transaction proves its
++//!     account's claim;
+ //!     `SENDER` and `DEFAULT` return successfully as if calling empty code
+ //!     (EIP-8141 §"Default code").
+ 
+@@ -21,7 +22,7 @@ use crate::{
+     vm::VM,
+ };
+ use bytes::Bytes;
+-use ethrex_common::{Address, H256, U256, types::FrameMode, types::Log};
++use ethrex_common::{Address, U256, types::FrameMode, types::Log};
+ 
+ /// The data `FRAMEDATALOAD` and `FRAMEDATACOPY` read from frame `idx` (EIP-8141
+ /// `frame_data`): the frame's `data` as encoded, so a proof frame's zero `msg`
+@@ -526,46 +527,42 @@ impl OpcodeHandler for OpFrameParamHandler {
+     }
+ }
+ 
+-/// PROOFPARAM (0xB4) -- read the claim of a proof frame (EIP-8141).
+-/// Stack: `[param, frameIndex]` with `frameIndex` on top. Gas cost: 2.
+-///
+-/// Returns the claim's `key` (0x00), its verifier, i.e. the frame's resolved
+-/// target (0x01), or its `msg` as encoded, zero for the canonical signature hash
+-/// (0x02). An out-of-bounds index, a frame that is not a proof frame and an
+-/// undefined `param` all halt. A transaction is valid only if every claim holds,
+-/// so code that reads a claim here can treat it as verified.
+-pub struct OpProofParamHandler;
+-impl OpcodeHandler for OpProofParamHandler {
++/// Whether the transaction proves the claim `(verifier, key, msg)`: EIP-8141
++/// `HASCLAIM`, as the draft of 2026-12-11 defines it. True if some proof frame's
++/// resolved target, left-padded to 32 bytes, is `verifier`, its `key` is `key`,
++/// and its `msg`, with zero resolved to the canonical signature hash, is `msg`.
++/// A zero `msg` operand is the digest zero, not a sentinel.
++pub fn has_claim(ctx: &crate::vm::FrameTxContext, verifier: U256, key: U256, msg: U256) -> bool {
++    ctx.tx.frames.iter().take_while(|f| f.is_proof()).any(|frame| {
++        let resolved_msg = if frame.proof_msg().is_zero() {
++            U256::from_big_endian(ctx.sig_hash.as_bytes())
++        } else {
++            U256::from_big_endian(frame.proof_msg().as_bytes())
++        };
++        address_to_u256(frame.target.unwrap_or(ctx.tx.sender)) == verifier
++            && U256::from_big_endian(frame.proof_key().as_bytes()) == key
++            && resolved_msg == msg
++    })
++}
++
++/// HASCLAIM (0xB4) -- test whether the transaction proves a claim (EIP-8141).
++/// Stack: `[verifier, key, msg]` with `verifier` on top. Gas cost: 3. Pushes 1
++/// if some proof frame proves `(verifier, key, msg)` and 0 otherwise. Every
++/// claim was verified before any non-proof frame ran, so a match is sufficient.
++pub struct OpHasClaimHandler;
++impl OpcodeHandler for OpHasClaimHandler {
+     #[inline(always)]
+     fn eval(vm: &mut VM<'_>) -> Result<OpcodeResult, VMError> {
+-        let [frame_index, param] = *vm.current_call_frame.stack.pop()?;
++        let [verifier, key, msg] = *vm.current_call_frame.stack.pop()?;
+ 
+         vm.current_call_frame
+-            .increase_consumed_gas(gas_cost::PROOFPARAM)?;
++            .increase_consumed_gas(gas_cost::HASCLAIM)?;
+ 
+         let ctx = vm
+             .frame_tx_context
+             .as_ref()
+             .ok_or(ExceptionalHalt::InvalidOpcode)?;
+-
+-        let param = u64::try_from(param).map_err(|_| ExceptionalHalt::InvalidOpcode)?;
+-        let frame_index = u64::try_from(frame_index).map_err(|_| ExceptionalHalt::InvalidOpcode)?;
+-        let idx = index_to_usize(frame_index)?;
+-        let frame = ctx
+-            .tx
+-            .frames
+-            .get(idx)
+-            .ok_or(ExceptionalHalt::InvalidOpcode)?;
+-        if !frame.is_proof() {
+-            return Err(ExceptionalHalt::InvalidOpcode.into());
+-        }
+-
+-        let result = match param {
+-            0x00 => U256::from_big_endian(frame.proof_key().as_bytes()),
+-            0x01 => address_to_u256(frame.target.unwrap_or(ctx.tx.sender)),
+-            0x02 => U256::from_big_endian(frame.proof_msg().as_bytes()),
+-            _ => return Err(ExceptionalHalt::InvalidOpcode.into()),
+-        };
++        let result = U256::from(u8::from(has_claim(ctx, verifier, key, msg)));
+         vm.current_call_frame.stack.push(result)?;
+ 
+         Ok(OpcodeResult::Continue)
+@@ -688,26 +685,18 @@ fn execute_default_verify(
+         return Ok((false, 0, Vec::new()));
+     }
+ 
+-    // EIP-8141: the frame's data is exactly one byte, the index of the frame that
+-    // proves the account's signature. That frame must be a proof frame whose
+-    // verifier is `SECP256K1_VERIFIER`, whose `key` is the resolved target
+-    // left-padded to 32 bytes and whose `msg` is zero, i.e. a secp256k1 signature
+-    // over the canonical signature hash. Every claim was verified before this
+-    // frame ran, so the match is sufficient -- no in-frame crypto.
+-    let [proof_index] = frame.data.as_ref() else {
++    // EIP-8141 (draft of 2026-12-11), default code: the frame's data is empty,
++    // and the transaction proves `(SECP256K1_VERIFIER, resolved_target,
++    // compute_sig_hash(tx))`, as `HASCLAIM` tests it.
++    if !frame.data.is_empty() {
+         return Ok((false, 0, Vec::new()));
+-    };
+-    let claim_matches = ctx
+-        .tx
+-        .frames
+-        .get(usize::from(*proof_index))
+-        .is_some_and(|proof| {
+-            proof.is_proof()
+-                && proof.target.unwrap_or(ctx.tx.sender)
+-                    == ethrex_common::types::FRAME_TX_SECP256K1_VERIFIER
+-                && proof.proof_key() == H256::from(target)
+-                && proof.proof_msg().is_zero()
+-        });
++    }
++    let claim_matches = has_claim(
++        ctx,
++        address_to_u256(ethrex_common::types::FRAME_TX_SECP256K1_VERIFIER),
++        address_to_u256(target),
++        U256::from_big_endian(ctx.sig_hash.as_bytes()),
++    );
+     if !claim_matches {
+         return Ok((false, 0, Vec::new()));
+     }
+diff --git a/crates/vm/levm/src/opcodes.rs b/crates/vm/levm/src/opcodes.rs
+index d0faf7d..74129da 100644
+--- a/crates/vm/levm/src/opcodes.rs
++++ b/crates/vm/levm/src/opcodes.rs
+@@ -180,7 +180,7 @@ pub enum Opcode {
+     FRAMEDATALOAD = 0xB1,
+     FRAMEDATACOPY = 0xB2,
+     FRAMEPARAM = 0xB3,
+-    PROOFPARAM = 0xB4,
++    HASCLAIM = 0xB4,
+     // EIP-7906 transaction assertions
+     TXTRACE = 0xB6,
+     EVENTDATACOPY = 0xB7,
+@@ -345,7 +345,7 @@ impl From<u8> for Opcode {
+             table[0xB1] = Opcode::FRAMEDATALOAD;
+             table[0xB2] = Opcode::FRAMEDATACOPY;
+             table[0xB3] = Opcode::FRAMEPARAM;
+-            table[0xB4] = Opcode::PROOFPARAM;
++            table[0xB4] = Opcode::HASCLAIM;
+             table[0xB6] = Opcode::TXTRACE;
+             table[0xB7] = Opcode::EVENTDATACOPY;
+             table[0x51] = Opcode::MLOAD;
+@@ -671,7 +671,7 @@ impl<'a> VM<'a> {
+         opcode_table[Opcode::FRAMEDATALOAD as usize] = OpCodeFn::new::<OpFrameDataLoadHandler>();
+         opcode_table[Opcode::FRAMEDATACOPY as usize] = OpCodeFn::new::<OpFrameDataCopyHandler>();
+         opcode_table[Opcode::FRAMEPARAM as usize] = OpCodeFn::new::<OpFrameParamHandler>();
+-        opcode_table[Opcode::PROOFPARAM as usize] = OpCodeFn::new::<OpProofParamHandler>();
++        opcode_table[Opcode::HASCLAIM as usize] = OpCodeFn::new::<OpHasClaimHandler>();
+         // EIP-7906 transaction assertion opcodes, valid only inside an ASSERT frame
+         opcode_table[Opcode::TXTRACE as usize] = OpCodeFn::new::<OpTxTraceHandler>();
+         opcode_table[Opcode::EVENTDATACOPY as usize] = OpCodeFn::new::<OpEventDataCopyHandler>();
+@@ -723,10 +723,10 @@ impl<'a> VM<'a> {
+         opcode_table[Opcode::SLOAD as usize] = halt;
+         opcode_table[Opcode::TLOAD as usize] = halt;
+         // The instructions EIP-8141 introduces: APPROVE, and TXPARAM through
+-        // PROOFPARAM.
++        // HASCLAIM.
+         opcode_table[Opcode::APPROVE as usize] = halt;
+         let mut opcode = Opcode::TXPARAM as usize;
+-        while opcode <= Opcode::PROOFPARAM as usize {
++        while opcode <= Opcode::HASCLAIM as usize {
+             opcode_table[opcode] = halt;
+             opcode = opcode.saturating_add(1);
+         }
+-- 
+2.43.0
+

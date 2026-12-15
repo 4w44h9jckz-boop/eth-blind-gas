@@ -1,0 +1,18 @@
+[package]
+name = "ticket-frames"
+description = "Blind gas tickets on EIP-8141: frame transactions written from the draft's text, and the wallet's ticket-paid transaction."
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+rust-version.workspace = true
+
+[dependencies]
+ticket-core = { workspace = true }
+thiserror = { workspace = true }
+
+[dev-dependencies]
+hex = { workspace = true }
+
+[lints]
+workspace = true

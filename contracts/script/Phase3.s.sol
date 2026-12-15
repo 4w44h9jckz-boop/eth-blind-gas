@@ -56,8 +56,8 @@ contract Setup is Script, Tool {
         // The stealth accounts: plain addresses with no ether, paid a token.
         uint256[] memory keys = new uint256[](STEALTH);
         for (uint256 i = 0; i < STEALTH; i++) {
-            keys[i] = uint256(keccak256(abi.encodePacked("eth-blind-gas phase 3: stealth account ", vm.toString(i))))
-                >> 8;
+            keys[i] =
+                uint256(keccak256(abi.encodePacked("eth-blind-gas phase 3: stealth account ", vm.toString(i)))) >> 8;
             token.mint(vm.addr(keys[i]), 100 ether);
         }
 

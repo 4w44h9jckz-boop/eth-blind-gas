@@ -1,0 +1,1033 @@
+From 693d165ca208642c63d0b3a4c722c5f7227f04f4 Mon Sep 17 00:00:00 2001
+From: eth-blind-gas <noreply@example.invalid>
+Date: Tue, 15 Dec 2026 11:45:17 +0000
+Subject: [PATCH] framepool, node: eth-blind-gas's frames admission profile
+
+A surface profile, ethrex-a696cc0d, for EIP-8141's draft of 2026-12-11 as
+ethrex's branch eip-8141-proof-frames at a696cc0d carries it: the proof
+envelope, whose signatures are proof frames, with max_fee one budget in wei.
+The frame pool profile of the same name raises the validation budget to
+500,000, as that chain's node flag does.
+
+With frames.ticketIssuer and frames.ticketTemplate, a ticket of
+eth-blind-gas (https://github.com/4w44h9jckz-boop/eth-blind-gas,
+docs/spec/07-admission.md, section 2) is checked before the client is
+asked: the payer recognised by its template and its CREATE2 address, the
+key's spending window, one validation per ticket, one pending transaction
+per ticket, D reserved per pending transaction, then the ticket's BLS
+signature and the one-time key's proof frame over the signature hash.
+---
+ packages/cli/src/cmds/node/handler.ts         |   2 +
+ .../cli/src/options/bundlerOptions/frames.ts  |  16 +-
+ packages/framepool/src/config.ts              |  13 +
+ packages/framepool/src/ebgframes.ts           | 298 ++++++++++++++++++
+ packages/framepool/src/index.ts               |   1 +
+ packages/framepool/src/surface.ts             | 189 ++++++++++-
+ .../framepool/test/unit/ebgframes.test.ts     |  87 +++++
+ packages/node/src/frames/service.ts           | 145 ++++++++-
+ 8 files changed, 740 insertions(+), 11 deletions(-)
+ create mode 100644 packages/framepool/src/ebgframes.ts
+ create mode 100644 packages/framepool/test/unit/ebgframes.test.ts
+
+diff --git a/packages/cli/src/cmds/node/handler.ts b/packages/cli/src/cmds/node/handler.ts
+index 40b6d99..c10239a 100644
+--- a/packages/cli/src/cmds/node/handler.ts
++++ b/packages/cli/src/cmds/node/handler.ts
+@@ -107,6 +107,8 @@ export async function nodeHandler(args: IGlobalArgs): Promise<void> {
+           logFile: args["frames.log"],
+           name: args["frames.name"],
+           descriptor: args["frames.descriptor"],
++          ticketIssuer: args["frames.ticketIssuer"],
++          ticketTemplate: args["frames.ticketTemplate"],
+         }
+       : undefined,
+   });
+diff --git a/packages/cli/src/options/bundlerOptions/frames.ts b/packages/cli/src/options/bundlerOptions/frames.ts
+index cfbac8e..67b46bc 100644
+--- a/packages/cli/src/options/bundlerOptions/frames.ts
++++ b/packages/cli/src/options/bundlerOptions/frames.ts
+@@ -12,6 +12,8 @@ export interface IFramesArgs {
+   "frames.log"?: string;
+   "frames.name"?: string;
+   "frames.descriptor"?: string;
++  "frames.ticketIssuer"?: string;
++  "frames.ticketTemplate"?: string;
+ }
+ 
+ export const options: ICliCommandOptions<IFramesArgs> = {
+@@ -25,7 +27,7 @@ export const options: ICliCommandOptions<IFramesArgs> = {
+   "frames.profile": {
+     type: "string",
+     description:
+-      "The frame pool and surface profile: hegota-testnet or eip-8141",
++      "The frame pool and surface profile: hegota-testnet, eip-8141 or ethrex-a696cc0d",
+     default: "hegota-testnet",
+     group: "frames",
+   },
+@@ -79,4 +81,16 @@ export const options: ICliCommandOptions<IFramesArgs> = {
+       "A descriptor file (exp-mempool-l2s docs/spec/13-descriptors.md) whose ruleset the frame pool runs in place of the profile's, loaded with the parents beside it; refusals name the descriptor and the rule",
+     group: "frames",
+   },
++  "frames.ticketIssuer": {
++    type: "string",
++    description:
++      "eth-blind-gas (https://github.com/4w44h9jckz-boop/eth-blind-gas): the issuer contract whose frames payers' tickets are checked before the client is asked (docs/spec/07-admission.md, section 2); needs a surface profile with the proof envelope",
++    group: "frames",
++  },
++  "frames.ticketTemplate": {
++    type: "string",
++    description:
++      "eth-blind-gas: the frames payer's template, as its length and keccak256, length:0x..., which A-1 recognises a frames payer by",
++    group: "frames",
++  },
+ };
+diff --git a/packages/framepool/src/config.ts b/packages/framepool/src/config.ts
+index 3c0f187..aa9b8df 100644
+--- a/packages/framepool/src/config.ts
++++ b/packages/framepool/src/config.ts
+@@ -259,6 +259,18 @@ export const CLAIM_GATED = withChanges(EIP_8288, {
+     "0x52c656815e560bb189c3fb362c9628432ca1ed6b720e239857775236c18bc1d3",
+ });
+ 
++/**
++ * EIP-8141's draft of 2026-12-11 as ethrex's branch eip-8141-proof-frames at
++ * a696cc0d runs it on a local chain, with its validation budget raised to
++ * 500,000 by its node flag: eth-blind-gas's frames route
++ * (https://github.com/4w44h9jckz-boop/eth-blind-gas, `frames/run.py`). The
++ * surface profile of the same name reads its envelope.
++ */
++export const ETHREX_A696CC0D = withChanges(EIP_8141, {
++  name: "ethrex-a696cc0d",
++  maxVerifyGas: 500_000n,
++});
++
+ export const PROFILES: ReadonlyMap<string, FramePoolConfig> = new Map(
+   [
+     EIP_8141,
+@@ -269,5 +281,6 @@ export const PROFILES: ReadonlyMap<string, FramePoolConfig> = new Map(
+     EIP_8272,
+     EIP_8266,
+     CLAIM_GATED,
++    ETHREX_A696CC0D,
+   ].map((c) => [c.name, c])
+ );
+diff --git a/packages/framepool/src/ebgframes.ts b/packages/framepool/src/ebgframes.ts
+new file mode 100644
+index 0000000..f2cd8f2
+--- /dev/null
++++ b/packages/framepool/src/ebgframes.ts
+@@ -0,0 +1,298 @@
++/**
++ * The frames admission profile of eth-blind-gas
++ * (https://github.com/4w44h9jckz-boop/eth-blind-gas) `docs/spec/07-admission.md`,
++ * section 2: what a node checks on a ticket before it asks its client to
++ * simulate the frame transaction that carries it. A pure function of the
++ * node's view, so that it plays the profile's fixtures
++ * (`vectors/frames-run.json`) as they are.
++ *
++ * A ticket rides in the `pay` frame, a VERIFY frame that may approve payment,
++ * to a payer the issuer contract deployed with `CREATE2`: the frames payer's
++ * template followed by the key's terms (`PK (256) || chi (32) || D (32) ||
++ * until (32)`, `05-route-frames.md`, section 1). Its data is the ticket's
++ * `pay = mode (1) || kappa (20) || rho (32) || sigma (128)`, in slot mode.
++ * The binding is a proof frame of EIP-8141's draft of 2026-12-11: the claim
++ * `(SECP256K1_VERIFIER, kappa, sig_hash)`, which the node verifies itself.
++ *
++ * The checks run in order of cost, the pairing check last: A-1, A-3, A-8,
++ * A-6, A-5, A-4, A-7, then A-2. The first that fails gives the verdict. On
++ * this route A-8 is empty, since a frames payer has no stake to read, and A-5
++ * is empty, since the frames payer takes slot-mode tickets only.
++ */
++import { bls12_381 as bls } from "@noble/curves/bls12-381";
++import { secp256k1 } from "@noble/curves/secp256k1";
++import { keccak256 } from "./keccak.js";
++import { ProofFrame, ProofView } from "./surface.js";
++
++export const GRACE = BigInt(86400);
++export const MODE_SLOT = 0x02;
++export const ROUTE_FRAMES = 0x02;
++export const PAY_BYTES = 181;
++/** The key's terms after the template: PK (256), chi (32), D (32), until (32). */
++export const TERMS_BYTES = 352;
++const VERIFY = 1;
++const APPROVE_PAYMENT = 1;
++const NAMESPACE = new TextEncoder().encode("ETH_BLIND_GAS_TICKET_V1");
++const DST = "BLS_SIG_BLS12381G1_XMD:SHA-256_SSWU_RO_POP_";
++const P = bls.fields.Fp.ORDER;
++const N = secp256k1.CURVE.n;
++
++export type FramesRefusal =
++  | "ErrTicketInvalid"
++  | "ErrTicketUnbound"
++  | "ErrTicketWindow"
++  | "ErrTicketPending"
++  | "ErrTicketUsed"
++  | "ErrPayerReserved";
++
++/** The frames payer's template, as its length and keccak256. */
++export interface FramesTemplate {
++  readonly length: number;
++  readonly keccak: string; // 0x, lower case
++}
++
++export interface FramesChain {
++  readonly issuer: string;
++  readonly initCodeHash: string; // the issuer contract's INIT_CODE_HASH_FRAMES()
++  readonly template: FramesTemplate;
++  readonly now: bigint; // the head's timestamp
++  readonly proofMode: number;
++  readonly secp256k1Verifier: string; // lower case
++}
++
++/** The key chi names, from the issuer contract's keyOf; null if it has none. */
++export interface FramesKey {
++  readonly start: bigint;
++  readonly end: bigint;
++  readonly denomination: bigint;
++}
++
++export interface FramesPayer {
++  readonly address: string;
++  readonly code: Uint8Array;
++  readonly balance: bigint;
++}
++
++export interface FramesPending {
++  readonly payer: string;
++  readonly kappa: string;
++  readonly sender: string;
++  readonly nonceSeq: bigint;
++}
++
++export interface FramesNode {
++  readonly pending: readonly FramesPending[];
++  /** whether (payer, kappa) failed simulation after A-2 */
++  used(payer: string, kappa: string): boolean;
++}
++
++export type FramesVerdict =
++  | { verdict: "not_ticket" }
++  | { verdict: "refuse"; error: FramesRefusal; payer: string; kappa?: string }
++  | { verdict: "simulate"; payer: string; kappa: string; until: bigint };
++
++const hex = (b: Uint8Array): string => "0x" + Buffer.from(b).toString("hex");
++const unhex = (s: string): Uint8Array =>
++  Uint8Array.from(Buffer.from(s.startsWith("0x") ? s.slice(2) : s, "hex"));
++const toBigInt = (b: Uint8Array): bigint =>
++  b.length === 0 ? BigInt(0) : BigInt(hex(b));
++
++function be(x: bigint, width: number): Uint8Array {
++  const out = new Uint8Array(width);
++  for (let i = width - 1, v = x; i >= 0; i--, v >>= BigInt(8))
++    out[i] = Number(v & BigInt(0xff));
++  return out;
++}
++
++function concat(...parts: Uint8Array[]): Uint8Array {
++  const out = new Uint8Array(parts.reduce((n, p) => n + p.length, 0));
++  let at = 0;
++  for (const p of parts) {
++    out.set(p, at);
++    at += p.length;
++  }
++  return out;
++}
++
++/** The frame that carries the ticket: the first VERIFY frame that may approve payment, to an account other than the sender. */
++export function payFrame(view: ProofView): ProofFrame | null {
++  return (
++    view.frames.find(
++      (f) =>
++        f.mode === VERIFY &&
++        (f.flags & APPROVE_PAYMENT) !== 0 &&
++        f.target !== view.sender
++    ) ?? null
++  );
++}
++
++/** The key's terms a frames payer's code carries, or null if the code is not the template's. */
++export function terms(
++  code: Uint8Array,
++  template: FramesTemplate
++): { pk: Uint8Array; chi: Uint8Array; denomination: bigint; until: bigint } | null {
++  const n = template.length;
++  if (code.length !== n + TERMS_BYTES) return null;
++  if (hex(keccak256(code.subarray(0, n))) !== template.keccak) return null;
++  return {
++    pk: code.subarray(n, n + 256),
++    chi: code.subarray(n + 256, n + 288),
++    denomination: toBigInt(code.subarray(n + 288, n + 320)),
++    until: toBigInt(code.subarray(n + 320, n + 352)),
++  };
++}
++
++/** The address `CREATE2` gives the issuer contract's frames payer for chi. */
++export function payerAddress(
++  issuer: string,
++  chi: Uint8Array,
++  initCodeHash: string
++): string {
++  const salt = keccak256(concat(chi, Uint8Array.of(ROUTE_FRAMES)));
++  return hex(
++    keccak256(
++      concat(Uint8Array.of(0xff), unhex(issuer), salt, unhex(initCodeHash))
++    ).subarray(12)
++  );
++}
++
++/** m = 0x01 || chi || payer || mode || kappa || rho || sender || nonce (32). */
++export function message(
++  chi: Uint8Array,
++  payer: string,
++  pay: Uint8Array,
++  sender: string,
++  nonceSeq: bigint
++): Uint8Array {
++  return concat(
++    Uint8Array.of(0x01),
++    chi,
++    unhex(payer),
++    pay.subarray(0, 53),
++    unhex(sender),
++    be(nonceSeq, 32)
++  );
++}
++
++// EIP-2537: each coordinate in 64 bytes, its top 16 zero, below p; all zeros
++// is the point at infinity, which is refused.
++function coordinates(b: Uint8Array, n: number): bigint[] | null {
++  if (b.length !== 64 * n) return null;
++  const out: bigint[] = [];
++  for (let i = 0; i < n; i++) {
++    const c = b.subarray(64 * i, 64 * i + 64);
++    if (c.subarray(0, 16).some((x) => x !== 0)) return null;
++    const v = toBigInt(c.subarray(16));
++    if (v >= P) return null;
++    out.push(v);
++  }
++  return out.every((v) => v === BigInt(0)) ? null : out;
++}
++
++/** The scheme's verify: e(sigma, g2) = e(H(m), pk), H over varint(23) || namespace || m. */
++export function verify(pk: Uint8Array, m: Uint8Array, sigma: Uint8Array): boolean {
++  try {
++    const k = coordinates(pk, 4);
++    const s = coordinates(sigma, 2);
++    if (k === null || s === null) return false;
++    const Fp2 = bls.fields.Fp2;
++    const key = bls.G2.ProjectivePoint.fromAffine({
++      x: Fp2.fromBigTuple([k[0], k[1]]),
++      y: Fp2.fromBigTuple([k[2], k[3]]),
++    });
++    const sig = bls.G1.ProjectivePoint.fromAffine({ x: s[0], y: s[1] });
++    key.assertValidity();
++    sig.assertValidity();
++    if (!key.isTorsionFree() || !sig.isTorsionFree()) return false;
++    const framed = concat(Uint8Array.of(NAMESPACE.length), NAMESPACE, m);
++    return bls.verifyShortSignature(sig, framed, key, { DST });
++  } catch {
++    return false;
++  }
++}
++
++/** The address a secp256k1 proof (`v (0 or 1) || r || s`, low s) over `hash` recovers, or null. */
++export function recover(proof: Uint8Array, hash: Uint8Array): string | null {
++  if (proof.length !== 65 || proof[0] > 1) return null;
++  const r = toBigInt(proof.subarray(1, 33));
++  const s = toBigInt(proof.subarray(33, 65));
++  if (r === BigInt(0) || s === BigInt(0) || r >= N || s > N / BigInt(2))
++    return null;
++  try {
++    const point = new secp256k1.Signature(r, s)
++      .addRecoveryBit(proof[0])
++      .recoverPublicKey(hash);
++    return hex(keccak256(point.toRawBytes(false).subarray(1)).subarray(12));
++  } catch {
++    return null;
++  }
++}
++
++/** Whether a proof frame proves kappa's claim over the signature hash. */
++export function bound(
++  view: ProofView,
++  kappa: string,
++  chain: Pick<FramesChain, "proofMode" | "secp256k1Verifier">
++): boolean {
++  const key = hex(concat(new Uint8Array(12), unhex(kappa)));
++  const sigHash = hex(view.sigHash);
++  return view.frames.some((f) => {
++    if (f.mode !== chain.proofMode || f.target !== chain.secp256k1Verifier)
++      return false;
++    if (f.data.length < 64 || hex(f.data.subarray(0, 32)) !== key) return false;
++    const msg = f.data.subarray(32, 64);
++    if (!msg.every((x) => x === 0) && hex(msg) !== sigHash) return false;
++    return recover(f.data.subarray(64), view.sigHash) === kappa;
++  });
++}
++
++/** The profile's verdict on `view`; `key` is the key the payer's chi names, if the issuer contract has it. */
++export function admitFrames(
++  chain: FramesChain,
++  key: FramesKey | null,
++  payer: FramesPayer,
++  node: FramesNode,
++  view: ProofView
++): FramesVerdict {
++  // A-1: a ticket payer is the template, at the address its chi gives.
++  const f = payFrame(view);
++  if (f === null || f.target !== payer.address) return { verdict: "not_ticket" };
++  const t = terms(payer.code, chain.template);
++  if (t === null) return { verdict: "not_ticket" };
++  if (payerAddress(chain.issuer, t.chi, chain.initCodeHash) !== payer.address)
++    return { verdict: "not_ticket" };
++  if (key === null) return { verdict: "not_ticket" };
++  const refuse = (error: FramesRefusal, kappa?: string): FramesVerdict => ({
++    verdict: "refuse",
++    error,
++    payer: payer.address,
++    kappa,
++  });
++  if (f.data.length !== PAY_BYTES || f.data[0] !== MODE_SLOT)
++    return refuse("ErrTicketInvalid");
++  const kappa = hex(f.data.subarray(1, 21));
++
++  // A-3: inside the key's spending window.
++  if (chain.now < key.start || chain.now > key.end + GRACE)
++    return refuse("ErrTicketWindow", kappa);
++  // A-8: no stake on this route. A-6: one validation per ticket.
++  if (node.used(payer.address, kappa)) return refuse("ErrTicketUsed", kappa);
++  // A-5: slot mode only on this route, so nothing to read.
++  // A-4: one pending transaction per ticket; the same sender and nonce may
++  // replace its own.
++  const replaces = (p: FramesPending): boolean =>
++    p.sender === view.sender && p.nonceSeq === view.nonceSeq;
++  const atPayer = node.pending.filter(
++    (p) => p.payer === payer.address && !replaces(p)
++  );
++  if (atPayer.some((p) => p.kappa === kappa))
++    return refuse("ErrTicketPending", kappa);
++  // A-7: D reserved for each pending transaction the payer pays for.
++  if (BigInt(atPayer.length + 1) * key.denomination > payer.balance)
++    return refuse("ErrPayerReserved", kappa);
++  // A-2: the ticket verifies, then kappa's claim over the signature hash.
++  const m = message(t.chi, payer.address, f.data, view.sender, view.nonceSeq);
++  if (!verify(t.pk, m, f.data.subarray(53))) return refuse("ErrTicketInvalid", kappa);
++  if (!bound(view, kappa, chain)) return refuse("ErrTicketUnbound", kappa);
++  return { verdict: "simulate", payer: payer.address, kappa, until: key.end + GRACE };
++}
+diff --git a/packages/framepool/src/index.ts b/packages/framepool/src/index.ts
+index f526ab1..e824ed8 100644
+--- a/packages/framepool/src/index.ts
++++ b/packages/framepool/src/index.ts
+@@ -2,6 +2,7 @@ export * from "./aggregation.js";
+ export * from "./claimticket.js";
+ export * from "./config.js";
+ export * from "./dependencies.js";
++export * from "./ebgframes.js";
+ export * from "./deps.js";
+ export * from "./descriptor.js";
+ export * from "./erc8421.js";
+diff --git a/packages/framepool/src/surface.ts b/packages/framepool/src/surface.ts
+index 84a6b99..981643a 100644
+--- a/packages/framepool/src/surface.ts
++++ b/packages/framepool/src/surface.ts
+@@ -47,13 +47,24 @@ const U256 = 1n << 256n;
+ export const INVALID_PARAMS = -32602; // SF-5
+ export const SERVER_ERROR = -32000;
+ 
+-/** SF-1. */
++/**
++ * SF-1. The `proof` envelope is EIP-8141's draft of 2026-12-11 as ethrex's
++ * branch eip-8141-proof-frames at a696cc0d carries it (eth-blind-gas,
++ * https://github.com/4w44h9jckz-boop/eth-blind-gas, `frames/`): `[chain_id,
++ * nonce_keys, nonce_seq, sender, frames, [max_fee, max_priority_fee],
++ * blob_versioned_hashes]`, with no signature list. A signature is a proof
++ * frame, mode `proofMode`, whose data is `key (32) || msg (32) || proof`, a
++ * zero `msg` standing for the signature hash; `max_fee` is one budget in wei
++ * for all of the transaction's gas.
++ */
+ export interface SurfaceConfig {
+-  readonly envelope: "keyed" | "plain";
++  readonly envelope: "keyed" | "plain" | "proof";
+   readonly chainId: bigint;
+   readonly maxTxSize: number;
+   readonly relay: "eth" | "gossipsub";
+   readonly handoff: boolean;
++  readonly proofMode: bigint; // under `proof`: the proof frame's mode
++  readonly secp256k1Verifier: string; // under `proof`: SECP256K1_VERIFIER, lower case
+ }
+ 
+ const BASE: SurfaceConfig = {
+@@ -62,11 +73,23 @@ const BASE: SurfaceConfig = {
+   maxTxSize: 131072,
+   relay: "eth",
+   handoff: false,
++  proofMode: 3n,
++  secp256k1Verifier: "0x00000000000000000000000000000000000081a1",
+ };
+ 
+ export const SURFACE_PROFILES: ReadonlyMap<string, SurfaceConfig> = new Map([
+   ["eip-8141", BASE],
+   ["hegota-testnet", { ...BASE, chainId: 8141n }],
++  [
++    "ethrex-a696cc0d",
++    {
++      ...BASE,
++      envelope: "proof",
++      chainId: 9n,
++      proofMode: 4n,
++      secp256k1Verifier: "0x0000000000000000000000000000000000000012",
++    },
++  ],
+ ]);
+ 
+ /** SF-3: the profile's distinguished address in the form the surface writes addresses in. */
+@@ -174,10 +197,79 @@ interface Wire {
+   maxFee: bigint;
+   blobFee: bigint;
+   blobs: Uint8Array[];
++  /** Under `proof`: `maxFee` is a budget in wei, not a price. */
++  maxFeeTotal: boolean;
++}
++
++/** Under `proof`: every proof frame, as a signature, with the target it names. */
++function proofSignature(
++  f: { target: Uint8Array; data: Uint8Array },
++  verifier: string
++): Wire["signatures"][number] {
++  const data = f.data;
++  if (data.length < 64) throw new Malformed("a proof frame's data");
++  const key = data.subarray(0, 32);
++  const msg = data.subarray(32, 64);
++  if (hex(f.target) !== verifier || key.subarray(0, 12).some((x) => x !== 0))
++    throw new Malformed("a proof this surface does not model");
++  return {
++    scheme: 1n,
++    signer: key.subarray(12),
++    msg: msg.every((x) => x === 0) ? new Uint8Array(0) : msg,
++    signature: data.subarray(64),
++  };
++}
++
++/** SF-2 step 3, under `proof`. */
++function parseProof(
++  payload: Uint8Array,
++  proofMode: bigint,
++  verifier: string
++): Wire {
++  const [top, end] = rlpItem(payload, 0);
++  if (end !== payload.length) throw new Malformed("bytes after the list");
++  const [chain, keys, seq, sender, frames, fees, blobs] = list(top, 7);
++  const [maxFee, tip] = list(fees, 2).map(int);
++  const all = list(frames).map((f) => {
++    const [mode, flags, target, limits, value, data] = list(f, 6);
++    const [exec, state] = list(limits, 2).map(int);
++    return {
++      mode: int(mode),
++      flags: int(flags),
++      target: bytes(target),
++      exec,
++      state,
++      value: int(value),
++      data: bytes(data),
++    };
++  });
++  const nonceKeys = list(keys).map(int);
++  return {
++    chainId: int(chain),
++    // No keys is the account nonce, which the model names key 0 (EIP-8250).
++    nonceKeys: nonceKeys.length === 0 ? [0n] : nonceKeys,
++    nonceSeq: int(seq),
++    sender: bytes(sender),
++    frames: all.filter((f) => f.mode !== proofMode),
++    signatures: all
++      .filter((f) => f.mode === proofMode)
++      .map((f) => proofSignature(f, verifier)),
++    tip,
++    maxFee,
++    blobFee: 0n,
++    blobs: list(blobs).map(bytes),
++    maxFeeTotal: true,
++  };
+ }
+ 
+ /** SF-2 step 3: the envelope's fields, each of its kind. */
+-function parse(payload: Uint8Array, envelope: string): Wire {
++function parse(
++  payload: Uint8Array,
++  envelope: string,
++  cfg: Pick<SurfaceConfig, "proofMode" | "secp256k1Verifier"> = BASE
++): Wire {
++  if (envelope === "proof")
++    return parseProof(payload, cfg.proofMode, cfg.secp256k1Verifier);
+   const [top, end] = rlpItem(payload, 0);
+   if (end !== payload.length) throw new Malformed("bytes after the list");
+   const fields = list(top, envelope === "keyed" ? 8 : 7);
+@@ -217,6 +309,7 @@ function parse(payload: Uint8Array, envelope: string): Wire {
+     maxFee,
+     blobFee,
+     blobs: list(blobs).map(bytes),
++    maxFeeTotal: false,
+   };
+ }
+ 
+@@ -227,7 +320,13 @@ const zeros = (b: Uint8Array): number =>
+ function malformed(t: Wire, envelope: string): boolean {
+   if (t.nonceSeq >= U64 || t.chainId >= U256 || t.sender.length !== 20)
+     return true;
+-  if (envelope === "keyed" && (t.nonceKeys ?? []).some((k) => k >= U256))
++  if (envelope !== "plain" && (t.nonceKeys ?? []).some((k) => k >= U256))
++    return true;
++  // Under `proof`, keyed nonces (EIP-8250) are not modelled: the draft has none.
++  if (
++    envelope === "proof" &&
++    !((t.nonceKeys ?? []).length === 1 && (t.nonceKeys ?? [])[0] === 0n)
++  )
+     return true;
+   if (t.tip >= U256 || t.maxFee >= U256 || t.blobFee !== 0n) return true;
+   let total = 0n;
+@@ -317,9 +416,24 @@ function encode(item: Item): Uint8Array {
+  * `signature` bytes of every signature with an empty `msg` emptied, then the
+  * keccak256 of the type byte and the payload (CG-12).
+  */
+-export function sigHash(raw: Uint8Array, envelope = "keyed"): Uint8Array {
++export function sigHash(
++  raw: Uint8Array,
++  envelope = "keyed",
++  proofMode = 3n
++): Uint8Array {
+   const [top] = rlpItem(raw.subarray(1), 0);
+   const fields = (top as Item[]).slice();
++  if (envelope === "proof") {
++    // The draft's: each proof frame's data replaced by [key || msg, len(proof)].
++    fields[4] = (fields[4] as Item[]).map((f) => {
++      const entry = (f as Item[]).slice();
++      if (int(entry[0]) !== proofMode) return entry;
++      const data = entry[5] as Uint8Array;
++      entry[5] = [data.subarray(0, 64), rlpInt(BigInt(data.length - 64))];
++      return entry;
++    });
++    return keccak256(Buffer.concat([raw.subarray(0, 1), encode(fields)]));
++  }
+   const at = envelope === "keyed" ? 5 : 4;
+   fields[at] = (fields[at] as Item[]).map((s) => {
+     const entry = (s as Item[]).slice();
+@@ -423,7 +537,7 @@ export function verifyTargets(raw: Uint8Array, cfg: SurfaceConfig): string[] {
+   if (raw.length === 0 || raw[0] !== FRAME_TX_TYPE) return [];
+   let t: Wire;
+   try {
+-    t = parse(raw.subarray(1), cfg.envelope);
++    t = parse(raw.subarray(1), cfg.envelope, cfg);
+   } catch (err) {
+     if (err instanceof Malformed) return [];
+     throw err;
+@@ -451,7 +565,7 @@ export function decode(
+   if (raw.length > cfg.maxTxSize) throw new TxError(E.ErrOversizedData);
+   let t: Wire;
+   try {
+-    t = parse(raw.subarray(1), cfg.envelope);
++    t = parse(raw.subarray(1), cfg.envelope, cfg);
+   } catch (err) {
+     if (err instanceof Malformed) throw new TxError(E.ErrFrameDecode);
+     throw err;
+@@ -496,7 +610,7 @@ export function decode(
+     });
+   });
+   counted.push(Buffer.concat([rlpList(keys.map(rlpInt)), rlpInt(t.nonceSeq)]));
+-  return new FrameTx({
++  const init = {
+     sender: hex(t.sender),
+     frames,
+     nonceKeys: keys,
+@@ -510,7 +624,64 @@ export function decode(
+     claim: frameCfg.claims
+       ? claimOf(t, keys, codes, frameCfg, raw, cfg.envelope)
+       : null,
+-  });
++  };
++  if (!t.maxFeeTotal) return new FrameTx(init);
++  // Under `proof`, the model's price is the budget spread over the model's gas,
++  // so that the model's cost, gas times price, is at most the budget.
++  const gas = new FrameTx(init).maxGas;
++  return new FrameTx({ ...init, maxFee: gas > 0n ? t.maxFee / gas : 0n });
++}
++
++/** A frame as the `proof` envelope carries it, its target resolved. */
++export interface ProofFrame {
++  readonly mode: number;
++  readonly flags: number;
++  readonly target: string; // lower case; the sender when the frame names none
++  readonly exec: bigint;
++  readonly value: bigint;
++  readonly data: Uint8Array;
++}
++
++/** A transaction in the `proof` envelope, every frame kept in place: what a ticket profile reads. */
++export interface ProofView {
++  readonly sender: string;
++  readonly nonceSeq: bigint;
++  readonly maxFee: bigint; // the budget in wei
++  readonly frames: readonly ProofFrame[];
++  readonly sigHash: Uint8Array;
++}
++
++/** The `proof` envelope's view of `raw`, or null if it does not decode. */
++export function proofView(raw: Uint8Array, cfg: SurfaceConfig): ProofView | null {
++  if (cfg.envelope !== "proof" || raw.length === 0 || raw[0] !== FRAME_TX_TYPE)
++    return null;
++  try {
++    const [top, end] = rlpItem(raw.subarray(1), 0);
++    if (end !== raw.length - 1) return null;
++    const [, , seq, senderItem, frames, fees] = list(top, 7);
++    const sender = hex(bytes(senderItem));
++    return {
++      sender,
++      nonceSeq: int(seq),
++      maxFee: int(list(fees, 2)[0]),
++      frames: list(frames).map((f) => {
++        const [mode, flags, target, limits, value, data] = list(f, 6);
++        const t = bytes(target);
++        return {
++          mode: Number(int(mode)),
++          flags: Number(int(flags)),
++          target: t.length > 0 ? hex(t) : sender,
++          exec: int(list(limits, 2)[0]),
++          value: int(value),
++          data: bytes(data),
++        };
++      }),
++      sigHash: sigHash(raw, "proof", cfg.proofMode),
++    };
++  } catch (err) {
++    if (err instanceof Malformed) return null;
++    throw err;
++  }
+ }
+ 
+ // --- SF-4 ----------------------------------------------------------------------------
+diff --git a/packages/framepool/test/unit/ebgframes.test.ts b/packages/framepool/test/unit/ebgframes.test.ts
+new file mode 100644
+index 0000000..936cfaa
+--- /dev/null
++++ b/packages/framepool/test/unit/ebgframes.test.ts
+@@ -0,0 +1,87 @@
++/**
++ * eth-blind-gas's frames admission profile on the transactions of its
++ * Phase 4 run (`vectors/frames-run.json` in
++ * https://github.com/4w44h9jckz-boop/eth-blind-gas, copied to
++ * `test/fixtures/` by that repository's `skandha/setup.sh`). Each
++ * transaction carries the view the profile read when node A received it;
++ * the profile, played on that view, must give node A's verdict.
++ */
++import { existsSync, readFileSync } from "node:fs";
++import { describe, expect, it } from "vitest";
++import {
++  SURFACE_PROFILES,
++  admitFrames,
++  proofView,
++  sigHash,
++} from "../../src/index.js";
++
++const path = new URL("../fixtures/frames-run.json", import.meta.url);
++const vectors = existsSync(path)
++  ? JSON.parse(readFileSync(path, "utf8"))
++  : null;
++const hex = (b: Uint8Array): string => "0x" + Buffer.from(b).toString("hex");
++const bytes = (s: string): Uint8Array => Buffer.from(s.slice(2), "hex");
++
++describe.skipIf(vectors === null)(
++  "eth-blind-gas frames admission profile, Phase 4's run",
++  () => {
++    const v = vectors;
++    const scfg = SURFACE_PROFILES.get(v.profile);
++    it("the surface profile reads the envelope", () => {
++      expect(scfg?.envelope).toBe("proof");
++      expect(scfg?.chainId).toBe(BigInt(v.chain_id));
++    });
++    for (const section of ["client", "admission"]) {
++      for (const t of v[section].transactions) {
++        it(`${section}: ${t.name}: the signature hash`, () => {
++          expect(hex(sigHash(bytes(t.raw), "proof", BigInt(v.proof_mode)))).toBe(
++            t.sig_hash
++          );
++        });
++      }
++    }
++    for (const t of v.admission.transactions) {
++      const ticket = t.node_a.ticket;
++      if (ticket === null || ticket === undefined) continue; // refused before the profile ran
++      it(`admission: ${t.name}: node A's verdict`, () => {
++        const view = proofView(bytes(t.raw), scfg!);
++        expect(view).not.toBeNull();
++        const key = v.admission.keys.find(
++          (k: { payer: string }) => k.payer === t.payer
++        );
++        const verdict = admitFrames(
++          {
++            issuer: v.admission.issuer,
++            initCodeHash: v.admission.init_code_hash_frames,
++            template: v.payer_template,
++            now: BigInt(t.view.now),
++            proofMode: v.proof_mode,
++            secp256k1Verifier: v.secp256k1_verifier,
++          },
++          {
++            start: BigInt(key.start),
++            end: BigInt(key.end),
++            denomination: BigInt(key.denomination),
++          },
++          {
++            address: t.payer,
++            code: bytes(key.payer_code),
++            balance: BigInt(t.view.payer_balance),
++          },
++          {
++            pending: t.view.pending.map(
++              (p: { nonceSeq: number }) => ({ ...p, nonceSeq: BigInt(p.nonceSeq) })
++            ),
++            used: (payer: string, kappa: string) =>
++              t.view.used.some(
++                ([a, b]: [string, string]) => a === payer && b === kappa
++              ),
++          },
++          view!
++        );
++        expect(verdict.verdict).toBe(ticket.verdict);
++        if (verdict.verdict === "refuse") expect(verdict.error).toBe(ticket.error);
++      });
++    }
++  }
++);
+diff --git a/packages/node/src/frames/service.ts b/packages/node/src/frames/service.ts
+index 149584d..2151021 100644
+--- a/packages/node/src/frames/service.ts
++++ b/packages/node/src/frames/service.ts
+@@ -28,6 +28,14 @@
+  * version 5, CG-11), which needs a ticket paymaster's stake from ERC-8421's
+  * staking registry, which the surface does not read. `claims` runs version
+  * 4's admission, without the bond.
++ *
++ * With `ticketIssuer` and `ticketTemplate`, under a surface profile with the
++ * `proof` envelope, a ticket of eth-blind-gas
++ * (https://github.com/4w44h9jckz-boop/eth-blind-gas, `docs/spec/07-admission.md`,
++ * section 2) is checked before the client is asked: A-1 to A-8, in their
++ * order. A refused ticket never reaches the client, and a ticket whose
++ * transaction the client then refuses is refused again until its key's
++ * spending window ends (A-6).
+  */
+ import { appendFileSync, readFileSync, readdirSync } from "node:fs";
+ import { dirname, join, resolve } from "node:path";
+@@ -61,6 +69,15 @@ import {
+   OK,
+   TxError,
+   verdict,
++  FramesKey,
++  FramesPending,
++  FramesVerdict,
++  FramesTemplate,
++  admitFrames,
++  keccak256,
++  payFrame,
++  proofView,
++  terms,
+ } from "@skandha/framepool/lib/index.js";
+ import { ClientHead, FrameClient } from "./client.js";
+ 
+@@ -75,8 +92,16 @@ export interface FrameServiceOptions {
+   pollMs?: number;
+   name?: string; // how this node names itself in its log
+   descriptor?: string; // a descriptor file (13-descriptors.md), whose ruleset replaces the profile's frame pool rules
++  ticketIssuer?: string; // eth-blind-gas: the issuer contract whose frames payers' tickets are checked
++  ticketTemplate?: string; // eth-blind-gas: the frames payer's template, "length:0x" and the keccak256
+ }
+ 
++/** The first four bytes of keccak256 of a signature. */
++const selector = (sig: string): string =>
++  Buffer.from(keccak256(new TextEncoder().encode(sig)).subarray(0, 4)).toString(
++    "hex"
++  );
++
+ export interface SendResult {
+   result?: string; // a hash on ok
+   error?: {
+@@ -150,6 +175,20 @@ export class FrameService {
+   /** The code of every other target read at this head, read again at the next. */
+   private headCodes = new Map<string, Uint8Array>();
+   private timer?: NodeJS.Timeout;
++  /** eth-blind-gas's tickets: the issuer, its INIT_CODE_HASH_FRAMES and the template. */
++  private tickets: {
++    issuer: string;
++    initCodeHash: string;
++    template: FramesTemplate;
++  } | null = null;
++  /** The frames payers found, whose code is the template's, by address. */
++  private readonly ticketCodes = new Map<string, Uint8Array>();
++  /** keyOf(chi), by chi; a key's terms change only in a reorganisation. */
++  private readonly ticketKeys = new Map<string, FramesKey | null>();
++  /** A-4: the tickets of the pending transactions, by the chain's hash. */
++  private readonly ticketPending = new Map<string, FramesPending>();
++  /** A-6: (payer, kappa) to the end of the key's spending window. */
++  private readonly ticketUsed = new Map<string, bigint>();
+ 
+   constructor(readonly opts: FrameServiceOptions) {
+     this.client = new FrameClient(opts.rpcUrl);
+@@ -231,6 +270,27 @@ export class FrameService {
+       new Reserver()
+     );
+     this.surface = new Surface(this.pool, this.surfaceConfig, []);
++    if (this.opts.ticketIssuer !== undefined) {
++      if (this.surfaceConfig.envelope !== "proof")
++        throw new Error(
++          `frames.ticketIssuer needs a surface profile with the proof envelope, not ${this.opts.profile}`
++        );
++      const [length, keccak] = (this.opts.ticketTemplate ?? "").split(":");
++      if (!/^\d+$/.test(length) || !/^0x[0-9a-fA-F]{64}$/.test(keccak ?? ""))
++        throw new Error(
++          `frames.ticketTemplate is length:0x and 32 bytes, not ${this.opts.ticketTemplate}`
++        );
++      const issuer = this.opts.ticketIssuer.toLowerCase();
++      const initCodeHash = await this.client.call<string>("eth_call", [
++        { to: issuer, data: "0x" + selector("INIT_CODE_HASH_FRAMES()") },
++        "latest",
++      ]);
++      this.tickets = {
++        issuer,
++        initCodeHash: initCodeHash.toLowerCase(),
++        template: { length: Number(length), keccak: keccak.toLowerCase() },
++      };
++    }
+     this.log({
+       event: "start",
+       profile: this.opts.profile,
+@@ -241,6 +301,7 @@ export class FrameService {
+       claims: cfg.claims,
+       binding: cfg.binding,
+       boundTemplate: this.opts.boundTemplate,
++      tickets: this.tickets,
+     });
+     this.timer = setInterval(() => void this.poll(), this.opts.pollMs ?? 1000);
+   }
+@@ -330,12 +391,68 @@ export class FrameService {
+     return out;
+   }
+ 
++  /** eth-blind-gas's ticket profile on bytes that decoded, at `block`: A-1 to A-8. */
++  private async ticketVerdict(
++    raw: Uint8Array,
++    block: string
++  ): Promise<FramesVerdict> {
++    const t = this.tickets;
++    const view = t === null ? null : proofView(raw, this.surfaceConfig);
++    const f = view === null ? null : payFrame(view);
++    if (t === null || view === null || f === null) return { verdict: "not_ticket" };
++    let code = this.ticketCodes.get(f.target);
++    if (code === undefined) {
++      const got = await this.client.call<string>("eth_getCode", [f.target, block]);
++      code = Uint8Array.from(Buffer.from(got.slice(2), "hex"));
++      if (terms(code, t.template) !== null) this.ticketCodes.set(f.target, code);
++    }
++    const found = terms(code, t.template);
++    if (found === null) return { verdict: "not_ticket" };
++    const chi = "0x" + Buffer.from(found.chi).toString("hex");
++    let key = this.ticketKeys.get(chi);
++    if (key === undefined) {
++      const out = await this.client.call<string>("eth_call", [
++        { to: t.issuer, data: "0x" + selector("keyOf(bytes32)") + chi.slice(2) },
++        block,
++      ]);
++      const word = (i: number): bigint => BigInt("0x" + out.slice(2 + 64 * i, 66 + 64 * i));
++      key =
++        word(0) === BigInt(0)
++          ? null
++          : { start: word(1), end: word(2), denomination: word(3) };
++      this.ticketKeys.set(chi, key);
++    }
++    const now = BigInt(this.head.timestamp);
++    for (const [k, until] of this.ticketUsed) if (until < now) this.ticketUsed.delete(k);
++    const held = new Set(this.surface.pending());
++    for (const h of this.ticketPending.keys())
++      if (!held.has(h)) this.ticketPending.delete(h);
++    return admitFrames(
++      {
++        issuer: t.issuer,
++        initCodeHash: t.initCodeHash,
++        template: t.template,
++        now,
++        proofMode: Number(this.surfaceConfig.proofMode),
++        secp256k1Verifier: this.surfaceConfig.secp256k1Verifier,
++      },
++      key,
++      { address: f.target, code, balance: this.pool.state.balance(f.target) },
++      {
++        pending: [...this.ticketPending.values()],
++        used: (payer, kappa) => this.ticketUsed.has(`${payer}:${kappa}`),
++      },
++      view
++    );
++  }
++
+   /** SF-2 to SF-4 and `add`, for bytes from JSON-RPC or from a peer: the same steps either way (SF-7). */
+   private admit(raw: Uint8Array): Promise<{
+     result: string;
+     hash?: string;
+     text?: string;
+     claim?: Record<string, unknown>;
++    ticket?: Record<string, unknown>;
+   }> {
+     return this.serial(async () => {
+       const rawHex = "0x" + Buffer.from(raw).toString("hex");
+@@ -369,10 +486,34 @@ export class FrameService {
+           hash: prepared.hash,
+           claim,
+         };
++      const t = await this.ticketVerdict(raw, block);
++      const ticket =
++        t.verdict === "not_ticket"
++          ? undefined
++          : {
++              verdict: t.verdict,
++              error: t.verdict === "refuse" ? t.error : undefined,
++              payer: t.payer,
++              kappa: t.kappa,
++            };
++      if (t.verdict === "refuse")
++        return { result: t.error, hash: tx.label, claim, ticket };
+       const answer = await this.client.simulate(rawHex, block);
+       const result = this.surface.admit(prepared.tx, answer, Date.now() / 1000);
+       if (result === OK) this.raws.set(tx.label, rawHex);
+-      return { result, hash: tx.label, text: answer.text, claim };
++      if (t.verdict === "simulate") {
++        // A-6: a transaction the client refused costs its ticket.
++        if (verdict(answer) !== OK)
++          this.ticketUsed.set(`${t.payer}:${t.kappa}`, t.until);
++        else if (result === OK)
++          this.ticketPending.set(tx.label, {
++            payer: t.payer,
++            kappa: t.kappa,
++            sender: tx.sender,
++            nonceSeq: tx.nonceSeq,
++          });
++      }
++      return { result, hash: tx.label, text: answer.text, claim, ticket };
+     });
+   }
+ 
+@@ -406,6 +547,7 @@ export class FrameService {
+       ...this.named(out.result),
+       client: out.text, // absent when the client was not asked (SF-4)
+       claim: out.claim,
++      ticket: out.ticket,
+       head: this.head.number,
+     });
+     if (out.result !== OK)
+@@ -500,6 +642,7 @@ export class FrameService {
+       ...this.named(out.result),
+       client: out.text, // absent when the client was not asked (SF-4)
+       claim: out.claim,
++      ticket: out.ticket,
+       outcome,
+       head: this.head.number,
+     });
+-- 
+2.43.0
+

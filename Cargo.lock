@@ -2792,6 +2792,15 @@ dependencies = [
 ]
 
 [[package]]
+name = "ticket-frames"
+version = "0.1.0"
+dependencies = [
+ "hex",
+ "thiserror",
+ "ticket-core",
+]
+
+[[package]]
 name = "ticket-issuer"
 version = "0.1.0"
 dependencies = [
@@ -2811,7 +2820,9 @@ name = "ticket-tool"
 version = "0.1.0"
 dependencies = [
  "hex",
+ "serde_json",
  "ticket-core",
+ "ticket-frames",
  "ticket-issuer",
  "ticket-wallet",
 ]

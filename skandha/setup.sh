@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Builds skandha twice from the commit the patches here were written against:
 # <out>/base as it is, and <out>/patched with patches/*.patch applied and the
-# admission vectors copied in for its test. <out> defaults to target/skandha.
+# admission vectors copied in for its tests. <out> defaults to target/skandha.
 #
 #   skandha/setup.sh [out]
 #
@@ -30,6 +30,10 @@ done
 git -C "$out/patched" apply --index "$here"/patches/*.patch
 mkdir -p "$out/patched/packages/executor/test/fixtures"
 cp "$root/vectors/admission-4337.json" "$out/patched/packages/executor/test/fixtures/"
+mkdir -p "$out/patched/packages/framepool/test/fixtures"
+if [ -f "$root/vectors/frames-run.json" ]; then
+  cp "$root/vectors/frames-run.json" "$out/patched/packages/framepool/test/fixtures/"
+fi
 
 for tree in base patched; do
   (cd "$out/$tree" && bun install && bun run build)

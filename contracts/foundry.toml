@@ -17,6 +17,7 @@ fs_permissions = [
   { access = "read", path = "../target/release" },
   { access = "read-write", path = "../target/phase-2" },
   { access = "read-write", path = "../target/phase-3" },
+  { access = "read-write", path = "../target/phase-4" },
 ]
 remappings = [
   "account-abstraction/=lib/account-abstraction/contracts/",
@@ -31,6 +32,9 @@ fail_on_revert = false
 
 [fmt]
 line_length = 120
+# The frames payer is Yul, built by scripts/build-frames-payer.py; the
+# formatter reads Solidity only.
+ignore = ["src/frames/*.yul"]
 
 [lint]
 lint_on_build = false

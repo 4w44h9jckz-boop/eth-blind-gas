@@ -1,0 +1,198 @@
+From b865d0491739ddcf3887c6fe2fc0032f11e63a4b Mon Sep 17 00:00:00 2001
+From: eth-blind-gas <noreply@example.invalid>
+Date: Tue, 15 Dec 2026 11:19:46 +0000
+Subject: [PATCH 2/3] rpc: ethrex_simulateFrameTransaction
+
+The client's verdict on a frame transaction's validation prefix at its
+head, as admission reaches it, without inserting the transaction and
+without the pool-wide checks (the sender's nonce, the fee floor, the
+paymaster's reservation and pending count). Takes (raw, block, options?):
+the block is ignored, and options.maxVerifyGas, if given, replaces the
+node's validation budget for that verdict. Answers {valid, violation,
+payer}. Served under the debug namespace. A mempool node outside the
+client, such as skandha's frame pool, asks it before admitting.
+---
+ crates/blockchain/blockchain.rs          | 78 ++++++++++++++++++++++++
+ crates/networking/rpc/eth/transaction.rs | 51 ++++++++++++++++
+ crates/networking/rpc/rpc.rs             |  3 +
+ crates/networking/rpc/utils.rs           |  2 +
+ 4 files changed, 134 insertions(+)
+
+diff --git a/crates/blockchain/blockchain.rs b/crates/blockchain/blockchain.rs
+index 9e7fb5c..3191c8d 100644
+--- a/crates/blockchain/blockchain.rs
++++ b/crates/blockchain/blockchain.rs
+@@ -3828,6 +3828,84 @@ impl Blockchain {
+     /// fails any later admission check never leaks a reservation. Any same-nonce
+     /// tx being replaced is detected and removed live under that write lock, so
+     /// its hash is not returned here.
++    /// Runs, at the canonical head, the frame-transaction checks admission runs
++    /// (fork gate, expiry, static constraints, the proof frames' gas and claims,
++    /// the prefix structure, and the validation-prefix simulation), without
++    /// inserting the transaction and without the pool-wide checks: the sender's
++    /// nonce, the fee floor, and the paymaster's reservation and pending count.
++    /// Returns the payer the prefix established. `max_verify_gas`, if given,
++    /// replaces the node's own validation budget for this verdict. Serves
++    /// `ethrex_simulateFrameTransaction`, so a mempool node outside the client can
++    /// ask for the client's verdict on a prefix.
++    pub async fn simulate_frame_transaction(
++        &self,
++        tx: &Transaction,
++        max_verify_gas: Option<u64>,
++    ) -> Result<Option<Address>, MempoolError> {
++        let budget = max_verify_gas.unwrap_or(self.options.max_verify_gas);
++        let Transaction::FrameTransaction(frame_tx) = tx else {
++            return Err(MempoolError::FrameTxValidationFailed(
++                "not a frame transaction".to_string(),
++            ));
++        };
++        let header_no = self.storage.get_latest_block_number()?;
++        let header = self
++            .storage
++            .get_block_header(header_no)?
++            .ok_or(MempoolError::NoBlockHeaderError)?;
++        let fork = self.storage.get_chain_config().fork(header.timestamp);
++        if fork < Fork::Hegota {
++            return Err(MempoolError::FrameTxPreFork);
++        }
++        if frame_tx
++            .expiry_deadline()
++            .is_some_and(|deadline| deadline < header.timestamp)
++        {
++            return Err(MempoolError::FrameTxExpired);
++        }
++        if frame_tx.has_stripped_proofs() {
++            return Err(MempoolError::FrameTxStrippedProof);
++        }
++        frame_tx
++            .validate_static_constraints()
++            .map_err(MempoolError::InvalidFrameTransaction)?;
++        if frame_tx.proof_frames_gas() > budget {
++            return Err(MempoolError::FrameTxVerifyGasExceeded);
++        }
++        if !ethrex_vm::validate_precompile_claims(frame_tx, fork, &NativeCrypto) {
++            return Err(MempoolError::InvalidFrameProof);
++        }
++        let prefix = frame_tx.validation_prefix().map_err(MempoolError::from)?;
++        frame_tx
++            .validate_prefix_structure(&prefix, budget)
++            .map_err(MempoolError::from)?;
++        let vm_db = StoreVmDatabase::new(self.storage.clone(), header.clone())
++            .map_err(|err| MempoolError::FrameTxValidationFailed(err.to_string()))?;
++        let mut vm = self
++            .new_evm(vm_db)
++            .map_err(|err| MempoolError::FrameTxValidationFailed(err.to_string()))?;
++        let outcome = vm
++            .simulate_frame_validation_prefix(
++                tx,
++                &header,
++                &prefix,
++                None,
++                budget,
++            )
++            .map_err(|err| MempoolError::FrameTxValidationFailed(err.to_string()))?;
++        if !outcome.passed {
++            return Err(MempoolError::FrameTxValidationFailed(
++                outcome
++                    .violation
++                    .unwrap_or_else(|| "validation prefix did not pass".to_string()),
++            ));
++        }
++        Ok(outcome
++            .accessed_paymaster
++            .map(|(paymaster, _)| paymaster)
++            .or(Some(frame_tx.sender)))
++    }
++
+     pub async fn validate_transaction(
+         &self,
+         tx: &Transaction,
+diff --git a/crates/networking/rpc/eth/transaction.rs b/crates/networking/rpc/eth/transaction.rs
+index 3e6bd61..a85e68f 100644
+--- a/crates/networking/rpc/eth/transaction.rs
++++ b/crates/networking/rpc/eth/transaction.rs
+@@ -1472,3 +1472,54 @@ mod plain_transfer_short_circuit_tests {
+         );
+     }
+ }
++
++/// `ethrex_simulateFrameTransaction(raw, block, options?)`: the client's verdict
++/// on a frame transaction's validation prefix at its canonical head, as
++/// admission would reach it, without inserting the transaction. The block
++/// parameter is accepted and ignored: the verdict is always at the head.
++/// `options.maxVerifyGas`, if given, replaces the node's validation budget for
++/// this verdict. Answers `{"valid", "violation", "payer"}`.
++pub struct SimulateFrameTransactionRequest {
++    transaction: Transaction,
++    max_verify_gas: Option<u64>,
++}
++
++impl RpcHandler for SimulateFrameTransactionRequest {
++    fn parse(params: &Option<Vec<Value>>) -> Result<Self, RpcErr> {
++        let first = params
++            .as_ref()
++            .and_then(|p| p.first())
++            .cloned()
++            .ok_or(RpcErr::BadParams("No params provided".to_owned()))?;
++        let request = SendRawTransactionRequest::parse(&Some(vec![first]))?;
++        let max_verify_gas = params
++            .as_ref()
++            .and_then(|p| p.get(2))
++            .and_then(|o| o.get("maxVerifyGas"))
++            .and_then(|g| g.as_u64());
++        Ok(Self {
++            transaction: request.to_transaction(),
++            max_verify_gas,
++        })
++    }
++
++    async fn handle(&self, context: RpcApiContext) -> Result<Value, RpcErr> {
++        let answer = match context
++            .blockchain
++            .simulate_frame_transaction(&self.transaction, self.max_verify_gas)
++            .await
++        {
++            Ok(payer) => serde_json::json!({
++                "valid": true,
++                "violation": Value::Null,
++                "payer": payer.map(|a| format!("{a:#x}")),
++            }),
++            Err(error) => serde_json::json!({
++                "valid": false,
++                "violation": error.to_string(),
++                "payer": Value::Null,
++            }),
++        };
++        Ok(answer)
++    }
++}
+diff --git a/crates/networking/rpc/rpc.rs b/crates/networking/rpc/rpc.rs
+index 755f8d6..4b16fcd 100644
+--- a/crates/networking/rpc/rpc.rs
++++ b/crates/networking/rpc/rpc.rs
+@@ -1523,6 +1523,9 @@ pub async fn map_testing_requests(
+ pub async fn map_debug_requests(req: &RpcRequest, context: RpcApiContext) -> Result<Value, RpcErr> {
+     match req.method.as_str() {
+         "debug_getRawHeader" => GetRawHeaderRequest::call(req, context).await,
++        "ethrex_simulateFrameTransaction" => {
++            crate::eth::transaction::SimulateFrameTransactionRequest::call(req, context).await
++        }
+         "debug_getRawBlock" => GetRawBlockRequest::call(req, context).await,
+         "debug_getRawTransaction" => GetRawTransaction::call(req, context).await,
+         "debug_getRawReceipts" => GetRawReceipts::call(req, context).await,
+diff --git a/crates/networking/rpc/utils.rs b/crates/networking/rpc/utils.rs
+index b75526a..467ccd4 100644
+--- a/crates/networking/rpc/utils.rs
++++ b/crates/networking/rpc/utils.rs
+@@ -325,6 +325,8 @@ impl RpcNamespace {
+             "eth" => Some(RpcNamespace::Eth),
+             "admin" => Some(RpcNamespace::Admin),
+             "debug" => Some(RpcNamespace::Debug),
++            // `ethrex_simulateFrameTransaction` is served with `debug`.
++            "ethrex" => Some(RpcNamespace::Debug),
+             "web3" => Some(RpcNamespace::Web3),
+             "net" => Some(RpcNamespace::Net),
+             "txpool" => Some(RpcNamespace::Mempool),
+-- 
+2.43.0
+

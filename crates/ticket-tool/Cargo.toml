@@ -12,7 +12,9 @@ rust-version.workspace = true
 ticket-core = { workspace = true }
 ticket-issuer = { workspace = true }
 ticket-wallet = { workspace = true }
+ticket-frames = { workspace = true }
 hex = { workspace = true }
+serde_json = { workspace = true }
 
 [lints]
 workspace = true
