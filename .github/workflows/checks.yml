@@ -1,0 +1,22 @@
+name: checks
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: ASCII, and no private names in files
+        run: scripts/check-all.sh
+      - name: No private names in this pull request's commit messages
+        if: github.event_name == 'pull_request'
+        run: python3 scripts/check-names.py --git-log "${{ github.event.pull_request.base.sha }}..${{ github.event.pull_request.head.sha }}"
