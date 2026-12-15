@@ -1,7 +1,22 @@
 # Specification draft
 
-Version 0, Phase 0, for review. Every byte layout here is a proposal until
-Phase 1 fixes it with test vectors that three implementations agree on.
+Version 1, Phase 1. The byte layouts of the message, $\chi$, the encodings,
+the hash to G1, the wallet's derivation, batch verification and the ERC-4337
+binding are fixed by the vectors in `vectors/`, which the Rust and TypeScript
+implementations agree on. Phase 2's contracts are the third implementation to
+play them. Everything else is still a proposal.
+
+Changes from version 0:
+- the exact hash to G1 (`02-schemes.md`, section 4.1);
+- the wallet's derivation of $\kappa$, $r$ and $\rho$, and what deriving $r$
+  costs (`01-ticket.md`, section 3.1);
+- the form of $\kappa$'s signature and its refusal codes (`01-ticket.md`,
+  section 5);
+- the order of a point's refusal codes (`01-ticket.md`, section 6);
+- the share numbering and the batch coefficients (`02-schemes.md`,
+  section 4.1);
+- the exact `userOpHash` that $\kappa$ signs (`06-route-4337.md`,
+  section 2).
 
 | Document | What it specifies |
 | --- | --- |

@@ -9,3 +9,8 @@ to add a dated note that points to the record that supersedes it.
 | [0001](0001-scope-defaults-and-the-public-rule.md) | Scope, defaults, and the rule that this repository stands on its own |
 | [0002](0002-checkpoint-0-first-answers.md) | Checkpoint 0, the first answers: unspent escrow stays, one pot, a grace period, skandha patched, a `plan` branch |
 | [0003](0003-checkpoint-0-remaining-answers.md) | Checkpoint 0, the remaining answers: answers checked on chain, nothing copied from kohaku-rs, EntryPoint v0.9.0 only, the frames check in the payer first |
+| [0004](0004-hash-to-g1-framing.md) | $H(m)$ frames $m$ as Commonware does for a namespace, under the standard proof-of-possession tag |
+| [0005](0005-wallet-derivation.md) | $\kappa$, $r$ and $\rho$ derived from the seed by hashing to a field, and what deriving $r$ costs |
+| [0006](0006-kappa-signs-the-v09-userophash.md) | $\kappa$ signs EntryPoint v0.9.0's `userOpHash` raw, computed with the paymaster signature suffix in place |
+| [0007](0007-batch-coefficients.md) | Batch verification coefficients drawn from the batch by keccak256 |
+| [0008](0008-phase-1-dependencies-and-constants.md) | Phase 1's pins, blst beside Commonware, TypeScript written afresh, `verifyGas` provisional, the vectors crate |

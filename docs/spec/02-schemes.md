@@ -75,18 +75,28 @@ chain.
 **The key.** The issuers run a distributed key generation and end with shares
 $x_i$ of a secret $x$, $t$ of $n$, which no one holds whole. The registered
 key is $\mathrm{pk} = x \cdot g_2$. Each issuer's public share is
-$\mathrm{pk}_i = x_i \cdot g_2$.
+$\mathrm{pk}_i = x_i \cdot g_2$. Issuer $i$, counted from 0, holds the
+sharing polynomial's value at $i + 1$, as Commonware's key generation numbers
+its shares.
 
-**Hashing.** $H(m)$ is RFC 9380's hash to G1, suite
-`BLS12381G1_XMD:SHA-256_SSWU_RO_`, under the domain tag
-`ETH_BLIND_GAS_TICKET_V1`. Phase 1 fixes exactly how the tag and $m$ are
-framed. The proposal is to frame them as Commonware's
-`commonware-cryptography` does for a namespace, so the issuers verify with
-that library unchanged. `kohaku-frame-ticket` already checks its on-chain hash
-against Commonware's in this way (`docs/sources.md`).
+**Hashing (version 1).** $H(m)$ is RFC 9380's hash to G1, suite
+`BLS12381G1_XMD:SHA-256_SSWU_RO_`, of the framed message
+
+$$\mathtt{0x17} \Vert \texttt{ETH\_BLIND\_GAS\_TICKET\_V1} \Vert m$$
+
+under the domain separation tag `BLS_SIG_BLS12381G1_XMD:SHA-256_SSWU_RO_POP_`.
+The first byte is the namespace's length, 23, as a varint. This is exactly how
+`commonware-cryptography` 2026.11.0 hashes a message under a namespace for
+its minimal-signature variant, so the issuers and the wallet verify with that
+library unchanged, and the Rust implementation calls it. The namespace sits in
+the hashed bytes, and the tag is the standard one of the proof-of-possession
+suite in the IRTF CFRG's BLS signature draft
+([draft-irtf-cfrg-bls-signature-05](https://datatracker.ietf.org/doc/draft-irtf-cfrg-bls-signature/)).
+`vectors/hash_to_g1.json` fixes it, and `decisions/0004` records why.
 
 **Issuing one ticket.**
-1. The buyer picks a nonzero scalar $r$ at random, and requests
+1. The buyer takes a nonzero scalar $r$, derived from its seed
+   (`01-ticket.md`, section 3.1) or drawn at random, and requests
    $B = r \cdot H(m)$.
 2. Each answering issuer returns $S_i = x_i \cdot B$. Anyone can check one
    answer: $e(S_i, g_2) = e(B, \mathrm{pk}_i)$.
@@ -97,8 +107,11 @@ against Commonware's in this way (`docs/sources.md`).
    $e(\sigma, g_2) = e(H(m), \mathrm{pk})$.
 
 **Why it is blind.** For any message, $B$ is uniform over the nonzero points
-of G1. So a request says nothing about the $m$ inside it, whatever the issuers
-compute, and blindness is perfect. The buyer's checks in steps 3 and 4 also
+of G1 when $r$ is uniform. So a request says nothing about the $m$ inside it,
+whatever the issuers compute, and blindness is perfect. When $r$ is derived
+from the wallet's seed, blindness rests in addition on the seed's secrecy
+(`01-ticket.md`, section 3.1). Phase 1 tested requests for two fixed messages
+and could not tell them apart (`results/phase-1/uniformity.json`). The buyer's checks in steps 3 and 4 also
 need $\mathrm{pk}$ to be in G2's prime-order subgroup. `checkKey` and the
 wallet both check that.
 
@@ -122,8 +135,27 @@ measures it on the ERC-4337 route.
 aggregate: $e(\sum_i \sigma_i, g_2) = e(\sum_i H(m_i), \mathrm{pk})$ is still
 one pairing check of two pairs, however many tickets there are. A node or an
 issuer contract that checks many tickets or answers can weight each by a
-random 128-bit coefficient, check the weighted sums in one pairing check, and
-find a bad one by bisection.
+128-bit coefficient, check the weighted sums in one pairing check, and find a
+bad one by bisection. Unweighted sums are not enough: two tickets with their
+signatures swapped pass an unweighted check, and `vectors/batch.json` has
+that case.
+
+Version 1 draws the coefficients from the batch itself, so a node needs no
+randomness and two implementations agree on every step:
+
+$$\mathrm{seed} = \mathrm{keccak256}(\texttt{ETH\_BLIND\_GAS\_BATCH\_V1} \Vert \mathrm{pk} \Vert \mathrm{item}_0 \Vert \dots \Vert \mathrm{item}_{k-1})$$
+
+and $c_i$ is the first 16 bytes of $\mathrm{keccak256}(\mathrm{seed} \Vert i)$,
+with $i$ as 4 bytes, and with a zero replaced by one. For tickets an item is
+$m \Vert \sigma$; for answers it is $B \Vert S$. The batch passes if
+
+$$e\Big(\sum_i c_i \sigma_i, -g_2\Big) \cdot e\Big(\sum_i c_i H(m_i), \mathrm{pk}\Big) = 1$$
+
+Otherwise it is split in halves, each checked with the same coefficients,
+down to single items. Every item is fixed before the coefficients are known,
+so a bad batch passes only if its error is cancelled by coefficients the
+submitter could not choose, with probability about $2^{-128}$ for each try
+(`decisions/0007`).
 
 **Unforgeability.** Boldyreva proves it from the chosen-target computational
 Diffie-Hellman assumption, in the random oracle model. The argument puts no

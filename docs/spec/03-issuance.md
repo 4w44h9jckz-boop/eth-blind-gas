@@ -27,7 +27,12 @@ answers cannot tell a quorum it joined from one it did not. A buyer that sends
 each request to a different quorum would collect more tickets than it paid
 for. `kohaku-frame-ticket` shows this happening (`docs/sources.md`). Here,
 each answer settles one paid request recorded on chain, so a buyer gets
-exactly one ticket per purchase, whoever answered.
+exactly one ticket per purchase, whoever answered. Phase 1 ran both rules on
+shares from Commonware's key generation, with each request sent to another
+quorum of $t$ among $n$ issuers. Issuers that counted their own answers gave
+$n / t$ times the tickets paid for, in each of four runs. Issuers that
+answered only recorded requests, each once, gave exactly the tickets paid for
+(`results/phase-1/over-issuance.json`).
 
 **The answer is checked before the money moves.** With the default scheme,
 `checkAnswer` is the pairing check $e(S, g_2) = e(B, \mathrm{pk})$. A batch of

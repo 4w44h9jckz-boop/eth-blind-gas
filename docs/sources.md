@@ -30,6 +30,20 @@ What these runs found, and this specification carries forward:
   recognise a ticket paymaster.** Source: exp-mempool-l2s's claim-gated
   proposal, and skandha's frame pool.
 
+## Libraries the code depends on (from Phase 1)
+
+Pinned exactly in `Cargo.toml` and `ts/ticket/package.json`, with their
+lockfiles committed (`decisions/0008`).
+
+| Library | Version | Used for | Licence |
+| --- | --- | --- | --- |
+| [commonware-cryptography](https://crates.io/crates/commonware-cryptography), with commonware-codec, commonware-math, commonware-parallel and commonware-utils | 2026.11.0 | BLS12-381 groups, hashing to G1, the key generation, threshold recovery | MIT OR Apache-2.0 |
+| [blst](https://crates.io/crates/blst) | 0.3.16 | uncompressed point decoding and subgroup checks under EIP-2537's rules, and `expand_message_xmd` | Apache-2.0 |
+| [k256](https://crates.io/crates/k256) | 0.13.4 | $\kappa$'s secp256k1 signatures, with RFC 6979 nonces | Apache-2.0 OR MIT |
+| [@noble/curves](https://www.npmjs.com/package/@noble/curves) | 2.5.0 | the TypeScript side's BLS12-381, hashing to G1 and secp256k1 | MIT |
+| [@noble/hashes](https://www.npmjs.com/package/@noble/hashes) | 2.5.0 | keccak256 and SHA-256 in TypeScript | MIT |
+| [eth-infinitism/account-abstraction](https://github.com/eth-infinitism/account-abstraction) | tag v0.9.0, commit `b36a1ed52ae00da6f8a4c8d50181e2877e4fa410` | read, not copied: `UserOperationLib.sol`, `Eip7702Support.sol` and `SimpleAccount.sol`, for the exact `userOpHash` (`docs/spec/06-route-4337.md`, section 2) | MIT for those files; EntryPoint GPL-3.0 |
+
 ## Standards and specifications (read 2026-12-15)
 
 | Source | Used for |

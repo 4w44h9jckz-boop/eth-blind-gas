@@ -1,0 +1,51 @@
+{
+  "phase": 1,
+  "date": "2026-12-15",
+  "commit": "cd00a90caf4cf7f94ee441eb85b32b3188586d06c868a628d8dcfb99daeb2297",
+  "command": "cargo build --release -p ticket-vectors && ./target/release/ticket-vectors over-issuance",
+  "input": "four runs (issuers, paid, key generation seed) = (4, 3, 1), (7, 5, 2), (10, 7, 3), (4, 30, 4); quorum from Commonware's N3f1 fault model; the buyer sends issuers times paid requests",
+  "toolchain": "rustc 1.97.0 (2d8144b78 2026-07-07)",
+  "output": {
+    "claim": "a buyer gets exactly one ticket per purchase, whoever answered",
+    "method": "each issuer is a share from a key generation; request k goes to the window of quorum-many issuers starting at k * quorum, modulo the issuers. The counting rule answers a buyer while the issuer has answered fewer than paid of its requests; the record rule answers recorded purchases only, each once.",
+    "runs": [
+      {
+        "dkg_seed": 1,
+        "issuers": 4,
+        "paid": 3,
+        "quorum": 3,
+        "requests_sent": 12,
+        "tickets_under_counting_rule": 4,
+        "tickets_under_record_rule": 3
+      },
+      {
+        "dkg_seed": 2,
+        "issuers": 7,
+        "paid": 5,
+        "quorum": 5,
+        "requests_sent": 35,
+        "tickets_under_counting_rule": 7,
+        "tickets_under_record_rule": 5
+      },
+      {
+        "dkg_seed": 3,
+        "issuers": 10,
+        "paid": 7,
+        "quorum": 7,
+        "requests_sent": 70,
+        "tickets_under_counting_rule": 10,
+        "tickets_under_record_rule": 7
+      },
+      {
+        "dkg_seed": 4,
+        "issuers": 4,
+        "paid": 30,
+        "quorum": 3,
+        "requests_sent": 120,
+        "tickets_under_counting_rule": 40,
+        "tickets_under_record_rule": 30
+      }
+    ],
+    "would_show_it_wrong": "a buyer who sends each request to a different quorum gets more tickets than the requests it paid for"
+  }
+}

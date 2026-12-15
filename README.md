@@ -23,10 +23,23 @@ chain through the EIP-2537 precompiles.
 
 ## Status
 
-**Phase 0: the specification and the plan, for review.** No code yet. The
-mechanism has been built and run before, in parts, in the public repositories
-listed in [`docs/sources.md`](docs/sources.md); this repository brings it
-together under one ticket format for both routes, and rebuilds it here.
+**Phase 1: the ticket core, with vectors, for review at Checkpoint 1.** The
+ticket format is built twice, in Rust on Commonware and in TypeScript on
+`@noble/curves`, and both play the same vectors. The contracts come in
+Phase 2. The mechanism has been built and run before, in parts, in the public
+repositories listed in [`docs/sources.md`](docs/sources.md); this repository
+brings it together under one ticket format for both routes, and rebuilds it
+here.
+
+To run the checks:
+
+```bash
+cargo test --workspace --release
+```
+
+```bash
+cd ts/ticket && npm ci && npm test
+```
 
 ## How to navigate
 
@@ -37,6 +50,10 @@ together under one ticket format for both routes, and rebuilds it here.
 | [docs/sources.md](docs/sources.md) | Where each piece was built before, at which commit, and under which licence. |
 | [decisions/](decisions/) | Short numbered records of decisions and why they were taken. |
 | [log/](log/) | Dated journal entries: what was done, what was learned, open questions. |
+| [crates/](crates/) | The Rust implementation: the ticket core, the issuer, the wallet, and the crate that writes the vectors. |
+| [ts/ticket/](ts/ticket/) | The TypeScript implementation. |
+| [vectors/](vectors/) | The JSON vectors every implementation plays. |
+| [results/](results/) | Every measured number, with its commit, command and input. |
 | [scripts/](scripts/) | The checks CI runs on every pull request. |
 
 ## Properties served

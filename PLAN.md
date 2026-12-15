@@ -42,8 +42,9 @@ TypeScript package and play its vectors.
 | `crates/ticket-wallet` | deriving $\kappa$ and the blinding factors from a seed, buying, unblinding, spending on both routes | 1, 3, 4 |
 | `ts/ticket` | an independent TypeScript implementation, for the vectors and for skandha | 1 |
 | `contracts/` | Foundry: the issuer contract, the BLS verifier, the ERC-4337 paymaster, the frames paymaster | 2, 4 |
+| `crates/ticket-vectors` | writes and checks `vectors/`, and runs Phase 1's measurements; not published | 1 |
 | `vectors/` | JSON vectors every implementation plays | 1 |
-| `results/` | every measured number, with its commit, command and input | 2 |
+| `results/` | every measured number, with its commit, command and input | 1 |
 | `fixtures/` | transactions worth keeping, checked offline | 2 |
 
 ## Phase 0: the specification and the plan

@@ -48,7 +48,7 @@ $$m = \mathtt{0x01} \Vert \chi \Vert P \Vert \mathrm{mode} \Vert \kappa \Vert \r
 | $P$ | 20 | the payer that may pay for it: one payer per key and route |
 | mode | 1 | `0x01` key mode, `0x02` slot mode (section 4) |
 | $\kappa$ | 20 | the address of a one-time secp256k1 key the buyer chose |
-| $\rho$ | 32 | a salt, 32 random bytes |
+| $\rho$ | 32 | a salt the issuers cannot predict (section 3.1) |
 | slot | 0 or 52 | slot mode only: the sender and its nonce (section 4) |
 
 In key mode $m$ is 106 bytes. In slot mode it is 158 bytes.
@@ -87,6 +87,42 @@ What $\kappa$ signs depends on the route:
   v0.8 has no such field. A digest of the route's own is its fallback
   (`06-route-4337.md`, section 2.1).
 
+### 3.1 Deriving a ticket's secrets from the seed (version 1)
+
+A wallet derives each ticket's $\kappa$, blinding factor $r$ and salt $\rho$
+from a 32-byte seed and the ticket's path:
+
+$$\mathrm{path} = \mathrm{seed} \Vert \chi \Vert P \Vert \mathrm{mode} \Vert \mathrm{index}$$
+
+93 bytes, with `index` a counter of 8 bytes that the wallet keeps per $\chi$,
+payer and mode. With RFC 9380's `expand_message_xmd` on SHA-256 and its
+`hash_to_field` with $L = 48$ bytes:
+- $\kappa$'s secret key is `hash_to_field` of the path into the integers
+  modulo secp256k1's group order $n$, under the tag
+  `ETH_BLIND_GAS_WALLET_V1_KAPPA`, written as 32 bytes;
+- $r$ is `hash_to_field` of the path into BLS12-381's scalar field, under the
+  tag `ETH_BLIND_GAS_WALLET_V1_BLIND`. This is Commonware's `Scalar::map`;
+- $\rho$ is the first 32 bytes of `expand_message_xmd` of the path, under the
+  tag `ETH_BLIND_GAS_WALLET_V1_SALT`.
+
+A zero secret key or a zero $r$ is refused; neither happens except with
+probability about $2^{-255}$. So a wallet restored from its seed can find
+every ticket it bought, unblind an answer that arrived after it lost its
+state, and spend what is unspent. `crates/ticket-wallet` and `ts/ticket`
+implement this, and `vectors/tickets.json` fixes it.
+
+**What deriving $r$ costs.** With $r$ drawn at random, a request says nothing
+about its message even to an issuer with unbounded computation (`02-schemes.md`,
+section 4.1). With $r$ derived, all of a wallet's blinding factors are fixed by
+its 256-bit seed. An issuer that searched every seed could recompute them and
+link each request to its ticket. That search is $2^{256}$ evaluations of
+SHA-256, or about $2^{128}$ with Grover's algorithm, so blindness then rests on
+the secrecy of the seed and on SHA-256 as a pseudorandom function. Deriving
+$\kappa$ already put the same condition on the unlinkability of one wallet's
+spends to each other. A wallet MAY draw $r$ at random instead and keep it
+until the answer arrives. The choice is the wallet's alone, invisible to
+everyone else (`decisions/0005`).
+
 ## 4. The two spent rules
 
 A ticket is spent once. The mode in $m$ says what records that.
@@ -124,7 +160,14 @@ $$\mathrm{pay} = \mathrm{mode} \Vert \kappa \Vert \rho \Vert \sigma$$
 - $\sigma$ is the ticket, in the scheme's encoding: 128 bytes for threshold
   blind BLS.
 - $\kappa$'s binding signature is carried beside `pay`, not in it
-  (section 3):
+  (section 3). On the ERC-4337 route it is 65 bytes, `r || s || v`, over the
+  raw 32-byte hash with no prefix, as OpenZeppelin's `ECDSA.recover` reads it
+  in the reference `SimpleAccount` of EntryPoint v0.9.0. A verifier refuses
+  it, in this order, if it is not 65 bytes (`length`), if $v$ is not 27 or 28
+  (`bad_v`), if $r$ or $s$ is zero or not below $n$ (`bad_scalar`), if
+  $s > n / 2$ (`high_s`), if no key recovers (`recover`), or if the key
+  recovered is not $\kappa$ (`wrong_signer`). A signer produces the low-$s$
+  form with RFC 6979's deterministic nonce. It is carried:
   - on the ERC-4337 route, as 65 bytes, `r || s || v`, in EntryPoint v0.9's
     `paymasterSignature`. In the v0.8 fallback it is appended to `pay`;
   - on the frames route, as a proof frame.
@@ -138,9 +181,18 @@ $\kappa$ and $\rho$, which the signature covers.
 
 - A G1 point is EIP-2537's 128 bytes: $x \Vert y$, each a 64-byte big-endian
   field element with 16 leading zero bytes. A G2 point is 256 bytes:
-  $x_0 \Vert x_1 \Vert y_0 \Vert y_1$. Phase 1's vectors include points that
-  must be refused: off the curve, out of the subgroup, at infinity, or with
-  nonzero padding.
+  $x_0 \Vert x_1 \Vert y_0 \Vert y_1$, where $x = x_0 + x_1 u$.
+- A decoder refuses a point, and names the first rule it breaks, in this
+  order:
+  1. `length`: not 128 bytes for G1, or 256 for G2;
+  2. `padding`: a coordinate's 16 leading bytes are not zero;
+  3. `not_in_field`: a coordinate is not below $p$;
+  4. `infinity`: every byte is zero, which is EIP-2537's encoding of the
+     point at infinity. A ticket, an answer and a key are never at infinity;
+  5. `not_on_curve`;
+  6. `not_in_subgroup`: on the curve, outside the prime-order subgroup.
+
+  `vectors/points.json` holds a case for each.
 - An address is 20 bytes, a salt 32 bytes, and a nonce 32 bytes: ERC-4337's
   192-bit key and 64-bit sequence, or the frames nonce as a 32-byte word.
 
