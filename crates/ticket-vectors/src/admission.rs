@@ -139,6 +139,7 @@ impl Case {
                 "nonce": h(&self.op.nonce),
                 "paymaster_and_data": h(&self.op.paymaster_and_data),
                 "user_op_hash": h(&self.op.user_op_hash),
+                "max_cost": dec(self.op.max_cost),
             },
             "simulation": self.simulation,
             "expect": {
@@ -233,6 +234,7 @@ pub fn admission() -> Value {
                 nonce,
                 paymaster_and_data: pmd(&payer, pay, sig.as_deref()),
                 user_op_hash: hash,
+                max_cost: d / 2,
             }
         };
     let pay_a = ka.ticket.pay().encode();
@@ -402,6 +404,18 @@ pub fn admission() -> Value {
         cases.push(refuse(c, "ErrTicketUnbound"));
     }
 
+    // A-9: the shape the paymaster requires: a maximum cost of at most D.
+    {
+        let mut c = base("the maximum cost exactly D");
+        c.op.max_cost = d;
+        cases.push(admit_ok(c));
+    }
+    {
+        let mut c = base("the maximum cost a wei above D");
+        c.op.max_cost = d + 1;
+        cases.push(refuse(c, "ErrTicketShape"));
+    }
+
     // A-3: the window. A stopped key is not refused.
     {
         let mut c = base("a second before start");
@@ -556,6 +570,27 @@ pub fn admission() -> Value {
         cases.push(refuse(c, "ErrTicketWindow"));
     }
     {
+        let name = "a junk ticket whose maximum cost is above D";
+        let mut c = base(name);
+        let mut p = pay_a.clone();
+        p[21] ^= 0x01;
+        c.op = op(name, x, word(0), &p, Some(&ka.secret));
+        c.op.max_cost = d + 1;
+        cases.push(refuse(c, "ErrTicketShape"));
+    }
+    {
+        let mut c = base("a maximum cost above D under a used kappa");
+        c.op.max_cost = d + 1;
+        c.node.used = vec![(payer, kappa_a)];
+        cases.push(refuse(c, "ErrTicketShape"));
+    }
+    {
+        let mut c = base("a maximum cost above D outside the window");
+        c.op.max_cost = d + 1;
+        c.chain.now = start - 1;
+        cases.push(refuse(c, "ErrTicketShape"));
+    }
+    {
         let mut c = base("spent and pending");
         c.payer.spent = vec![kappa_a];
         c.node.pending = vec![Pending {
@@ -571,8 +606,8 @@ pub fn admission() -> Value {
         c.check();
     }
     json!({
-        "version": 1,
-        "description": "The ERC-4337 admission profile (docs/spec/07-admission.md): a node's state, an operation, and the verdict before simulation. The checks run in the order A-1, A-3, A-8, A-6, A-5, A-4, A-7, A-2; the first that fails gives the error. user_op_hash is the EntryPoint's, taken as given. Amounts are decimal strings in wei, times Unix seconds. A verdict of simulate is followed by the simulation's outcome, and the node records the ticket as pending if it succeeds, and as used if it fails.",
+        "version": 2,
+        "description": "The ERC-4337 admission profile (docs/spec/07-admission.md): a node's state, an operation, and the verdict before simulation. The checks run in the order A-1, A-9, A-3, A-8, A-6, A-5, A-4, A-7, A-2; the first that fails gives the error. user_op_hash is the EntryPoint's, taken as given. max_cost is the operation's maximum cost as EntryPoint v0.9 computes it: the sum of verificationGasLimit, callGasLimit, paymasterVerificationGasLimit, paymasterPostOpGasLimit and preVerificationGas, times maxFeePerGas. Amounts are decimal strings in wei, times Unix seconds. A verdict of simulate is followed by the simulation's outcome, and the node records the ticket as pending if it succeeds, and as used if it fails.",
         "grace": GRACE,
         "min_unstake_delay": ticket_admission::MIN_UNSTAKE_DELAY,
         "vectors": cases.iter().map(Case::json).collect::<Vec<_>>(),

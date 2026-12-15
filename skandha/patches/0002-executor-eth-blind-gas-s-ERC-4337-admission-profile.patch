@@ -1,15 +1,16 @@
-From f1fd25153d6b52a35963333a05c70911ca3a68d3 Mon Sep 17 00:00:00 2001
+From 66d3f5f0070570f55527c0d7e2cd385915759a9b Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 15 Dec 2026 10:43:46 +0000
 Subject: [PATCH 2/2] executor: eth-blind-gas's ERC-4337 admission profile
 
 Checks a blind gas ticket before the operation that carries it is
 simulated, as eth-blind-gas docs/spec/07-admission.md defines: the payer
-recognised by its CREATE2 address, the key's window, the payer's stake, one
-validation and one pending operation per ticket, the spent record, D
-reserved per pending operation, then the ticket's BLS signature and the
-one-time key's signature over userOpHash. A ticket whose operation fails
-simulation is refused from then on. On when ticketIssuer is set.
+recognised by its CREATE2 address, the operation's maximum cost at most D,
+the key's window, the payer's stake, one validation and one pending
+operation per ticket, the spent record, D reserved per pending operation,
+then the ticket's BLS signature and the one-time key's signature over
+userOpHash. A ticket whose operation fails simulation is refused from then
+on. On when ticketIssuer is set.
 
 test/unit/services/TicketAdmission.test.ts plays the profile's vectors,
 vectors/admission-4337.json in eth-blind-gas.
@@ -21,12 +22,12 @@ vectors/admission-4337.json in eth-blind-gas.
  packages/executor/src/interfaces.ts           |   3 +
  packages/executor/src/modules/eth.ts          |  23 +-
  .../src/services/TicketAdmission/index.ts     |   3 +
- .../src/services/TicketAdmission/profile.ts   | 156 ++++++++++
- .../src/services/TicketAdmission/service.ts   | 287 ++++++++++++++++++
- .../src/services/TicketAdmission/ticket.ts    | 209 +++++++++++++
+ .../src/services/TicketAdmission/profile.ts   | 163 ++++++++++
+ .../src/services/TicketAdmission/service.ts   | 300 ++++++++++++++++++
+ .../src/services/TicketAdmission/ticket.ts    | 209 ++++++++++++
  packages/executor/src/services/index.ts       |   1 +
- .../unit/services/TicketAdmission.test.ts     | 124 ++++++++
- 12 files changed, 828 insertions(+), 4 deletions(-)
+ .../unit/services/TicketAdmission.test.ts     | 125 ++++++++
+ 12 files changed, 849 insertions(+), 4 deletions(-)
  create mode 100644 packages/executor/src/services/TicketAdmission/index.ts
  create mode 100644 packages/executor/src/services/TicketAdmission/profile.ts
  create mode 100644 packages/executor/src/services/TicketAdmission/service.ts
@@ -205,10 +206,10 @@ index 0000000..1f7ac68
 +export * as ticket from "./ticket.js";
 diff --git a/packages/executor/src/services/TicketAdmission/profile.ts b/packages/executor/src/services/TicketAdmission/profile.ts
 new file mode 100644
-index 0000000..7104fdf
+index 0000000..8ad7f30
 --- /dev/null
 +++ b/packages/executor/src/services/TicketAdmission/profile.ts
-@@ -0,0 +1,156 @@
+@@ -0,0 +1,163 @@
 +/**
 + * The ERC-4337 admission profile of eth-blind-gas
 + * (https://github.com/4w44h9jckz-boop/eth-blind-gas) `docs/spec/07-admission.md`:
@@ -216,8 +217,8 @@ index 0000000..7104fdf
 + * carries it. A pure function of the node's view, so that it plays the
 + * profile's vectors (`vectors/admission-4337.json`) as they are.
 + *
-+ * The checks run in order of cost, the pairing check last: A-1, A-3, A-8,
-+ * A-6, A-5, A-4, A-7, then A-2. The first that fails gives the verdict.
++ * The checks run in order of cost, the pairing check last: A-1, A-9, A-3,
++ * A-8, A-6, A-5, A-4, A-7, then A-2. The first that fails gives the verdict.
 + */
 +import {
 +  Bytes,
@@ -237,6 +238,7 @@ index 0000000..7104fdf
 +export const MIN_UNSTAKE_DELAY = BigInt(86400);
 +
 +export type Refusal =
++  | "ErrTicketShape"
 +  | "ErrTicketInvalid"
 +  | "ErrTicketUnbound"
 +  | "ErrTicketWindow"
@@ -297,6 +299,8 @@ index 0000000..7104fdf
 +  nonce: Bytes;
 +  paymasterAndData: Bytes;
 +  userOpHash: Bytes;
++  /** the EntryPoint's maximum cost: the five gas limits' sum times maxFeePerGas */
++  maxCost: bigint;
 +}
 +
 +export type Verdict =
@@ -334,6 +338,10 @@ index 0000000..7104fdf
 +  const pay = decodePay(parts.signed.subarray(PAYMASTER_DATA_OFFSET));
 +  if (pay === null) return refuse("ErrTicketInvalid");
 +
++  // A-9: the shape the paymaster requires: a maximum cost of at most D.
++  // Refused here, the operation is not simulated, so A-6 does not record it.
++  if (op.maxCost > key.denomination) return refuse("ErrTicketShape");
++
 +  // A-3: inside the key's spending window.
 +  if (chain.now < key.start || chain.now > key.end + GRACE)
 +    return refuse("ErrTicketWindow");
@@ -367,10 +375,10 @@ index 0000000..7104fdf
 +}
 diff --git a/packages/executor/src/services/TicketAdmission/service.ts b/packages/executor/src/services/TicketAdmission/service.ts
 new file mode 100644
-index 0000000..39094fc
+index 0000000..d0ea927
 --- /dev/null
 +++ b/packages/executor/src/services/TicketAdmission/service.ts
-@@ -0,0 +1,287 @@
+@@ -0,0 +1,300 @@
 +/**
 + * The admission profile (./profile.ts) in front of skandha's simulation: it
 + * reads the node's view of a ticket from the chain and the mempool, gives the
@@ -456,7 +464,19 @@ index 0000000..39094fc
 +  return pay === null ? null : pay.kappa;
 +}
 +
++/** The EntryPoint's maximum cost of an operation, as v0.9's `_getRequiredPrefund` computes it. */
++export function maxCost(op: UserOperation): bigint {
++  const gas =
++    BigInt(op.verificationGasLimit) +
++    BigInt(op.callGasLimit) +
++    BigInt(op.paymasterVerificationGasLimit ?? 0) +
++    BigInt(op.paymasterPostOpGasLimit ?? 0) +
++    BigInt(op.preVerificationGas);
++  return gas * BigInt(op.maxFeePerGas);
++}
++
 +const RPC_CODES: Record<Refusal, number> = {
++  ErrTicketShape: RpcErrorCodes.REJECTED_BY_PAYMASTER,
 +  ErrTicketInvalid: RpcErrorCodes.REJECTED_BY_PAYMASTER,
 +  ErrTicketUnbound: RpcErrorCodes.REJECTED_BY_PAYMASTER,
 +  ErrTicketWindow: RpcErrorCodes.USEROP_EXPIRED,
@@ -547,6 +567,7 @@ index 0000000..39094fc
 +      nonce: word(BigInt(userOp.nonce)),
 +      paymasterAndData: pmd,
 +      userOpHash: unhex(userOpHash),
++      maxCost: maxCost(userOp),
 +    };
 +    const verdict = admit(chain, keyRead, payer, node, op);
 +    if (verdict.verdict === "not_ticket") return null;
@@ -884,10 +905,10 @@ index 7990f77..6e3776d 100644
 +export * from "./TicketAdmission/index.js";
 diff --git a/packages/executor/test/unit/services/TicketAdmission.test.ts b/packages/executor/test/unit/services/TicketAdmission.test.ts
 new file mode 100644
-index 0000000..ce3909d
+index 0000000..e4a6789
 --- /dev/null
 +++ b/packages/executor/test/unit/services/TicketAdmission.test.ts
-@@ -0,0 +1,124 @@
+@@ -0,0 +1,125 @@
 +/**
 + * Plays eth-blind-gas's ERC-4337 admission vectors
 + * (https://github.com/4w44h9jckz-boop/eth-blind-gas, `vectors/admission-4337.json`)
@@ -968,13 +989,14 @@ index 0000000..ce3909d
 +      nonce: unhex(v.op.nonce),
 +      paymasterAndData: unhex(v.op.paymaster_and_data),
 +      userOpHash: unhex(v.op.user_op_hash),
++      maxCost: BigInt(v.op.max_cost),
 +    },
 +  };
 +}
 +
 +describe("eth-blind-gas admission-4337.json", () => {
-+  it("is version 1 and has vectors", () => {
-+    expect(file.version).toBe(1);
++  it("is version 2 and has vectors", () => {
++    expect(file.version).toBe(2);
 +    expect(file.vectors.length).toBeGreaterThan(0);
 +  });
 +

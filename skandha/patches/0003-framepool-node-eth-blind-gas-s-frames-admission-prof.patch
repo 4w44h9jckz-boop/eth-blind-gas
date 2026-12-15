@@ -1,4 +1,4 @@
-From b55103f87adbeada12b81cab58ae86fa5ffa1016 Mon Sep 17 00:00:00 2001
+From e2792f0e8c28268acfddb6da28309d146bc4fec8 Mon Sep 17 00:00:00 2001
 From: eth-blind-gas <noreply@example.invalid>
 Date: Tue, 15 Dec 2026 11:45:17 +0000
 Subject: [PATCH] framepool, node: eth-blind-gas's frames admission profile

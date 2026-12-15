@@ -4,8 +4,8 @@
 //! skandha's ERC-4337 mempool plays the same vectors (`skandha/`).
 //!
 //! The checks run in order of cost, the pairing check last:
-//! A-1, A-3, A-8, A-6, A-5, A-4, A-7, then A-2. The first that fails gives
-//! the verdict.
+//! A-1, A-9, A-3, A-8, A-6, A-5, A-4, A-7, then A-2. The first that fails
+//! gives the verdict.
 
 use ticket_core::binding;
 use ticket_core::bls;
@@ -24,6 +24,8 @@ pub const ROUTE_4337: u8 = 0x01;
 /// Why a node refuses a ticket before simulation.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, thiserror::Error)]
 pub enum Refusal {
+    #[error("the operation's maximum cost is above the key's denomination")]
+    TicketShape,
     #[error("the ticket does not verify under the payer's key")]
     TicketInvalid,
     #[error("kappa did not sign the operation")]
@@ -45,6 +47,7 @@ pub enum Refusal {
 impl Refusal {
     pub fn code(&self) -> &'static str {
         match self {
+            Self::TicketShape => "ErrTicketShape",
             Self::TicketInvalid => "ErrTicketInvalid",
             Self::TicketUnbound => "ErrTicketUnbound",
             Self::TicketWindow => "ErrTicketWindow",
@@ -122,6 +125,11 @@ pub struct Op {
     pub nonce: [u8; 32],
     pub paymaster_and_data: Vec<u8>,
     pub user_op_hash: [u8; 32],
+    /// The operation's maximum cost as EntryPoint v0.9 computes it: the sum
+    /// of `verificationGasLimit`, `callGasLimit`,
+    /// `paymasterVerificationGasLimit`, `paymasterPostOpGasLimit` and
+    /// `preVerificationGas`, times `maxFeePerGas`.
+    pub max_cost: u128,
 }
 
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -190,6 +198,13 @@ pub fn admit(chain: &Chain, key: Option<&Key>, payer: &Payer, node: &Node, op: &
         Ok(parts) => parts,
         Err(r) => return Verdict::Refuse(r),
     };
+
+    // A-9: the shape the paymaster requires: a maximum cost of at most D.
+    // Refused here, the operation is not simulated, so A-6 does not record
+    // its ticket.
+    if op.max_cost > key.denomination {
+        return Verdict::Refuse(Refusal::TicketShape);
+    }
 
     // A-3: inside the key's spending window.
     if chain.now < key.start || chain.now > key.end + GRACE {
