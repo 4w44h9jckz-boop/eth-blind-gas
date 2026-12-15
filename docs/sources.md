@@ -1,0 +1,88 @@
+# Sources
+
+This document lists where each piece of this design has been built or
+specified before, in public. Each entry gives the repository, the commit read
+on 2026-12-15, the paths, and the licence. Phases 1 to 5 port from these and
+rewrite each piece to this repository's format (`docs/spec/01-ticket.md`). The
+pieces are not vendored as they are.
+
+## Public repositories
+
+| Repository | Commit read | What is used | Licence |
+| --- | --- | --- | --- |
+| [kohaku-rs](https://github.com/4w44h9jckz-boop/kohaku-rs) | `master` at `e2c14ac` | `crates/frame-ticket`: threshold blind BLS on Commonware (`src/blind.rs`), the issuer committee and its shared count (`src/issuers.rs`), the frames ticket and its EIP-2537 encodings (`src/ticket.rs`), the bound ticket (`src/bound.rs`) and the paymaster bytecode (`contracts/`); `crates/ticket-read`, a private read paid with a ticket; `crates/frame-secrets`, derivation from a seed; `crates/userop-kit`, ERC-4337 operations | none declared at this commit: no licence file, and no licence field in its Cargo manifests. Nothing is copied from it; what is needed is written afresh from `docs/spec/` |
+| [exp-frames](https://github.com/4w44h9jckz-boop/exp-frames) | `main` at `4da238c` | experiment 36, blind tickets on the Hegota testnet (`experiments/36-blind-tickets/`, with `TicketPaymaster.yul` and its record); experiment 37, a read paid with a ticket; experiment 48, the bound ticket (`BoundTicketPaymaster.yul`); experiment 21, ERC-4337 v0.8 beside frames | Apache-2.0 |
+| [skandha](https://github.com/4w44h9jckz-boop/skandha) | `develop` at `0ebb0c1` | `packages/framepool/src/claimticket.ts`, a node's ticket check before simulation, with EIP-2537 decoding rules; the frame pool that plays the admission vectors; the ERC-4337 mempool that Phase 3 extends | MIT |
+| [exp-mempool-l2s](https://github.com/4w44h9jckz-boop/exp-mempool-l2s) | `main` at `c961f20` | `docs/spec/10-claim-gated-admission.md`, version 6, clauses CG-1 to CG-12; `conformance/vectors/claim-gated/`; the Python reference of the ticket check under `ref/python/` | Apache-2.0 |
+| [exp-e2e-frames](https://github.com/4w44h9jckz-boop/exp-e2e-frames) | `main` at `cb88193` | experiment 04, ticket-paid spends through two nodes with two issuer sets; experiment 08, a committee's key reshared each epoch; experiment 12, the bound ticket against copies | Apache-2.0 |
+
+What these runs found, and this specification carries forward:
+- **The frames check costs 122,006 gas.** It fits the testnet's validation
+  budget, not EIP-8141's `MAX_VERIFY_GAS`. Source: exp-frames experiment 36,
+  and the kohaku-rs `frame-ticket` README.
+- **Issuers that count alone over-issue.** With 4 issuers, a quorum of 3 and 3
+  tickets bought, a buyer collects 4. Source: kohaku-rs `src/issuers.rs`, and
+  its test `issuers_who_count_alone_issue_more_tickets_than_were_bought`.
+- **A non-canonical paymaster sponsors one pending frame transaction at a
+  time** in EIP-8141's public mempool. Source: exp-frames experiment 36, and
+  the kohaku-rs `frame-ticket` README.
+- **A node can check a ticket before simulation, and needs no list to
+  recognise a ticket paymaster.** Source: exp-mempool-l2s's claim-gated
+  proposal, and skandha's frame pool.
+
+## Libraries the code depends on (from Phase 1)
+
+Pinned exactly in `Cargo.toml` and `ts/ticket/package.json`, with their
+lockfiles committed.
+
+| Library | Version | Used for | Licence |
+| --- | --- | --- | --- |
+| [commonware-cryptography](https://crates.io/crates/commonware-cryptography), with commonware-codec, commonware-math, commonware-parallel and commonware-utils | 2026.11.0 | BLS12-381 groups, hashing to G1, the key generation, threshold recovery | MIT OR Apache-2.0 |
+| [blst](https://crates.io/crates/blst) | 0.3.16 | uncompressed point decoding and subgroup checks under EIP-2537's rules, and `expand_message_xmd` | Apache-2.0 |
+| [k256](https://crates.io/crates/k256) | 0.13.4 | $\kappa$'s secp256k1 signatures, with RFC 6979 nonces | Apache-2.0 OR MIT |
+| [@noble/curves](https://www.npmjs.com/package/@noble/curves) | 2.5.0 | the TypeScript side's BLS12-381, hashing to G1 and secp256k1 | MIT |
+| [@noble/hashes](https://www.npmjs.com/package/@noble/hashes) | 2.5.0 | keccak256 and SHA-256 in TypeScript | MIT |
+| [eth-infinitism/account-abstraction](https://github.com/eth-infinitism/account-abstraction) | tag v0.9.0, commit `b36a1ed52ae00da6f8a4c8d50181e2877e4fa410` | read, not copied: `UserOperationLib.sol`, `Eip7702Support.sol` and `SimpleAccount.sol`, for the exact `userOpHash` (`docs/spec/06-route-4337.md`, section 2) | MIT for those files; EntryPoint GPL-3.0 |
+
+## Standards and specifications (read 2026-12-15)
+
+| Source | Used for |
+| --- | --- |
+| [EIP-8141](https://eips.ethereum.org/EIPS/eip-8141), frame transactions | the frames route |
+| [EIP-8250](https://eips.ethereum.org/EIPS/eip-8250), keyed nonces | the frames slot |
+| [ERC-4337](https://eips.ethereum.org/EIPS/eip-4337), and the reference EntryPoint v0.8.0 in [eth-infinitism/account-abstraction](https://github.com/eth-infinitism/account-abstraction) | the ERC-4337 route |
+| [ERC-7562](https://eips.ethereum.org/EIPS/eip-7562), status Review: STO-031, EREP-040, EREP-050, LIM-060, `MAX_VERIFICATION_GAS` = 500,000, `MIN_UNSTAKE_DELAY` = 86,400 | staking and gas limits on the ERC-4337 route |
+| [EIP-2537](https://eips.ethereum.org/EIPS/eip-2537), Final: pairing $32600 k + 37700$ gas, `BLS12_MAP_FP_TO_G1` 5,500, `BLS12_G1ADD` 375 | the default scheme's cost on chain |
+| [EIP-7600](https://eips.ethereum.org/EIPS/eip-7600), Pectra: includes EIP-2537 and EIP-7702 | which chains can run the ERC-4337 route today |
+| [EIP-7702](https://eips.ethereum.org/EIPS/eip-7702), [ERC-5564](https://eips.ethereum.org/EIPS/eip-5564) | the stealth first spend |
+| [EIP-8184](https://eips.ethereum.org/EIPS/eip-8184), LUCID | the split between a fixed format and an open scheme |
+| [RFC 9380](https://www.rfc-editor.org/rfc/rfc9380), hashing to elliptic curves | $H(m)$ |
+| [RFC 9474](https://www.rfc-editor.org/rfc/rfc9474), RSA blind signatures | the reserved entry `0x03` |
+
+## Online materials checked on 2026-12-15
+
+| Source | What it changes here |
+| --- | --- |
+| [EIP-8141](https://eips.ethereum.org/EIPS/eip-8141), Draft, last commit 2026-12-11, and its [commit history](https://github.com/ethereum/EIPs/commits/master/EIPS/eip-8141.md) | proof frames and `HASCLAIM` replace signature entries; nonce keys reserved and empty; `TXPARAM` exposes `SENDER`, `NONCE` and `MAX_FEE`; `TIMESTAMP`, `BALANCE` and `SSTORE` banned in validation; `MAX_VERIFY_GAS` still 100,000 including proof frames; `MAX_PENDING_TXS_USING_NON_CANONICAL_PAYMASTER` still 1; no staking or reputation |
+| [EIP-8081](https://eips.ethereum.org/EIPS/eip-8081), Hegota meta | EIP-8141 Scheduled for Inclusion; EIP-8250 and EIP-8272 Considered |
+| [EntryPoint v0.9.0](https://github.com/eth-infinitism/account-abstraction/releases/tag/v0.9.0), marked latest | `paymasterSignature` outside `userOpHash`; ABI-compatible with v0.8; `IPaymaster`, `BasePaymaster` and `UserOperationLib` MIT, EntryPoint GPL-3.0 |
+| [Frame Transactions and the Three Gates to Privacy](https://ethresear.ch/t/frame-transactions-and-the-three-gates-to-privacy/24666), Nero_eth, 2026-04-16 | the canonical-contract exception, with a larger validation budget, proposed for privacy pools; the frames route asks for the same for a ticket paymaster |
+| [eth-stealth-gas-tickets](https://github.com/kassandraoftroy/eth-stealth-gas-tickets), MIT, 0.3.0 of 2025-01-06 | prior art: blind RSA gas tickets, one issuer |
+| [ZK API Usage Credits: LLMs and Beyond](https://ethresear.ch/t/zk-api-usage-credits-llms-and-beyond/24104), Crapis and Buterin, 2026-02-11 | prior art: prepaid unlinkable credits with refund tickets |
+| [Coordination Network, stealth addresses](https://github.com/ethereum/coordination-network/blob/main/specs/05-stealth-addresses.md) | a Semaphore-checked ERC-4337 paymaster for stealth accounts with EIP-7702 |
+| [Draft ERC: Wallet Privacy Paymaster Capability](https://ethereum-magicians.org/t/draft-erc-wallet-privacy-paymaster-capability/28255), 2026-04-15 | the wallet-facing interface a ticket wallet can serve |
+| [GhostPool](https://ethresear.ch/t/ghostpool-hiding-identity-critical-metadata-in-encrypted-mempool-admission/24327), 2026-03-09 | complementary: hides sender and nonce at encrypted-mempool admission, leaves fees visible |
+
+## Papers and posts
+
+- Boldyreva, "Threshold Signatures, Multisignatures and Blind Signatures Based
+  on the Gap-Diffie-Hellman-Group Signature Scheme", PKC 2003.
+- Benhamouda, Lepoint, Loss, Orru and Raykova, "On the (in)security of ROS",
+  EUROCRYPT 2021.
+- Lysyanskaya, "Security Analysis of RSA-BSSA", PKC 2023.
+- Goldberg, Reyzin, Sagga and Baldimtsi, "Efficient Noninteractive
+  Certification of RSA Moduli and Beyond", ASIACRYPT 2019.
+- Vitalik Buterin, "An incomplete guide to stealth addresses", vitalik.eth.limo,
+  2023-01-20.
+- Toni Wahrstaetter, "Gas Ticketing: A Backstage Pass to Ethereum Blocks",
+  HackMD.

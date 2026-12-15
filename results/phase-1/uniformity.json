@@ -1,0 +1,40 @@
+{
+  "phase": 1,
+  "date": "2026-12-15",
+  "commit": "cd00a90caf4cf7f94ee441eb85b32b3188586d06c868a628d8dcfb99daeb2297",
+  "command": "cargo build --release -p ticket-vectors && ./target/release/ticket-vectors uniformity 20000 1",
+  "input": "20000 requests for each of two fixed 106-byte messages (all 0x00, all 0xff), blinding factors from ChaCha20 seeded with 1; the family of tests and its threshold are in crates/ticket-vectors/src/main.rs, written before the first run",
+  "toolchain": "rustc 1.97.0 (2d8144b78 2026-07-07)",
+  "output": {
+    "bonferroni_p": 1.0,
+    "claim": "a request does not depend on the message inside it",
+    "control": {
+      "bonferroni_p": 0.0,
+      "statistics": {
+        "min_p_over_381_bits_of_x": 0.0,
+        "p_ks_low_64_bits_of_x": 0.0,
+        "p_ks_top_64_bits_of_x": 0.0,
+        "p_parity_of_y": 1.5100433725841886e-39
+      },
+      "told_apart": true,
+      "what": "blinding factors in 1..=16 only, which the family must tell apart"
+    },
+    "family_size": 384,
+    "messages": [
+      "0x00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+      "0xffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff"
+    ],
+    "requests_per_message": 20000,
+    "seed": 1,
+    "smallest_p": 0.0061414590519363295,
+    "statistics": {
+      "min_p_over_381_bits_of_x": 0.0061414590519363295,
+      "p_ks_low_64_bits_of_x": 0.8356727681792236,
+      "p_ks_top_64_bits_of_x": 0.9818374433648419,
+      "p_parity_of_y": 0.36282250139692424
+    },
+    "threshold": "the smallest p-value times the family size below 0.001 (Bonferroni)",
+    "told_apart": false,
+    "would_show_it_wrong": "a statistical test on requests for two fixed messages tells them apart"
+  }
+}

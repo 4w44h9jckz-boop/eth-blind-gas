@@ -1,0 +1,77 @@
+name: checks
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    steps:
+      # This repository's object names are SHA-256, which actions/checkout
+      # cannot fetch: it initialises an SHA-1 repository.
+      - name: Check out
+        working-directory: ${{ github.workspace }}
+        run: |
+          git init -q --object-format=sha256 .
+          git remote add origin "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY"
+          git fetch -q --no-tags origin "+$GITHUB_REF:refs/ci/head"
+          git checkout -q --detach refs/ci/head
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: ASCII, and no private names in files
+        run: scripts/check-all.sh
+      - name: No private names in this pull request's commit messages
+        if: github.event_name == 'pull_request'
+        run: python3 scripts/check-names.py --git-log "${{ github.event.pull_request.base.sha }}..${{ github.event.pull_request.head.sha }}"
+
+  rust:
+    runs-on: ubuntu-latest
+    steps:
+      # This repository's object names are SHA-256, which actions/checkout
+      # cannot fetch: it initialises an SHA-1 repository.
+      - name: Check out
+        working-directory: ${{ github.workspace }}
+        run: |
+          git init -q --object-format=sha256 .
+          git remote add origin "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY"
+          git fetch -q --no-tags --depth=1 origin "+$GITHUB_REF:refs/ci/head"
+          git checkout -q --detach refs/ci/head
+      - name: Stable Rust
+        run: rustup toolchain install stable --profile minimal --component rustfmt,clippy && rustup default stable
+      - name: Format
+        run: cargo fmt --all --check
+      - name: Lints
+        run: cargo clippy --workspace --all-targets --release --locked -- -D warnings
+      - name: Tests, including the committed vectors and ts-made.json
+        run: cargo test --workspace --release --locked
+      - name: The vectors are the ones the code writes
+        run: cargo run --release --locked -p ticket-vectors -- check vectors
+
+  typescript:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: ts/ticket
+    steps:
+      # This repository's object names are SHA-256, which actions/checkout
+      # cannot fetch: it initialises an SHA-1 repository.
+      - name: Check out
+        working-directory: ${{ github.workspace }}
+        run: |
+          git init -q --object-format=sha256 .
+          git remote add origin "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY"
+          git fetch -q --no-tags --depth=1 origin "+$GITHUB_REF:refs/ci/head"
+          git checkout -q --detach refs/ci/head
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22.18"
+      - run: npm ci
+      - name: Types
+        run: npm run typecheck
+      - name: Plays every vector file
+        run: npm test
+      - name: ts-made.json is the one the code writes
+        run: npm run make-vectors && git diff --exit-code -- ../../vectors/ts-made.json

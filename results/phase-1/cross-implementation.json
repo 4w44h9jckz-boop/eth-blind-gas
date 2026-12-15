@@ -1,0 +1,65 @@
+{
+  "phase": 1,
+  "date": "2026-12-15",
+  "commit": "cd00a90caf4cf7f94ee441eb85b32b3188586d06c868a628d8dcfb99daeb2297",
+  "commands": [
+    "cargo test --workspace --release",
+    "cargo run --release -p ticket-vectors -- check vectors",
+    "cd ts/ticket && npm ci && npm run typecheck && npm test",
+    "cd ts/ticket && npm run make-vectors && git diff --exit-code -- ../../vectors/ts-made.json"
+  ],
+  "toolchain": [
+    "rustc 1.97.0 (2d8144b78 2026-07-07)",
+    "node v22.23.5",
+    "@noble/curves 2.5.0",
+    "@noble/hashes 2.5.0",
+    "commonware-cryptography 2026.11.0"
+  ],
+  "input": "vectors/ at this commit",
+  "played_by_typescript": {
+    "what": "every value rebuilt from its inputs and compared byte for byte; every valid case accepted; every refusal case refused with the same code (ts/ticket/test/vectors.test.ts)",
+    "files": {
+      "messages.json": {
+        "cases": 4,
+        "refusals": 4
+      },
+      "hash_to_g1.json": {
+        "cases": 5
+      },
+      "points.json": {
+        "g1": 10,
+        "g2": 12,
+        "of_which_refusals": 18
+      },
+      "tickets.json": {
+        "tickets": 4,
+        "answers": 6,
+        "partials": 5,
+        "verify_refusals": 10
+      },
+      "batch.json": {
+        "sets": 4
+      },
+      "userop.json": {
+        "cases": 3,
+        "signature_cases": 7
+      }
+    },
+    "result": "7 of 7 tests pass"
+  },
+  "played_by_rust": {
+    "what": "ts-made.json, made by ts/ticket alone under a key of five issuers it dealt: secrets, message and request rederived, partials recomputed from the shares and checked by pairing, the combined answer checked, the ticket verified, pay decoded, the batch and the binding checked (crates/ticket-vectors/tests/vectors.rs)",
+    "files": {
+      "ts-made.json": {
+        "shares": 5,
+        "tickets": 4,
+        "batches": 2,
+        "bindings": 1
+      }
+    },
+    "result": "accepted; the committed Rust vectors equal the ones the code writes"
+  },
+  "hash_to_g1_equals_commonware": "the Rust H(m) is Commonware's hash_with_namespace for MinSig, and a test in crates/ticket-core/src/bls.rs checks it against blst's hash_to_g1 called directly on the framed bytes",
+  "disagreements": 0,
+  "sensitivity": "five deliberate bugs put into ts/ticket/src/index.ts (shares at index instead of index + 1, high s accepted, coefficient c + 1, a 9-byte suffix, no subgroup check) each failed at least one test; changing one partial answer in ts-made.json failed the Rust test. These mutations were run by hand and are not in CI."
+}
