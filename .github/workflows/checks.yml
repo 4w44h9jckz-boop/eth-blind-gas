@@ -9,9 +9,14 @@ jobs:
   checks:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-        with:
-          fetch-depth: 0
+      # This repository's object names are SHA-256, which actions/checkout
+      # cannot fetch: it initialises an SHA-1 repository.
+      - name: Check out
+        run: |
+          git init -q --object-format=sha256 .
+          git remote add origin "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY"
+          git fetch -q --no-tags origin "+$GITHUB_REF:refs/ci/head"
+          git checkout -q --detach refs/ci/head
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
