@@ -1,4 +1,4 @@
-From 693d165ca208642c63d0b3a4c722c5f7227f04f4 Mon Sep 17 00:00:00 2001
+From b55103f87adbeada12b81cab58ae86fa5ffa1016 Mon Sep 17 00:00:00 2001
 From: eth-blind-gas <noreply@example.invalid>
 Date: Tue, 15 Dec 2026 11:45:17 +0000
 Subject: [PATCH] framepool, node: eth-blind-gas's frames admission profile
@@ -13,19 +13,21 @@ With frames.ticketIssuer and frames.ticketTemplate, a ticket of
 eth-blind-gas (https://github.com/4w44h9jckz-boop/eth-blind-gas,
 docs/spec/07-admission.md, section 2) is checked before the client is
 asked: the payer recognised by its template and its CREATE2 address, the
-key's spending window, one validation per ticket, one pending transaction
-per ticket, D reserved per pending transaction, then the ticket's BLS
-signature and the one-time key's proof frame over the signature hash.
+shape the payer requires around the ticket (a budget of at most D, an
+expiry frame within the key's window, the post-op frame last), the key's
+spending window, one validation per ticket, one pending transaction per
+ticket, D reserved per pending transaction, then the ticket's BLS signature
+and the one-time key's proof frame over the signature hash.
 ---
  packages/cli/src/cmds/node/handler.ts         |   2 +
  .../cli/src/options/bundlerOptions/frames.ts  |  16 +-
  packages/framepool/src/config.ts              |  13 +
- packages/framepool/src/ebgframes.ts           | 298 ++++++++++++++++++
+ packages/framepool/src/ebgframes.ts           | 360 ++++++++++++++++++
  packages/framepool/src/index.ts               |   1 +
- packages/framepool/src/surface.ts             | 189 ++++++++++-
- .../framepool/test/unit/ebgframes.test.ts     |  87 +++++
- packages/node/src/frames/service.ts           | 145 ++++++++-
- 8 files changed, 740 insertions(+), 11 deletions(-)
+ packages/framepool/src/surface.ts             | 189 ++++++++-
+ .../framepool/test/unit/ebgframes.test.ts     | 106 ++++++
+ packages/node/src/frames/service.ts           | 145 ++++++-
+ 8 files changed, 821 insertions(+), 11 deletions(-)
  create mode 100644 packages/framepool/src/ebgframes.ts
  create mode 100644 packages/framepool/test/unit/ebgframes.test.ts
 
@@ -113,10 +115,10 @@ index 3c0f187..aa9b8df 100644
  );
 diff --git a/packages/framepool/src/ebgframes.ts b/packages/framepool/src/ebgframes.ts
 new file mode 100644
-index 0000000..f2cd8f2
+index 0000000..8d3aa90
 --- /dev/null
 +++ b/packages/framepool/src/ebgframes.ts
-@@ -0,0 +1,298 @@
+@@ -0,0 +1,360 @@
 +/**
 + * The frames admission profile of eth-blind-gas
 + * (https://github.com/4w44h9jckz-boop/eth-blind-gas) `docs/spec/07-admission.md`,
@@ -133,10 +135,13 @@ index 0000000..f2cd8f2
 + * The binding is a proof frame of EIP-8141's draft of 2026-12-11: the claim
 + * `(SECP256K1_VERIFIER, kappa, sig_hash)`, which the node verifies itself.
 + *
-+ * The checks run in order of cost, the pairing check last: A-1, A-3, A-8,
-+ * A-6, A-5, A-4, A-7, then A-2. The first that fails gives the verdict. On
-+ * this route A-8 is empty, since a frames payer has no stake to read, and A-5
-+ * is empty, since the frames payer takes slot-mode tickets only.
++ * The checks run in order of cost, the pairing check last: A-1, A-9, A-3,
++ * A-8, A-6, A-5, A-4, A-7, then A-2. The first that fails gives the verdict.
++ * On this route A-8 is empty, since a frames payer has no stake to read, and
++ * A-5 is empty, since the frames payer takes slot-mode tickets only. A-9 is
++ * the shape the payer requires of the transaction around the ticket, which
++ * the node reads from the transaction itself, so that a transaction the payer
++ * would refuse for its shape is refused without costing its ticket (A-6).
 + */
 +import { bls12_381 as bls } from "@noble/curves/bls12-381";
 +import { secp256k1 } from "@noble/curves/secp256k1";
@@ -149,14 +154,21 @@ index 0000000..f2cd8f2
 +export const PAY_BYTES = 181;
 +/** The key's terms after the template: PK (256), chi (32), D (32), until (32). */
 +export const TERMS_BYTES = 352;
++/** What the frames payer's template fixes besides the key's terms (`vectors/frames-payer.json`). */
++export const EXPIRY_VERIFIER = "0x81413f0cf12e9b6a49b1d0439e081c577d57ffff";
++export const POST_OP_GAS = BigInt(30000);
++const DEFAULT = 0;
 +const VERIFY = 1;
 +const APPROVE_PAYMENT = 1;
++const SCOPE = 3; // flags & 3: the scope a VERIFY frame may approve
++const ATOMIC_BATCH = 4; // flags & 4: batched with the next frame
 +const NAMESPACE = new TextEncoder().encode("ETH_BLIND_GAS_TICKET_V1");
 +const DST = "BLS_SIG_BLS12381G1_XMD:SHA-256_SSWU_RO_POP_";
 +const P = bls.fields.Fp.ORDER;
 +const N = secp256k1.CURVE.n;
 +
 +export type FramesRefusal =
++  | "ErrTicketShape"
 +  | "ErrTicketInvalid"
 +  | "ErrTicketUnbound"
 +  | "ErrTicketWindow"
@@ -242,6 +254,54 @@ index 0000000..f2cd8f2
 +        (f.flags & APPROVE_PAYMENT) !== 0 &&
 +        f.target !== view.sender
 +    ) ?? null
++  );
++}
++
++/** An expiry frame's deadline: the first 8 bytes of its data, big-endian, zero-padded as `FRAMEDATALOAD` reads them. */
++function deadline(data: Uint8Array): bigint {
++  const word = new Uint8Array(8);
++  word.set(data.subarray(0, 8));
++  return toBigInt(word);
++}
++
++/**
++ * A-9: the shape the frames payer requires of the transaction around the
++ * ticket, as its VERIFY frame checks it before the pairing: payment scope
++ * alone; a budget of at most D; an expiry frame, whose deadline is at most the
++ * key's `until`; and, last, the post-op frame that counts the redemption,
++ * after the pay frame and not batched with the frame before it.
++ */
++export function shaped(
++  view: ProofView,
++  payer: string,
++  denomination: bigint,
++  until: bigint
++): boolean {
++  const at = view.frames.findIndex(
++    (f) =>
++      f.mode === VERIFY &&
++      (f.flags & APPROVE_PAYMENT) !== 0 &&
++      f.target !== view.sender
++  );
++  if (at < 0 || (view.frames[at].flags & SCOPE) !== APPROVE_PAYMENT) return false;
++  if (view.maxFee > denomination) return false;
++  const expiry = view.frames.filter(
++    (f) => f.mode === VERIFY && f.target === EXPIRY_VERIFIER
++  );
++  if (expiry.length === 0 || expiry.some((f) => deadline(f.data) > until))
++    return false;
++  const last = view.frames.length - 1;
++  if (last <= at) return false;
++  const p = view.frames[last];
++  return (
++    p.mode === DEFAULT &&
++    p.target === payer &&
++    p.flags === 0 &&
++    p.exec >= POST_OP_GAS &&
++    p.value === BigInt(0) &&
++    p.data.length === 1 &&
++    p.data[0] === at &&
++    (view.frames[last - 1].flags & ATOMIC_BATCH) === 0
 +  );
 +}
 +
@@ -390,6 +450,10 @@ index 0000000..f2cd8f2
 +  if (f.data.length !== PAY_BYTES || f.data[0] !== MODE_SLOT)
 +    return refuse("ErrTicketInvalid");
 +  const kappa = hex(f.data.subarray(1, 21));
++
++  // A-9: the shape the payer requires around the ticket.
++  if (!shaped(view, payer.address, t.denomination, t.until))
++    return refuse("ErrTicketShape", kappa);
 +
 +  // A-3: inside the key's spending window.
 +  if (chain.now < key.start || chain.now > key.end + GRACE)
@@ -707,17 +771,19 @@ index 84a6b99..981643a 100644
  // --- SF-4 ----------------------------------------------------------------------------
 diff --git a/packages/framepool/test/unit/ebgframes.test.ts b/packages/framepool/test/unit/ebgframes.test.ts
 new file mode 100644
-index 0000000..936cfaa
+index 0000000..ce3852f
 --- /dev/null
 +++ b/packages/framepool/test/unit/ebgframes.test.ts
-@@ -0,0 +1,87 @@
+@@ -0,0 +1,106 @@
 +/**
 + * eth-blind-gas's frames admission profile on the transactions of its
 + * Phase 4 run (`vectors/frames-run.json` in
 + * https://github.com/4w44h9jckz-boop/eth-blind-gas, copied to
 + * `test/fixtures/` by that repository's `skandha/setup.sh`). Each
 + * transaction carries the view the profile read when node A received it;
-+ * the profile, played on that view, must give node A's verdict.
++ * the profile, played on that view, must give node A's verdict. Every
++ * transaction, sent to the client or to node A, has the shape its payer
++ * requires (A-9) unless its variant took the shape away.
 + */
 +import { existsSync, readFileSync } from "node:fs";
 +import { describe, expect, it } from "vitest";
@@ -725,7 +791,9 @@ index 0000000..936cfaa
 +  SURFACE_PROFILES,
 +  admitFrames,
 +  proofView,
++  shaped,
 +  sigHash,
++  terms,
 +} from "../../src/index.js";
 +
 +const path = new URL("../fixtures/frames-run.json", import.meta.url);
@@ -744,11 +812,26 @@ index 0000000..936cfaa
 +      expect(scfg?.envelope).toBe("proof");
 +      expect(scfg?.chainId).toBe(BigInt(v.chain_id));
 +    });
++    // The variants whose shape the payer refuses, before its pairing check.
++    const unshaped = new Set(["no_post_op", "late_deadline"]);
 +    for (const section of ["client", "admission"]) {
 +      for (const t of v[section].transactions) {
 +        it(`${section}: ${t.name}: the signature hash`, () => {
 +          expect(hex(sigHash(bytes(t.raw), "proof", BigInt(v.proof_mode)))).toBe(
 +            t.sig_hash
++          );
++        });
++        it(`${section}: ${t.name}: the shape (A-9)`, () => {
++          const view = proofView(bytes(t.raw), scfg!);
++          expect(view).not.toBeNull();
++          const payer = t.input.payer.toLowerCase();
++          const key = v[section].keys.find(
++            (k: { payer: string }) => k.payer === payer
++          );
++          const found = terms(bytes(key.payer_code), v.payer_template);
++          expect(found).not.toBeNull();
++          expect(shaped(view!, payer, found!.denomination, found!.until)).toBe(
++            !unshaped.has(t.variant)
 +          );
 +        });
 +      }
@@ -799,7 +882,7 @@ index 0000000..936cfaa
 +  }
 +);
 diff --git a/packages/node/src/frames/service.ts b/packages/node/src/frames/service.ts
-index 149584d..2151021 100644
+index 149584d..e5289ee 100644
 --- a/packages/node/src/frames/service.ts
 +++ b/packages/node/src/frames/service.ts
 @@ -28,6 +28,14 @@
@@ -810,7 +893,7 @@ index 149584d..2151021 100644
 + * With `ticketIssuer` and `ticketTemplate`, under a surface profile with the
 + * `proof` envelope, a ticket of eth-blind-gas
 + * (https://github.com/4w44h9jckz-boop/eth-blind-gas, `docs/spec/07-admission.md`,
-+ * section 2) is checked before the client is asked: A-1 to A-8, in their
++ * section 2) is checked before the client is asked: A-1 to A-9, in their
 + * order. A refused ticket never reaches the client, and a ticket whose
 + * transaction the client then refuses is refused again until its key's
 + * spending window ends (A-6).
@@ -911,7 +994,7 @@ index 149584d..2151021 100644
      return out;
    }
  
-+  /** eth-blind-gas's ticket profile on bytes that decoded, at `block`: A-1 to A-8. */
++  /** eth-blind-gas's ticket profile on bytes that decoded, at `block`: A-1 to A-9. */
 +  private async ticketVerdict(
 +    raw: Uint8Array,
 +    block: string

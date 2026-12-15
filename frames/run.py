@@ -3,26 +3,32 @@
 the fixtures in vectors/frames-run.json.
 
 The chain is ethrex, branch eip-8141-proof-frames at a696cc0d, with this
-repository's two patches (frames/patches/): `HASCLAIM` and the default code
-as the draft of 2026-12-11 has them, and `ethrex_simulateFrameTransaction`.
-It runs in dev mode (a block a second) from the client's own Hegota genesis
-with two development accounts added, a larger block (see `BLOCK_GAS_LIMIT`),
-and its validation budget raised to
-500,000 gas by its own flag, as docs/spec/05-route-frames.md, section 4, says.
+repository's three patches (frames/patches/): `HASCLAIM` and the default code
+as the draft of 2026-12-11 has them, `ethrex_simulateFrameTransaction`, and
+the index of a validation frame that reverted in the client's refusal. It
+runs in dev mode (a block a second) from the client's own Hegota genesis with
+two development accounts added, a larger block (see `BLOCK_GAS_LIMIT`), and
+its validation budget raised to 500,000 gas by its own flag, as
+docs/spec/05-route-frames.md, section 4, says.
 
 The runs:
 
 1. `direct`: frame transactions sent to the client alone. Fresh senders paid
    under both keys; then, for other tickets, each copy an attacker can make
-   of a bound transaction, and a junk ticket, then the real transaction.
-2. `skandha`: two skandha nodes, A and B, with this repository's frames
-   admission profile (skandha/patches/0003). Transactions are sent to A
-   alone; B hands what it admits to the client. Fresh senders paid, junk
-   refused before simulation, copies of a bound transaction refused.
+   of a bound transaction, a junk ticket and transactions the payer refuses,
+   then the real transaction.
+2. `skandha`: two skandha nodes, A and B, without and then with this
+   repository's frames admission profile (skandha/patches/0003).
+   Transactions are sent to A alone; B hands what it admits to the client.
+   Fresh senders paid, junk refused before simulation, copies of a bound
+   transaction refused.
+3. `write`: writes results/phase-4/ and vectors/frames-run.json from the last
+   run of all three parts, kept in target/phase-4/run.json; `all` does this
+   at its end.
 
 Needs frames/setup.sh (the client), skandha/setup.sh (the nodes) and
 `cargo build --release -p ticket-tool` first. Local chains only.
-Run from anywhere: python3 frames/run.py [direct|skandha|all]
+Run from anywhere: python3 frames/run.py [all|direct|skandha|write]
 """
 import datetime
 import hashlib
@@ -207,8 +213,17 @@ def transfer_call(token, to, amount):
             "state": 64 * STATE_BYTE}
 
 
+# A pay frame limit below the pay frame's own use (124,946 in
+# results/phase-4/direct.json): a well-shaped transaction under a valid ticket
+# that fails validation all the same, which no check before simulation sees.
+LOW_PAY_GAS = 100_000
+
+
 def frames_tx(s, ticket, chain_id, variant="valid", recipient=None):
     t = s["tickets"][str(ticket)]
+    limits, tool_variant = LIMITS, variant
+    if variant == "low_pay_gas":
+        limits, tool_variant = {**LIMITS, "pay": LOW_PAY_GAS}, "valid"
     spec = {
         "profile": PROFILE,
         "chain_id": chain_id,
@@ -221,8 +236,8 @@ def frames_tx(s, ticket, chain_id, variant="valid", recipient=None):
         "calls": [transfer_call(s["token"], recipient or DEV_ADDRESS, 10**18)],
         "max_fee": str(int(s["denomination"])),
         "tip": TIP,
-        "limits": LIMITS,
-        "variant": variant,
+        "limits": limits,
+        "variant": tool_variant,
         "attacker_secret": ATTACKER_SECRET,
     }
     out = json.loads(run([TOOL, "frames-tx", json.dumps(spec)]))
@@ -299,7 +314,7 @@ def direct(chain_id, s):
             row["included"] = False
         row["expected"] = expect
         out["cases"].append(row)
-        out["fixtures"].append({"name": name, "input": tx["input"], "raw": tx["raw"],
+        out["fixtures"].append({"name": name, "variant": variant, "input": tx["input"], "raw": tx["raw"],
                                 "sig_hash": tx["sig_hash"], "tx_hash": tx["tx_hash"],
                                 "client": {"simulation": verdict, "accepted": sent["accepted"],
                                            "included": row["included"]}})
@@ -320,7 +335,7 @@ def direct(chain_id, s):
         case(f"copy: {variant}", 2, variant, "refused")
     case("the real transaction for ticket 2", 2, "valid", "included")
     # A broken ticket and the payer's own conditions, before the real one.
-    for variant in ("junk_ticket", "no_post_op", "late_deadline"):
+    for variant in ("junk_ticket", "no_post_op", "late_deadline", "low_pay_gas"):
         case(f"refused by the payer: {variant}", 3, variant, "refused")
     case("the real transaction for ticket 3", 3, "valid", "included")
 
@@ -463,7 +478,7 @@ def through_skandha(chain_id, s, d, profile_on):
             else:
                 row["included"] = False
             out["cases"].append(row)
-            out["fixtures"].append({"name": name, "input": tx["input"], "raw": tx["raw"],
+            out["fixtures"].append({"name": name, "variant": variant, "input": tx["input"], "raw": tx["raw"],
                                     "sig_hash": tx["sig_hash"], "tx_hash": tx["tx_hash"],
                                     "payer": payer, "view": view, "node_a": row["node_a"],
                                     "included": row["included"]})
@@ -484,13 +499,17 @@ def through_skandha(chain_id, s, d, profile_on):
         # A junk ticket, then the real one.
         case("junk ticket", 3, "junk_ticket", "refused", wait=False)
         case("the real transaction for ticket 3", 3, "valid", "included")
-        # A valid ticket in a transaction its payer refuses, then the real one:
-        # under the profile the first costs the ticket (A-6).
+        # A valid ticket in a transaction its payer refuses for its shape, then
+        # the real one: the profile refuses the first by A-9, without asking the
+        # client, so it costs nothing.
         case("refused by the payer: no_post_op", 4, "no_post_op", "refused", wait=False)
-        case("the real transaction for ticket 4, after one that failed", 4, "valid",
-             "refused with the profile, included without")
+        case("the real transaction for ticket 4, after one that failed", 4, "valid", "included")
         case("refused by the payer: late_deadline", 5, "late_deadline", "refused", wait=False)
-        case("the real transaction for ticket 5, after one that failed", 5, "valid",
+        case("the real transaction for ticket 5, after one that failed", 5, "valid", "included")
+        # A valid ticket in a well-shaped transaction that fails validation,
+        # then the real one: under the profile the first costs the ticket (A-6).
+        case("refused by the payer: low_pay_gas", 9, "low_pay_gas", "refused", wait=False)
+        case("the real transaction for ticket 9, after one that failed", 9, "valid",
              "refused with the profile, included without")
         # Two spends through one payer at once: the draft holds a payer that is
         # not the canonical paymaster to one pending transaction.
@@ -498,6 +517,7 @@ def through_skandha(chain_id, s, d, profile_on):
         case("second of two at once through payer 0", 8, "valid", "refused", wait=False)
         r = receipt(out["cases"][-2]["hash"], timeout=30)
         out["cases"][-2]["included"] = r is not None and int(r["status"], 16) == 1
+        out["fixtures"][-2]["included"] = out["cases"][-2]["included"]
         # Both nodes must see the block that included it before the payer is free.
         if r is not None:
             block = int(r["blockNumber"], 16)
@@ -562,11 +582,23 @@ def write(path, body):
     print("wrote", os.path.relpath(path, ROOT), file=sys.stderr)
 
 
+def source():
+    """The commit a part runs at, and whether the tree had changes then."""
+    return {"commit": run(["git", "rev-parse", "HEAD"]),
+            "uncommitted_changes": run(["git", "status", "--porcelain", "--", ".", ":!results",
+                                        ":!vectors/frames-run.json"]) != "",
+            "date": datetime.date.today().isoformat()}
+
+
 def write_outputs(results):
     """results/phase-4/ and vectors/frames-run.json, from a run of all three parts."""
-    commit = run(["git", "rev-parse", "HEAD"])
-    dirty = run(["git", "status", "--porcelain", "--", ".", ":!results", ":!vectors/frames-run.json"]) != ""
-    date = datetime.date.today().isoformat()
+    sources = {results[k]["source"]["commit"] for k in ("direct", "skandha-off", "skandha-on")}
+    if len(sources) != 1:
+        sys.exit(f"the parts ran at different commits {sorted(sources)}: run all three again")
+    src = results["direct"]["source"]
+    commit = src["commit"]
+    dirty = any(results[k]["source"]["uncommitted_changes"] for k in ("direct", "skandha-off", "skandha-on"))
+    date = src["date"]
     toolchain = {
         "forge": first_line(["forge", "--version"]),
         "solc": "0.8.28",
@@ -598,7 +630,8 @@ def write_outputs(results):
         "validation_budget": {"node_flag": VERIFY_BUDGET, "draft_max_verify_gas": DRAFT_VERIFY_BUDGET},
         "setup_gas_used": d["setup"]["gas_used"],
         "cases": [{k: c.get(k) for k in ("name", "variant", "expected", "accepted", "error", "included")}
-                  | {"client_simulation": c["client_simulation"].get("violation") or "valid",
+                  | {"client_simulation": (c["client_simulation"].get("violation") or "valid")
+                     if "client_simulation" in c else None,
                      "client_simulation_at_draft_budget": (c.get("client_simulation_draft_budget") or {})
                      .get("violation"),
                      "gas_used": (c.get("receipt") or {}).get("gas_used"),
@@ -629,7 +662,7 @@ def write_outputs(results):
         "proof_mode": 4,
         "secp256k1_verifier": "0x0000000000000000000000000000000000000012",
         "payer_template": {"length": pp["template_length"], "keccak": pp["template_keccak"]},
-        "client": {"keys": keys_of(d["setup"]), "transactions": d["fixtures"]},
+        "client": {"keys": keys_of(d["setup"], d["payer_codes"]), "transactions": d["fixtures"]},
         "admission": {"issuer": on["setup"]["issuer"].lower(),
                       "init_code_hash_frames": on["setup"]["init_code_hash_frames"],
                       "keys": keys_of(on["setup"], on["payer_codes"]),
@@ -639,6 +672,8 @@ def write_outputs(results):
 
 def main():
     which = sys.argv[1] if len(sys.argv) > 1 else "all"
+    if which not in ("all", "direct", "skandha", "write"):
+        sys.exit("usage: frames/run.py [all | direct | skandha | write]")
     if not os.path.exists(ETHREX):
         sys.exit("run frames/setup.sh first: the client is not built")
     if not os.path.exists(TOOL):
@@ -650,11 +685,14 @@ def main():
         with open(os.path.join(RAW, "run.json")) as f:
             results = json.load(f)
     if which in ("direct", "all"):
+        src = source()
         p, chain_id, d = start_chain("direct")
         try:
             s = setup(chain_id)
             results["direct"] = direct(chain_id, s)
             results["direct"]["setup"] = s
+            results["direct"]["payer_codes"] = payer_codes(s)
+            results["direct"]["source"] = src
         finally:
             stop(p)
     if which in ("skandha", "all"):
@@ -662,12 +700,14 @@ def main():
             sys.exit("run skandha/setup.sh first: skandha is not built")
         for on in (False, True):
             name = "skandha-on" if on else "skandha-off"
+            src = source()
             p, chain_id, d = start_chain(name)
             try:
                 s = setup(chain_id)
                 results[name] = through_skandha(chain_id, s, d, on)
                 results[name]["setup"] = s
                 results[name]["payer_codes"] = payer_codes(s)
+                results[name]["source"] = src
             finally:
                 stop(p)
     with open(os.path.join(RAW, "run.json"), "w") as f:
