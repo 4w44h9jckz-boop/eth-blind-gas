@@ -71,7 +71,8 @@ fn coordinates(bytes: &[u8], n: usize) -> Result<Vec<[u8; 48]>, PointError> {
         return Err(PointError::Length);
     }
     let mut out = Vec::with_capacity(n);
-    for chunk in bytes.chunks_exact(64) {
+    let (chunks, _) = bytes.as_chunks::<64>();
+    for chunk in chunks {
         if chunk[..16].iter().any(|b| *b != 0) {
             return Err(PointError::Padding);
         }
