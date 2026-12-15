@@ -36,8 +36,12 @@ an error code must be refused with that code.
   rederives each ticket's secrets and request, recomputes each partial answer
   from the shares, checks the combined answer and the ticket, the batch, and
   the binding.
-- Phase 2's contracts will play `points.json`, `tickets.json`, `batch.json`
-  and `userop.json`.
+- `contracts/test/Vectors.t.sol` plays `points.json`, `hash_to_g1.json`,
+  `tickets.json`, `batch.json` and `userop.json` against the contracts.
+- `admission-4337.json` is played by the reference, `crates/ticket-admission`,
+  as the file is written: `crates/ticket-vectors/src/admission.rs` holds each
+  verdict, written by hand, and stops if the reference disagrees. The skandha
+  patch in `skandha/` plays it against the bundler's own check.
 
 ## The files
 
@@ -49,8 +53,11 @@ an error code must be refused with that code.
 | `tickets.json` | the key (four issuers, quorum three) with its shares; for each ticket the seed and path, the derived $\kappa$, $r$ and $\rho$, $m$, $H(m)$, the request, each partial answer, the combined answer, $\sigma$ and `pay`; answers and partial answers to check; tickets to refuse | `pairing`, `infinity`, `not_in_subgroup` |
 | `batch.json` | batch verification under one key: the transcript coefficients and the failing items bisection finds | none |
 | `userop.json` | EntryPoint v0.9.0's `userOpHash` for operations that carry a ticket, with and without EIP-7702 init code; $\kappa$'s signature over it; signatures to refuse (`docs/spec/06-route-4337.md`, section 2) | `length`, `bad_v`, `bad_scalar`, `high_s`, `recover`, `wrong_signer` |
+| `admission-4337.json` | a node's state (the chain, the key, the payer, its pending and used tickets), an operation, and the verdict before simulation, with what the node records after it (`docs/spec/07-admission.md`) | `ErrTicketWindow`, `ErrKeyStopped`, `ErrPayerUnstaked`, `ErrTicketUsed`, `ErrTicketSpent`, `ErrTicketPending`, `ErrPayerReserved`, `ErrTicketInvalid`, `ErrTicketUnbound` |
 | `ts-made.json` | tickets, a batch and a binding made by `ts/ticket` alone, under a key of five issuers, quorum three | none |
 
 A refusal's code names the first rule the input breaks, in the order the
 table lists the codes. For points, that order is the one of
-`docs/spec/01-ticket.md`, section 6.
+`docs/spec/01-ticket.md`, section 6. For admission, it is the order of the
+checks in `docs/spec/07-admission.md`, cheapest first, which the table
+follows.

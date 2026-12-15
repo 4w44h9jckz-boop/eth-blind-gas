@@ -12,6 +12,7 @@ rust-version.workspace = true
 ticket-core = { workspace = true }
 ticket-issuer = { workspace = true }
 ticket-wallet = { workspace = true }
+ticket-admission = { workspace = true }
 commonware-codec = { workspace = true }
 commonware-cryptography = { workspace = true }
 commonware-math = { workspace = true }

@@ -2766,6 +2766,14 @@ dependencies = [
 ]
 
 [[package]]
+name = "ticket-admission"
+version = "0.1.0"
+dependencies = [
+ "thiserror",
+ "ticket-core",
+]
+
+[[package]]
 name = "ticket-core"
 version = "0.1.0"
 dependencies = [
@@ -2820,6 +2828,7 @@ dependencies = [
  "rand_chacha 0.10.0",
  "rand_core 0.10.1",
  "serde_json",
+ "ticket-admission",
  "ticket-core",
  "ticket-issuer",
  "ticket-wallet",

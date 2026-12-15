@@ -1,0 +1,21 @@
+{
+  "name": "@eth-blind-gas/e2e-4337",
+  "version": "0.1.0",
+  "description": "Ticket-paid ERC-4337 operations sent through a bundler on a local chain: the stealth EIP-7702 first spend, the credit, and the duplicate attack.",
+  "license": "Apache-2.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22.18"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "viem": "2.58.13"
+  },
+  "devDependencies": {
+    "@types/node": "22.20.8",
+    "typescript": "5.9.3"
+  }
+}

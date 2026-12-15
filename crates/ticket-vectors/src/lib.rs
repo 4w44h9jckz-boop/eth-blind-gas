@@ -21,6 +21,8 @@ use ticket_core::{
 use ticket_issuer::dkg;
 use ticket_wallet::{Path, Ticket, finish, request};
 
+pub mod admission;
+
 pub const VERSION: u64 = 1;
 
 pub fn h(b: &[u8]) -> String {
@@ -31,7 +33,7 @@ fn scalar_hex(s: &Scalar) -> String {
     h(s.encode().as_ref())
 }
 
-fn word(v: u64) -> [u8; 32] {
+pub(crate) fn word(v: u64) -> [u8; 32] {
     let mut w = [0u8; 32];
     w[24..].copy_from_slice(&v.to_be_bytes());
     w
@@ -50,7 +52,7 @@ fn bytes_from(seed: u8, len: usize) -> Vec<u8> {
     out
 }
 
-fn arr<const N: usize>(seed: u8) -> [u8; N] {
+pub(crate) fn arr<const N: usize>(seed: u8) -> [u8; N] {
     bytes_from(seed, N).try_into().unwrap()
 }
 
@@ -805,6 +807,7 @@ pub fn all() -> Vec<(&'static str, Value)> {
         ("tickets.json", tickets()),
         ("batch.json", batch()),
         ("userop.json", user_ops()),
+        ("admission-4337.json", admission::admission()),
     ]
 }
 

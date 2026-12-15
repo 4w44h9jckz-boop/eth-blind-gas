@@ -1,0 +1,15 @@
+[package]
+name = "ticket-admission"
+description = "The reference for the ERC-4337 admission profile: the checks a mempool node runs on a ticket before it simulates the operation that carries it."
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+rust-version.workspace = true
+
+[dependencies]
+ticket-core = { workspace = true }
+thiserror = { workspace = true }
+
+[lints]
+workspace = true
