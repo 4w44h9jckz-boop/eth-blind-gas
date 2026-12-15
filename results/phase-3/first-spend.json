@@ -1,0 +1,235 @@
+{
+  "phase": 3,
+  "date": "2026-12-15",
+  "commit": "9cb99d0d8e8ccd38c2f2917b8c943bcc538fdab246539130940e1950eff49d24",
+  "uncommitted_changes": false,
+  "command": "python3 skandha/run.py (after skandha/setup.sh)",
+  "input": "contracts/script/Phase3.s.sol:Setup on a fresh anvil per run: EntryPoint v0.9.0 at 0x5FbDB2315678afecb367f032d93F642f64180aa3, the issuer, the payer staked with 1 ether and an unstake delay of one day, Simple7702Account, eight stealth accounts holding 100 DEMO each and no ether, twelve key-mode tickets and one slot-mode ticket answered; skandha standalone in safe mode with nativeTracer false, minStake 0.01 ether, minUnstakeDelay 86400, eip7702 true, manual bundling",
+  "toolchain": {
+    "forge": "forge Version: 1.7.1",
+    "anvil": "anvil Version: 1.7.1",
+    "node": "v22.23.5",
+    "bun": "1.4.4",
+    "skandha": "https://github.com/4w44h9jckz-boop/skandha at 0ebb0c1c0609fc487b50ebe7d8dcdb1bb8d0ef33",
+    "patches": {
+      "0001-tracer-allow-ERC-7562-OP-062-s-precompiles-0x01-to-0.patch": "sha256:3c7cf5d47ef922f7802940fe6a8a7206595ee582342441f590cbe0b047a4f5cd",
+      "0002-executor-eth-blind-gas-s-ERC-4337-admission-profile.patch": "sha256:fcfcec68dc949c6dc6553b31d6d6bb2a2899daf71e11284794ad4af26b02046b"
+    }
+  },
+  "runs": {
+    "base-default": {
+      "skandha": "base",
+      "config_beyond_the_common": {},
+      "first_spend": {
+        "included": false,
+        "refused": {
+          "message": "paymaster accesses un-deployed contract address 0x0000000000000000000000000000000000000010 with opcode STATICCALL",
+          "code": -32502
+        }
+      }
+    },
+    "base-precompiles": {
+      "skandha": "base",
+      "config_beyond_the_common": {
+        "precompiles": [
+          "0x000000000000000000000000000000000000000a",
+          "0x000000000000000000000000000000000000000b",
+          "0x000000000000000000000000000000000000000c",
+          "0x000000000000000000000000000000000000000d",
+          "0x000000000000000000000000000000000000000e",
+          "0x000000000000000000000000000000000000000f",
+          "0x0000000000000000000000000000000000000010",
+          "0x0000000000000000000000000000000000000011"
+        ]
+      },
+      "first_spend": {
+        "included": true,
+        "stealth_ether_before_wei": "0",
+        "stealth_ether_after_first_wei": "0",
+        "stealth_ether_after_second_wei": "0",
+        "credit_after_first_wei": "9536816055035093",
+        "token_before": "100000000000000000000",
+        "token_after_second": "98000000000000000000",
+        "code_after_first": "0xef01009fe46736679d2d9a65f0992f2272de9f3c7fa6e0",
+        "bundle_tx_type": "eip7702",
+        "bundle_authorization_list_length": 1,
+        "user_op_hash_matches_entry_point": true,
+        "first_bundle_gas_used": "362995",
+        "second_paid_from_credit": true,
+        "second_bundle_gas_used": "85405"
+      }
+    },
+    "patched-no-profile": {
+      "skandha": "patched",
+      "config_beyond_the_common": {},
+      "first_spend": {
+        "included": true,
+        "stealth_ether_before_wei": "0",
+        "stealth_ether_after_first_wei": "0",
+        "stealth_ether_after_second_wei": "0",
+        "credit_after_first_wei": "9536816061362127",
+        "token_before": "100000000000000000000",
+        "token_after_second": "98000000000000000000",
+        "code_after_first": "0xef01009fe46736679d2d9a65f0992f2272de9f3c7fa6e0",
+        "bundle_tx_type": "eip7702",
+        "bundle_authorization_list_length": 1,
+        "user_op_hash_matches_entry_point": true,
+        "first_bundle_gas_used": "363031",
+        "second_paid_from_credit": true,
+        "second_bundle_gas_used": "85405"
+      }
+    },
+    "patched-profile": {
+      "skandha": "patched",
+      "config_beyond_the_common": {
+        "ticketIssuer": "$issuer"
+      },
+      "first_spend": {
+        "included": true,
+        "stealth_ether_before_wei": "0",
+        "stealth_ether_after_first_wei": "0",
+        "stealth_ether_after_second_wei": "0",
+        "credit_after_first_wei": "9536816070852678",
+        "token_before": "100000000000000000000",
+        "token_after_second": "98000000000000000000",
+        "code_after_first": "0xef01009fe46736679d2d9a65f0992f2272de9f3c7fa6e0",
+        "bundle_tx_type": "eip7702",
+        "bundle_authorization_list_length": 1,
+        "user_op_hash_matches_entry_point": true,
+        "first_bundle_gas_used": "363031",
+        "second_paid_from_credit": true,
+        "second_bundle_gas_used": "85405"
+      }
+    }
+  },
+  "raw": {
+    "base-default": {
+      "stealth_account": "0xa5Df56E3890556b560d9F45157854A94d60CAB2B",
+      "ticket_kappa": "0xfDdfd166C9D2af1eb31d47d4B471B096B9937992",
+      "before": {
+        "ether_wei": "0",
+        "deposit_wei": "0",
+        "token": "100000000000000000000",
+        "code": "0x"
+      },
+      "refused": {
+        "message": "paymaster accesses un-deployed contract address 0x0000000000000000000000000000000000000010 with opcode STATICCALL",
+        "code": -32502
+      }
+    },
+    "base-precompiles": {
+      "stealth_account": "0xa5Df56E3890556b560d9F45157854A94d60CAB2B",
+      "ticket_kappa": "0xdE91CFEc1DA1e2Fa6d29167A1908B6da218EeFd5",
+      "before": {
+        "ether_wei": "0",
+        "deposit_wei": "0",
+        "token": "100000000000000000000",
+        "code": "0x"
+      },
+      "first": {
+        "user_op_hash": "0xab3e1eb930f5e7b66621c270de2aa6aa70378cfd0404a8bf5513322e73718d08",
+        "hash_matches": true,
+        "success": true,
+        "actual_gas_cost_wei": "418678700522379",
+        "bundle_tx_type": "eip7702",
+        "bundle_authorization_list_length": 1,
+        "bundle_gas_used": "362995"
+      },
+      "after_first": {
+        "ether_wei": "0",
+        "deposit_wei": "9536816055035093",
+        "token": "99000000000000000000",
+        "code": "0xef01009fe46736679d2d9a65f0992f2272de9f3c7fa6e0"
+      },
+      "second": {
+        "user_op_hash": "0xb69309b53fa10b3ee35db55fdd35e8e216cf920945a71d09c7b53d794e1c7570",
+        "paymaster": null,
+        "success": true,
+        "actual_gas_cost_wei": "153254858698656",
+        "bundle_gas_used": "85405"
+      },
+      "after_second": {
+        "ether_wei": "0",
+        "deposit_wei": "9383561196336437",
+        "token": "98000000000000000000",
+        "code": "0xef01009fe46736679d2d9a65f0992f2272de9f3c7fa6e0"
+      }
+    },
+    "patched-no-profile": {
+      "stealth_account": "0xa5Df56E3890556b560d9F45157854A94d60CAB2B",
+      "ticket_kappa": "0x9890039Bf35BA6FC690CC6ABF89798e7e1EF682e",
+      "before": {
+        "ether_wei": "0",
+        "deposit_wei": "0",
+        "token": "100000000000000000000",
+        "code": "0x"
+      },
+      "first": {
+        "user_op_hash": "0x67c4c45879af5482ca2a0467cb475655f2f0c8b0618a872f093722c763fd4213",
+        "hash_matches": true,
+        "success": true,
+        "actual_gas_cost_wei": "418678694803281",
+        "bundle_tx_type": "eip7702",
+        "bundle_authorization_list_length": 1,
+        "bundle_gas_used": "363031"
+      },
+      "after_first": {
+        "ether_wei": "0",
+        "deposit_wei": "9536816061362127",
+        "token": "99000000000000000000",
+        "code": "0xef01009fe46736679d2d9a65f0992f2272de9f3c7fa6e0"
+      },
+      "second": {
+        "user_op_hash": "0xb69309b53fa10b3ee35db55fdd35e8e216cf920945a71d09c7b53d794e1c7570",
+        "paymaster": null,
+        "success": true,
+        "actual_gas_cost_wei": "153254857948776",
+        "bundle_gas_used": "85405"
+      },
+      "after_second": {
+        "ether_wei": "0",
+        "deposit_wei": "9383561203413351",
+        "token": "98000000000000000000",
+        "code": "0xef01009fe46736679d2d9a65f0992f2272de9f3c7fa6e0"
+      }
+    },
+    "patched-profile": {
+      "stealth_account": "0xa5Df56E3890556b560d9F45157854A94d60CAB2B",
+      "ticket_kappa": "0x8C7dd40485A9607c46Fa9E9D819f69d26D693CA4",
+      "before": {
+        "ether_wei": "0",
+        "deposit_wei": "0",
+        "token": "100000000000000000000",
+        "code": "0x"
+      },
+      "first": {
+        "user_op_hash": "0x914ba9e59a02125d039246692acf4ddb9ebd01af5511a910b1c2511db0d8bb52",
+        "hash_matches": true,
+        "success": true,
+        "actual_gas_cost_wei": "418678686224634",
+        "bundle_tx_type": "eip7702",
+        "bundle_authorization_list_length": 1,
+        "bundle_gas_used": "363031"
+      },
+      "after_first": {
+        "ether_wei": "0",
+        "deposit_wei": "9536816070852678",
+        "token": "99000000000000000000",
+        "code": "0xef01009fe46736679d2d9a65f0992f2272de9f3c7fa6e0"
+      },
+      "second": {
+        "user_op_hash": "0xb69309b53fa10b3ee35db55fdd35e8e216cf920945a71d09c7b53d794e1c7570",
+        "paymaster": null,
+        "success": true,
+        "actual_gas_cost_wei": "153254855249208",
+        "bundle_gas_used": "85405"
+      },
+      "after_second": {
+        "ether_wei": "0",
+        "deposit_wei": "9383561215603470",
+        "token": "98000000000000000000",
+        "code": "0xef01009fe46736679d2d9a65f0992f2272de9f3c7fa6e0"
+      }
+    }
+  }
+}

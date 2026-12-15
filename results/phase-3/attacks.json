@@ -1,0 +1,577 @@
+{
+  "phase": 3,
+  "date": "2026-12-15",
+  "commit": "9cb99d0d8e8ccd38c2f2917b8c943bcc538fdab246539130940e1950eff49d24",
+  "uncommitted_changes": false,
+  "command": "python3 skandha/run.py (after skandha/setup.sh)",
+  "input": "contracts/script/Phase3.s.sol:Setup on a fresh anvil per run: EntryPoint v0.9.0 at 0x5FbDB2315678afecb367f032d93F642f64180aa3, the issuer, the payer staked with 1 ether and an unstake delay of one day, Simple7702Account, eight stealth accounts holding 100 DEMO each and no ether, twelve key-mode tickets and one slot-mode ticket answered; skandha standalone in safe mode with nativeTracer false, minStake 0.01 ether, minUnstakeDelay 86400, eip7702 true, manual bundling; then ts/e2e-4337/src/attacks.ts, after the first spend, against the same bundler",
+  "toolchain": {
+    "forge": "forge Version: 1.7.1",
+    "anvil": "anvil Version: 1.7.1",
+    "node": "v22.23.5",
+    "bun": "1.4.4",
+    "skandha": "https://github.com/4w44h9jckz-boop/skandha at 0ebb0c1c0609fc487b50ebe7d8dcdb1bb8d0ef33",
+    "patches": {
+      "0001-tracer-allow-ERC-7562-OP-062-s-precompiles-0x01-to-0.patch": "sha256:3c7cf5d47ef922f7802940fe6a8a7206595ee582342441f590cbe0b047a4f5cd",
+      "0002-executor-eth-blind-gas-s-ERC-4337-admission-profile.patch": "sha256:fcfcec68dc949c6dc6553b31d6d6bb2a2899daf71e11284794ad4af26b02046b"
+    }
+  },
+  "simulations_are": "debug_traceCall requests skandha sent to the chain while answering the operation, counted by run.py's proxy",
+  "bundles_cancelled_are": "skandha's log lines '<hashes> failed on chain estimation. deleting...', the operations named in bundle order, with the revert eth_estimateGas returned",
+  "without_profile": {
+    "first_round": {
+      "operations": [
+        {
+          "name": "valid",
+          "what": "stealth 1, key-mode ticket 1",
+          "accepted": true,
+          "error": null,
+          "simulations": 2,
+          "included": null
+        },
+        {
+          "name": "duplicate",
+          "what": "stealth 2, key-mode ticket 1 again, signed by its kappa",
+          "accepted": true,
+          "error": null,
+          "simulations": 2,
+          "included": null
+        },
+        {
+          "name": "replacement",
+          "what": "stealth 1, ticket 1, same nonce, higher fee",
+          "accepted": true,
+          "error": null,
+          "simulations": 2,
+          "included": null
+        },
+        {
+          "name": "copy",
+          "what": "stealth 3, ticket 2's pay and binding copied from stealth 4's operation",
+          "accepted": false,
+          "error": {
+            "code": -32507,
+            "message": "Invalid UserOp signature or paymaster signature"
+          },
+          "simulations": 1,
+          "included": null
+        },
+        {
+          "name": "junk",
+          "what": "stealth 5, ticket 3 with rho changed, bound by its kappa",
+          "accepted": false,
+          "error": {
+            "code": -32500,
+            "message": "FailedOpWithRevert(0,\"AA33 reverted\",0xa76cd159)"
+          },
+          "simulations": 1,
+          "included": null
+        },
+        {
+          "name": "fails-simulation",
+          "what": "stealth 6, ticket 4, account signature by another key",
+          "accepted": false,
+          "error": {
+            "code": -32507,
+            "message": "Invalid UserOp signature or paymaster signature"
+          },
+          "simulations": 1,
+          "included": null
+        },
+        {
+          "name": "after-failed-simulation",
+          "what": "stealth 6, ticket 4, signed properly",
+          "accepted": true,
+          "error": null,
+          "simulations": 2,
+          "included": null
+        },
+        {
+          "name": "slot-other-sender",
+          "what": "stealth 4, slot-mode ticket 12 (made for stealth 7)",
+          "accepted": false,
+          "error": {
+            "code": -32500,
+            "message": "FailedOpWithRevert(0,\"AA33 reverted\",0xa76cd159)"
+          },
+          "simulations": 1,
+          "included": null
+        },
+        {
+          "name": "slot-valid",
+          "what": "stealth 7, slot-mode ticket 12",
+          "accepted": true,
+          "error": null,
+          "simulations": 2,
+          "included": null
+        }
+      ],
+      "accepted": 5,
+      "included": 0,
+      "simulations": 14,
+      "mempool_before_bundling": 4,
+      "mempool_after_bundling": 0,
+      "paymaster_reputation_after": {
+        "address": "0xd281fC13679D838BC74Da61aC48f945beEE50557",
+        "opsSeen": "0x6",
+        "opsIncluded": "0x1",
+        "status": "0x0"
+      }
+    },
+    "flood": {
+      "accounts": 10,
+      "ticket": 5,
+      "operations": [
+        {
+          "name": "flood-0",
+          "what": "fresh account 0, key-mode ticket 5",
+          "accepted": true,
+          "error": null,
+          "simulations": 2,
+          "included": null
+        },
+        {
+          "name": "flood-1",
+          "what": "fresh account 1, key-mode ticket 5",
+          "accepted": true,
+          "error": null,
+          "simulations": 2,
+          "included": null
+        },
+        {
+          "name": "flood-2",
+          "what": "fresh account 2, key-mode ticket 5",
+          "accepted": true,
+          "error": null,
+          "simulations": 2,
+          "included": null
+        },
+        {
+          "name": "flood-3",
+          "what": "fresh account 3, key-mode ticket 5",
+          "accepted": true,
+          "error": null,
+          "simulations": 2,
+          "included": null
+        },
+        {
+          "name": "flood-4",
+          "what": "fresh account 4, key-mode ticket 5",
+          "accepted": true,
+          "error": null,
+          "simulations": 2,
+          "included": null
+        },
+        {
+          "name": "flood-5",
+          "what": "fresh account 5, key-mode ticket 5",
+          "accepted": true,
+          "error": null,
+          "simulations": 2,
+          "included": null
+        },
+        {
+          "name": "flood-6",
+          "what": "fresh account 6, key-mode ticket 5",
+          "accepted": true,
+          "error": null,
+          "simulations": 2,
+          "included": null
+        },
+        {
+          "name": "flood-7",
+          "what": "fresh account 7, key-mode ticket 5",
+          "accepted": true,
+          "error": null,
+          "simulations": 2,
+          "included": null
+        },
+        {
+          "name": "flood-8",
+          "what": "fresh account 8, key-mode ticket 5",
+          "accepted": false,
+          "error": {
+            "code": -32508,
+            "message": "Paymaster deposit too low"
+          },
+          "simulations": 1,
+          "included": null
+        },
+        {
+          "name": "flood-9",
+          "what": "fresh account 9, key-mode ticket 5",
+          "accepted": false,
+          "error": {
+            "code": -32508,
+            "message": "Paymaster deposit too low"
+          },
+          "simulations": 1,
+          "included": null
+        }
+      ],
+      "accepted": 8,
+      "included": 0,
+      "simulations": 18,
+      "mempool_before_bundling": 8,
+      "mempool_after_bundling": 0,
+      "paymaster_reputation_after": {
+        "address": "0xd281fC13679D838BC74Da61aC48f945beEE50557",
+        "opsSeen": "0xd",
+        "opsIncluded": "0x0",
+        "status": "0x0"
+      }
+    },
+    "bundles_cancelled_by_skandha": [
+      {
+        "operations": [
+          "replacement",
+          "duplicate",
+          "after-failed-simulation",
+          "slot-valid"
+        ],
+        "revert": {
+          "error": "FailedOpWithRevert",
+          "op_index": 1,
+          "reason": "AA33 reverted",
+          "inner": "0x66f3924300000000000000000000000007d816103d968e683ae67424ecf2a460a1c035e6",
+          "inner_error": "TicketSpent(address)"
+        }
+      },
+      {
+        "operations": [
+          "flood-1",
+          "flood-2",
+          "flood-3"
+        ],
+        "revert": {
+          "error": "FailedOpWithRevert",
+          "op_index": 1,
+          "reason": "AA33 reverted",
+          "inner": "0x66f392430000000000000000000000006c18862435979577481b7166b9566fd613bff205",
+          "inner_error": "TicketSpent(address)"
+        }
+      },
+      {
+        "operations": [
+          "flood-4",
+          "flood-5",
+          "flood-6",
+          "flood-7"
+        ],
+        "revert": {
+          "error": "FailedOpWithRevert",
+          "op_index": 1,
+          "reason": "AA33 reverted",
+          "inner": "0x66f392430000000000000000000000006c18862435979577481b7166b9566fd613bff205",
+          "inner_error": "TicketSpent(address)"
+        }
+      }
+    ],
+    "deleted_at_second_validation": [
+      {
+        "operation": "flood-0",
+        "reason": "Paymaster deposit too low"
+      }
+    ],
+    "bundle_errors": []
+  },
+  "with_profile": {
+    "first_round": {
+      "operations": [
+        {
+          "name": "valid",
+          "what": "stealth 1, key-mode ticket 1",
+          "accepted": true,
+          "error": null,
+          "simulations": 2,
+          "included": null
+        },
+        {
+          "name": "duplicate",
+          "what": "stealth 2, key-mode ticket 1 again, signed by its kappa",
+          "accepted": false,
+          "error": {
+            "code": -32501,
+            "message": "ticket refused: ErrTicketPending",
+            "data": {
+              "paymaster": "0x37129c358a40f4f7b71608cb22e94e540276dc64",
+              "error": "ErrTicketPending"
+            }
+          },
+          "simulations": 0,
+          "included": null
+        },
+        {
+          "name": "replacement",
+          "what": "stealth 1, ticket 1, same nonce, higher fee",
+          "accepted": true,
+          "error": null,
+          "simulations": 2,
+          "included": {
+            "success": true,
+            "transaction": "0xb396cbfdd89470b8f113fb27bb8586a7cfede791cccd4f2d7f62fdf7e6a0b208"
+          }
+        },
+        {
+          "name": "copy",
+          "what": "stealth 3, ticket 2's pay and binding copied from stealth 4's operation",
+          "accepted": false,
+          "error": {
+            "code": -32501,
+            "message": "ticket refused: ErrTicketUnbound",
+            "data": {
+              "paymaster": "0x37129c358a40f4f7b71608cb22e94e540276dc64",
+              "error": "ErrTicketUnbound"
+            }
+          },
+          "simulations": 0,
+          "included": null
+        },
+        {
+          "name": "junk",
+          "what": "stealth 5, ticket 3 with rho changed, bound by its kappa",
+          "accepted": false,
+          "error": {
+            "code": -32501,
+            "message": "ticket refused: ErrTicketInvalid",
+            "data": {
+              "paymaster": "0x37129c358a40f4f7b71608cb22e94e540276dc64",
+              "error": "ErrTicketInvalid"
+            }
+          },
+          "simulations": 0,
+          "included": null
+        },
+        {
+          "name": "fails-simulation",
+          "what": "stealth 6, ticket 4, account signature by another key",
+          "accepted": false,
+          "error": {
+            "code": -32507,
+            "message": "Invalid UserOp signature or paymaster signature"
+          },
+          "simulations": 1,
+          "included": null
+        },
+        {
+          "name": "after-failed-simulation",
+          "what": "stealth 6, ticket 4, signed properly",
+          "accepted": false,
+          "error": {
+            "code": -32501,
+            "message": "ticket refused: ErrTicketUsed",
+            "data": {
+              "paymaster": "0x37129c358a40f4f7b71608cb22e94e540276dc64",
+              "error": "ErrTicketUsed"
+            }
+          },
+          "simulations": 0,
+          "included": null
+        },
+        {
+          "name": "slot-other-sender",
+          "what": "stealth 4, slot-mode ticket 12 (made for stealth 7)",
+          "accepted": false,
+          "error": {
+            "code": -32501,
+            "message": "ticket refused: ErrTicketInvalid",
+            "data": {
+              "paymaster": "0x37129c358a40f4f7b71608cb22e94e540276dc64",
+              "error": "ErrTicketInvalid"
+            }
+          },
+          "simulations": 0,
+          "included": null
+        },
+        {
+          "name": "slot-valid",
+          "what": "stealth 7, slot-mode ticket 12",
+          "accepted": true,
+          "error": null,
+          "simulations": 2,
+          "included": {
+            "success": true,
+            "transaction": "0xb396cbfdd89470b8f113fb27bb8586a7cfede791cccd4f2d7f62fdf7e6a0b208"
+          }
+        }
+      ],
+      "accepted": 3,
+      "included": 2,
+      "simulations": 7,
+      "mempool_before_bundling": 2,
+      "mempool_after_bundling": 0,
+      "paymaster_reputation_after": {
+        "address": "0x37129c358A40F4F7b71608CB22E94e540276DC64",
+        "opsSeen": "0x3",
+        "opsIncluded": "0x3",
+        "status": "0x0"
+      }
+    },
+    "flood": {
+      "accounts": 10,
+      "ticket": 5,
+      "operations": [
+        {
+          "name": "flood-0",
+          "what": "fresh account 0, key-mode ticket 5",
+          "accepted": true,
+          "error": null,
+          "simulations": 2,
+          "included": {
+            "success": true,
+            "transaction": "0xce294089a0b0264ed916d6c241f1daa560ba170ed013c35612279e34b037cee7"
+          }
+        },
+        {
+          "name": "flood-1",
+          "what": "fresh account 1, key-mode ticket 5",
+          "accepted": false,
+          "error": {
+            "code": -32501,
+            "message": "ticket refused: ErrTicketPending",
+            "data": {
+              "paymaster": "0x37129c358a40f4f7b71608cb22e94e540276dc64",
+              "error": "ErrTicketPending"
+            }
+          },
+          "simulations": 0,
+          "included": null
+        },
+        {
+          "name": "flood-2",
+          "what": "fresh account 2, key-mode ticket 5",
+          "accepted": false,
+          "error": {
+            "code": -32501,
+            "message": "ticket refused: ErrTicketPending",
+            "data": {
+              "paymaster": "0x37129c358a40f4f7b71608cb22e94e540276dc64",
+              "error": "ErrTicketPending"
+            }
+          },
+          "simulations": 0,
+          "included": null
+        },
+        {
+          "name": "flood-3",
+          "what": "fresh account 3, key-mode ticket 5",
+          "accepted": false,
+          "error": {
+            "code": -32501,
+            "message": "ticket refused: ErrTicketPending",
+            "data": {
+              "paymaster": "0x37129c358a40f4f7b71608cb22e94e540276dc64",
+              "error": "ErrTicketPending"
+            }
+          },
+          "simulations": 0,
+          "included": null
+        },
+        {
+          "name": "flood-4",
+          "what": "fresh account 4, key-mode ticket 5",
+          "accepted": false,
+          "error": {
+            "code": -32501,
+            "message": "ticket refused: ErrTicketPending",
+            "data": {
+              "paymaster": "0x37129c358a40f4f7b71608cb22e94e540276dc64",
+              "error": "ErrTicketPending"
+            }
+          },
+          "simulations": 0,
+          "included": null
+        },
+        {
+          "name": "flood-5",
+          "what": "fresh account 5, key-mode ticket 5",
+          "accepted": false,
+          "error": {
+            "code": -32501,
+            "message": "ticket refused: ErrTicketPending",
+            "data": {
+              "paymaster": "0x37129c358a40f4f7b71608cb22e94e540276dc64",
+              "error": "ErrTicketPending"
+            }
+          },
+          "simulations": 0,
+          "included": null
+        },
+        {
+          "name": "flood-6",
+          "what": "fresh account 6, key-mode ticket 5",
+          "accepted": false,
+          "error": {
+            "code": -32501,
+            "message": "ticket refused: ErrTicketPending",
+            "data": {
+              "paymaster": "0x37129c358a40f4f7b71608cb22e94e540276dc64",
+              "error": "ErrTicketPending"
+            }
+          },
+          "simulations": 0,
+          "included": null
+        },
+        {
+          "name": "flood-7",
+          "what": "fresh account 7, key-mode ticket 5",
+          "accepted": false,
+          "error": {
+            "code": -32501,
+            "message": "ticket refused: ErrTicketPending",
+            "data": {
+              "paymaster": "0x37129c358a40f4f7b71608cb22e94e540276dc64",
+              "error": "ErrTicketPending"
+            }
+          },
+          "simulations": 0,
+          "included": null
+        },
+        {
+          "name": "flood-8",
+          "what": "fresh account 8, key-mode ticket 5",
+          "accepted": false,
+          "error": {
+            "code": -32501,
+            "message": "ticket refused: ErrTicketPending",
+            "data": {
+              "paymaster": "0x37129c358a40f4f7b71608cb22e94e540276dc64",
+              "error": "ErrTicketPending"
+            }
+          },
+          "simulations": 0,
+          "included": null
+        },
+        {
+          "name": "flood-9",
+          "what": "fresh account 9, key-mode ticket 5",
+          "accepted": false,
+          "error": {
+            "code": -32501,
+            "message": "ticket refused: ErrTicketPending",
+            "data": {
+              "paymaster": "0x37129c358a40f4f7b71608cb22e94e540276dc64",
+              "error": "ErrTicketPending"
+            }
+          },
+          "simulations": 0,
+          "included": null
+        }
+      ],
+      "accepted": 1,
+      "included": 1,
+      "simulations": 2,
+      "mempool_before_bundling": 1,
+      "mempool_after_bundling": 0,
+      "paymaster_reputation_after": {
+        "address": "0x37129c358A40F4F7b71608CB22E94e540276DC64",
+        "opsSeen": "0x3",
+        "opsIncluded": "0x3",
+        "status": "0x0"
+      }
+    },
+    "bundles_cancelled_by_skandha": [],
+    "deleted_at_second_validation": [],
+    "bundle_errors": []
+  }
+}
