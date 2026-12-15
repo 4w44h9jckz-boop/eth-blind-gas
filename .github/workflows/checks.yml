@@ -1,9 +1,9 @@
 name: checks
 
+# This branch is never opened as a pull request, so its checks run on push.
 on:
-  pull_request:
   push:
-    branches: [main]
+    branches: [plan]
 
 jobs:
   checks:
@@ -17,6 +17,6 @@ jobs:
           python-version: "3.12"
       - name: ASCII, and no private names in files
         run: scripts/check-all.sh
-      - name: No private names in this pull request's commit messages
-        if: github.event_name == 'pull_request'
-        run: python3 scripts/check-names.py --git-log "${{ github.event.pull_request.base.sha }}..${{ github.event.pull_request.head.sha }}"
+      - name: No private names in the pushed commits' messages
+        if: github.event.before != '0000000000000000000000000000000000000000' && github.event.before != '0000000000000000000000000000000000000000000000000000000000000000'
+        run: python3 scripts/check-names.py --git-log "${{ github.event.before }}..${{ github.sha }}"

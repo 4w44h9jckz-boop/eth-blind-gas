@@ -79,3 +79,7 @@ branch".
 Note, 2026-12-15: the owner confirmed item 1's reading, "leave escrow in pot
 forever", and agreed with the proposals in items 3 and 5. Questions 1, 6, 7
 and 8 are answered in `decisions/0003`.
+
+Note, 2026-12-15: item 5 is superseded by `decisions/0010`. The branch `plan`
+now holds only the plan, the decision records and the log, and is never
+merged into `main`. The specification reaches `main` with the code.

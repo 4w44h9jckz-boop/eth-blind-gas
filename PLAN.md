@@ -7,9 +7,12 @@ after a result is seen.
 
 ## Branches
 
-The plan, the specification and the decisions are revised on the branch
-`plan`, and reach `main` by pull request. Each phase is built on a branch of
-its own, and reaches `main` by one pull request (`decisions/0002`).
+This plan, the decision records and the log live on the branch `plan`, which
+is never merged into `main` and never opened as a pull request. The
+specification, its sources, the code, the vectors and the results are design
+and code: they live on `main`, and each phase is built on a branch `phase-N`
+that reaches `main` by one pull request (`decisions/0010`). Paths below that
+are not on the branch `plan` are the files on `main` and its phase branches.
 
 ## Where the pieces come from
 
@@ -42,8 +45,9 @@ TypeScript package and play its vectors.
 | `crates/ticket-wallet` | deriving $\kappa$ and the blinding factors from a seed, buying, unblinding, spending on both routes | 1, 3, 4 |
 | `ts/ticket` | an independent TypeScript implementation, for the vectors and for skandha | 1 |
 | `contracts/` | Foundry: the issuer contract, the BLS verifier, the ERC-4337 paymaster, the frames paymaster | 2, 4 |
+| `crates/ticket-vectors` | writes and checks `vectors/`, and runs Phase 1's measurements; not published | 1 |
 | `vectors/` | JSON vectors every implementation plays | 1 |
-| `results/` | every measured number, with its commit, command and input | 2 |
+| `results/` | every measured number, with its commit, command and input | 1 |
 | `fixtures/` | transactions worth keeping, checked offline | 2 |
 
 ## Phase 0: the specification and the plan
