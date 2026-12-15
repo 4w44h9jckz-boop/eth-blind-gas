@@ -5,6 +5,8 @@
 // paid from the credit, with no ticket.
 //
 // node src/first-spend.ts SETUP_JSON CHAIN_RPC BUNDLER_RPC OUT_JSON
+//
+// If the bundler refuses the first operation, OUT_JSON holds its error.
 
 import { writeFileSync } from "node:fs";
 import { type Address, type Hex, createPublicClient, http } from "viem";
@@ -54,7 +56,16 @@ const first = await build(client, {
   ticket: t,
   auth,
 });
-const sent = await bundler.call<Hex>("eth_sendUserOperation", [first.op, setup.entryPoint]);
+let sent: Hex;
+try {
+  sent = await bundler.call<Hex>("eth_sendUserOperation", [first.op, setup.entryPoint]);
+} catch (e) {
+  // A refusal is a result too: it is written down, not thrown.
+  const out = { stealth_account: s.address, ticket_kappa: t.kappa, before, refused: (e as any).rpc ?? String(e) };
+  writeFileSync(outPath, JSON.stringify(out, null, 2) + "\n");
+  console.log(JSON.stringify(out, null, 2));
+  process.exit(0);
+}
 const r1 = await waitReceipt(sent);
 const afterFirst = await state(s.address);
 
@@ -85,7 +96,7 @@ const out = {
   after_first: afterFirst,
   second: {
     user_op_hash: sent2,
-    paymaster: r2.paymaster,
+    paymaster: r2.paymaster ?? null,
     success: r2.success,
     actual_gas_cost_wei: BigInt(r2.actualGasCost).toString(),
     bundle_gas_used: BigInt(r2.receipt.gasUsed).toString(),

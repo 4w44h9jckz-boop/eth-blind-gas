@@ -53,7 +53,7 @@ an error code must be refused with that code.
 | `tickets.json` | the key (four issuers, quorum three) with its shares; for each ticket the seed and path, the derived $\kappa$, $r$ and $\rho$, $m$, $H(m)$, the request, each partial answer, the combined answer, $\sigma$ and `pay`; answers and partial answers to check; tickets to refuse | `pairing`, `infinity`, `not_in_subgroup` |
 | `batch.json` | batch verification under one key: the transcript coefficients and the failing items bisection finds | none |
 | `userop.json` | EntryPoint v0.9.0's `userOpHash` for operations that carry a ticket, with and without EIP-7702 init code; $\kappa$'s signature over it; signatures to refuse (`docs/spec/06-route-4337.md`, section 2) | `length`, `bad_v`, `bad_scalar`, `high_s`, `recover`, `wrong_signer` |
-| `admission-4337.json` | a node's state (the chain, the key, the payer, its pending and used tickets), an operation, and the verdict before simulation, with what the node records after it (`docs/spec/07-admission.md`) | `ErrTicketWindow`, `ErrKeyStopped`, `ErrPayerUnstaked`, `ErrTicketUsed`, `ErrTicketSpent`, `ErrTicketPending`, `ErrPayerReserved`, `ErrTicketInvalid`, `ErrTicketUnbound` |
+| `admission-4337.json` | a node's state (the chain, the key, the payer, its pending and used tickets), an operation, and the verdict before simulation, with what the node records after it (`docs/spec/07-admission.md`) | `ErrTicketWindow`, `ErrPayerUnstaked`, `ErrTicketUsed`, `ErrTicketSpent`, `ErrTicketPending`, `ErrPayerReserved`, `ErrTicketInvalid`, `ErrTicketUnbound` |
 | `ts-made.json` | tickets, a batch and a binding made by `ts/ticket` alone, under a key of five issuers, quorum three | none |
 
 A refusal's code names the first rule the input breaks, in the order the

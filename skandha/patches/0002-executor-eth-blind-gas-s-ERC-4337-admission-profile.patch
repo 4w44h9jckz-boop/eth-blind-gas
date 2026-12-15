@@ -1,0 +1,1017 @@
+From f1fd25153d6b52a35963333a05c70911ca3a68d3 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Tue, 15 Dec 2026 10:43:46 +0000
+Subject: [PATCH 2/2] executor: eth-blind-gas's ERC-4337 admission profile
+
+Checks a blind gas ticket before the operation that carries it is
+simulated, as eth-blind-gas docs/spec/07-admission.md defines: the payer
+recognised by its CREATE2 address, the key's window, the payer's stake, one
+validation and one pending operation per ticket, the spent record, D
+reserved per pending operation, then the ticket's BLS signature and the
+one-time key's signature over userOpHash. A ticket whose operation fails
+simulation is refused from then on. On when ticketIssuer is set.
+
+test/unit/services/TicketAdmission.test.ts plays the profile's vectors,
+vectors/admission-4337.json in eth-blind-gas.
+---
+ bun.lock                                      |   1 +
+ packages/executor/package.json                |   1 +
+ packages/executor/src/config.ts               |   8 +
+ packages/executor/src/executor.ts             |  16 +-
+ packages/executor/src/interfaces.ts           |   3 +
+ packages/executor/src/modules/eth.ts          |  23 +-
+ .../src/services/TicketAdmission/index.ts     |   3 +
+ .../src/services/TicketAdmission/profile.ts   | 156 ++++++++++
+ .../src/services/TicketAdmission/service.ts   | 287 ++++++++++++++++++
+ .../src/services/TicketAdmission/ticket.ts    | 209 +++++++++++++
+ packages/executor/src/services/index.ts       |   1 +
+ .../unit/services/TicketAdmission.test.ts     | 124 ++++++++
+ 12 files changed, 828 insertions(+), 4 deletions(-)
+ create mode 100644 packages/executor/src/services/TicketAdmission/index.ts
+ create mode 100644 packages/executor/src/services/TicketAdmission/profile.ts
+ create mode 100644 packages/executor/src/services/TicketAdmission/service.ts
+ create mode 100644 packages/executor/src/services/TicketAdmission/ticket.ts
+ create mode 100644 packages/executor/test/unit/services/TicketAdmission.test.ts
+
+diff --git a/bun.lock b/bun.lock
+index 04a81d3..0712e22 100644
+--- a/bun.lock
++++ b/bun.lock
+@@ -112,6 +112,7 @@
+       "version": "4.0.2",
+       "dependencies": {
+         "@flashbots/ethers-provider-bundle": "0.6.2",
++        "@noble/curves": "1.8.1",
+         "@skandha/monitoring": "^4.0.2",
+         "@skandha/params": "^4.0.2",
+         "@skandha/types": "^4.0.2",
+diff --git a/packages/executor/package.json b/packages/executor/package.json
+index 3ba4ebc..f89fcd3 100644
+--- a/packages/executor/package.json
++++ b/packages/executor/package.json
+@@ -35,6 +35,7 @@
+   },
+   "dependencies": {
+     "@flashbots/ethers-provider-bundle": "0.6.2",
++    "@noble/curves": "1.8.1",
+     "@skandha/monitoring": "^4.0.2",
+     "@skandha/params": "^4.0.2",
+     "@skandha/types": "^4.0.2",
+diff --git a/packages/executor/src/config.ts b/packages/executor/src/config.ts
+index 7ee4424..a5f2f2b 100644
+--- a/packages/executor/src/config.ts
++++ b/packages/executor/src/config.ts
+@@ -559,6 +559,13 @@ export class Config {
+       )
+     );
+ 
++    config.ticketIssuer = String(
++      fromEnvVar(
++        "TICKET_ISSUER",
++        config.ticketIssuer || bundlerDefaultConfigs.ticketIssuer
++      )
++    );
++
+     config.precompiles = fromEnvVar(
+       "PRECOMPILES",
+       config.precompiles || bundlerDefaultConfigs.precompiles,
+@@ -673,6 +680,7 @@ const bundlerDefaultConfigs: BundlerConfig = {
+   nativeTracer: false,
+   precompiles: [],
+   relayOpsWithWhitelistedEntities: false,
++  ticketIssuer: "",
+ };
+ 
+ function getEnvVar<T>(envVar: string, fallback: T): T | string {
+diff --git a/packages/executor/src/executor.ts b/packages/executor/src/executor.ts
+index 918d109..9bd89d4 100644
+--- a/packages/executor/src/executor.ts
++++ b/packages/executor/src/executor.ts
+@@ -15,6 +15,7 @@ import {
+   EventsService,
+   ExecutorEventBus,
+   SubscriptionService,
++  TicketAdmissionService,
+ } from "./services/index.js";
+ import { Config } from "./config.js";
+ import { BundlingMode, GetNodeAPI, NetworkConfig } from "./interfaces.js";
+@@ -57,6 +58,8 @@ export class Executor {
+   public eventBus: ExecutorEventBus;
+   // ws subscription service listens the eventBus and sends event to ws listeners
+   public subscriptionService: SubscriptionService;
++  // eth-blind-gas's admission profile, if a ticket issuer is configured
++  public ticketAdmission: TicketAdmissionService | null;
+ 
+   private db: IDbController;
+ 
+@@ -166,6 +169,16 @@ export class Executor {
+       this.networkConfig
+     );
+ 
++    this.ticketAdmission = this.networkConfig.ticketIssuer
++      ? new TicketAdmissionService(
++          this.publicClient,
++          this.mempoolService,
++          { issuer: this.networkConfig.ticketIssuer as `0x${string}` },
++          BigInt(this.networkConfig.minStake ?? 0),
++          this.logger
++        )
++      : null;
++
+     this.eth = new Eth(
+       this.chainId,
+       this.publicClient,
+@@ -176,7 +189,8 @@ export class Executor {
+       this.networkConfig,
+       this.logger,
+       this.metrics,
+-      this.getNodeApi
++      this.getNodeApi,
++      this.ticketAdmission
+     );
+ 
+     this.p2pService = new P2PService(
+diff --git a/packages/executor/src/interfaces.ts b/packages/executor/src/interfaces.ts
+index 9e1096f..3e24f4d 100644
+--- a/packages/executor/src/interfaces.ts
++++ b/packages/executor/src/interfaces.ts
+@@ -210,6 +210,9 @@ export interface NetworkConfig {
+   precompiles: string[];
+   // flag to relay userops to connected peers via p2p when userop is validated because of whitelisted entities
+   relayOpsWithWhitelistedEntities: boolean;
++  // eth-blind-gas: the issuer contract whose ticket payers the admission
++  // profile checks before simulation; empty for none
++  ticketIssuer: string;
+ }
+ 
+ export type BundlerConfig = Omit<
+diff --git a/packages/executor/src/modules/eth.ts b/packages/executor/src/modules/eth.ts
+index d9bd993..b57865d 100644
+--- a/packages/executor/src/modules/eth.ts
++++ b/packages/executor/src/modules/eth.ts
+@@ -24,6 +24,7 @@ import {
+   UserOpValidationService,
+   MempoolService,
+   EntryPointService,
++  TicketAdmissionService,
+ } from "../services/index.js";
+ import {
+   ExecutionResultAndCallGasLimit,
+@@ -57,7 +58,8 @@ export class Eth {
+     private config: NetworkConfig,
+     private logger: Logger,
+     private metrics: PerChainMetrics | null,
+-    private getNodeAPI: GetNodeAPI = () => null
++    private getNodeAPI: GetNodeAPI = () => null,
++    private ticketAdmission: TicketAdmissionService | null = null
+   ) {
+     // ["arbitrum", "arbitrumNova"]
+     if ([42161, 42170].includes(this.chainId)) {
+@@ -298,9 +300,24 @@ export class Eth {
+       userOp
+     );
+ 
++    // eth-blind-gas's admission profile: a ticket is checked before the
++    // operation is simulated, and a ticket whose operation then fails
++    // simulation is refused from then on.
++    const ticket = this.ticketAdmission
++      ? await this.ticketAdmission.check(userOp, entryPoint, userOpHash as Hex)
++      : null;
++
+     await this.userOpValidationService.validateGasFee(userOp);
+-    const validationResult =
+-      await this.userOpValidationService.simulateValidation(userOp, entryPoint);
++    let validationResult;
++    try {
++      validationResult = await this.userOpValidationService.simulateValidation(
++        userOp,
++        entryPoint
++      );
++    } catch (err) {
++      if (ticket) this.ticketAdmission!.recordUsed(ticket);
++      throw err;
++    }
+     // TODO: fetch aggregator
+     this.logger.debug(
+       "Opcode validation successful. Trying saving in mempool..."
+diff --git a/packages/executor/src/services/TicketAdmission/index.ts b/packages/executor/src/services/TicketAdmission/index.ts
+new file mode 100644
+index 0000000..1f7ac68
+--- /dev/null
++++ b/packages/executor/src/services/TicketAdmission/index.ts
+@@ -0,0 +1,3 @@
++export * from "./service.js";
++export * as ticketProfile from "./profile.js";
++export * as ticket from "./ticket.js";
+diff --git a/packages/executor/src/services/TicketAdmission/profile.ts b/packages/executor/src/services/TicketAdmission/profile.ts
+new file mode 100644
+index 0000000..7104fdf
+--- /dev/null
++++ b/packages/executor/src/services/TicketAdmission/profile.ts
+@@ -0,0 +1,156 @@
++/**
++ * The ERC-4337 admission profile of eth-blind-gas
++ * (https://github.com/4w44h9jckz-boop/eth-blind-gas) `docs/spec/07-admission.md`:
++ * what the node checks on a ticket before it simulates the operation that
++ * carries it. A pure function of the node's view, so that it plays the
++ * profile's vectors (`vectors/admission-4337.json`) as they are.
++ *
++ * The checks run in order of cost, the pairing check last: A-1, A-3, A-8,
++ * A-6, A-5, A-4, A-7, then A-2. The first that fails gives the verdict.
++ */
++import {
++  Bytes,
++  MODE_KEY,
++  PAYMASTER_DATA_OFFSET,
++  checkBinding,
++  decodePay,
++  equal,
++  message,
++  payerAddress,
++  splitPaymasterSignature,
++  verify,
++} from "./ticket.js";
++
++/** The issuer contract's grace period G, and ERC-7562's MIN_UNSTAKE_DELAY. */
++export const GRACE = BigInt(86400);
++export const MIN_UNSTAKE_DELAY = BigInt(86400);
++
++export type Refusal =
++  | "ErrTicketInvalid"
++  | "ErrTicketUnbound"
++  | "ErrTicketWindow"
++  | "ErrTicketPending"
++  | "ErrTicketSpent"
++  | "ErrTicketUsed"
++  | "ErrPayerReserved"
++  | "ErrPayerUnstaked";
++
++export interface Chain {
++  issuer: Bytes;
++  initCodeHash: Bytes;
++  /** the latest block's timestamp */
++  now: bigint;
++  minStake: bigint;
++}
++
++/** The key chi names, from the issuer contract's keyOf and pkOf. */
++export interface Key {
++  pk: Bytes;
++  start: bigint;
++  end: bigint;
++  denomination: bigint;
++  /**
++   * The breaker tripped or the key was declared compromised. Not a reason to
++   * refuse: the payer honours the key's tickets until it runs dry, and A-7
++   * refuses once it cannot cover one more.
++   */
++  stopped: boolean;
++}
++
++export interface Payer {
++  address: Bytes;
++  /** what the payer's CHI() returns; null if it has none */
++  chi: Bytes | null;
++  deposit: bigint;
++  stake: bigint;
++  unstakeDelay: bigint;
++  /** whether the payer's spent record holds the ticket's kappa */
++  spent: (kappa: Bytes) => boolean;
++}
++
++export interface Pending {
++  payer: Bytes;
++  kappa: Bytes;
++  sender: Bytes;
++  nonce: Bytes;
++}
++
++export interface Node {
++  pending: Pending[];
++  /** whether (payer, kappa) failed simulation after A-2 */
++  used: (payer: Bytes, kappa: Bytes) => boolean;
++}
++
++export interface Op {
++  sender: Bytes;
++  nonce: Bytes;
++  paymasterAndData: Bytes;
++  userOpHash: Bytes;
++}
++
++export type Verdict =
++  | { verdict: "not_ticket" }
++  | { verdict: "refuse"; error: Refusal }
++  | { verdict: "simulate"; payer: Bytes; kappa: Bytes };
++
++const refuse = (error: Refusal): Verdict => ({ verdict: "refuse", error });
++
++/** The paymaster `paymasterAndData` names, if any. */
++export function paymasterOf(pmd: Bytes): Bytes | null {
++  return pmd.length < PAYMASTER_DATA_OFFSET ? null : pmd.subarray(0, 20);
++}
++
++/** The profile's verdict on `op`; `key` is the key the payer's chi names, if the issuer contract has it. */
++export function admit(
++  chain: Chain,
++  key: Key | null,
++  payer: Payer,
++  node: Node,
++  op: Op
++): Verdict {
++  // A-1: a ticket payer is at the address its chi gives.
++  const address = paymasterOf(op.paymasterAndData);
++  if (address === null || !equal(address, payer.address))
++    return { verdict: "not_ticket" };
++  if (payer.chi === null) return { verdict: "not_ticket" };
++  if (
++    !equal(payerAddress(chain.issuer, payer.chi, chain.initCodeHash), address)
++  )
++    return { verdict: "not_ticket" };
++  if (key === null) return { verdict: "not_ticket" };
++  const parts = splitPaymasterSignature(op.paymasterAndData);
++  if (parts === null) return refuse("ErrTicketUnbound");
++  const pay = decodePay(parts.signed.subarray(PAYMASTER_DATA_OFFSET));
++  if (pay === null) return refuse("ErrTicketInvalid");
++
++  // A-3: inside the key's spending window.
++  if (chain.now < key.start || chain.now > key.end + GRACE)
++    return refuse("ErrTicketWindow");
++  // A-8: the payer is staked.
++  if (payer.stake < chain.minStake || payer.unstakeDelay < MIN_UNSTAKE_DELAY)
++    return refuse("ErrPayerUnstaked");
++  // A-6: one validation per ticket.
++  if (node.used(address, pay.kappa)) return refuse("ErrTicketUsed");
++  // A-5: not already spent, in key mode.
++  if (pay.mode === MODE_KEY && payer.spent(pay.kappa))
++    return refuse("ErrTicketSpent");
++  // A-4: one pending operation per ticket; the same sender and nonce may
++  // replace its own.
++  const replaces = (p: Pending): boolean =>
++    equal(p.sender, op.sender) && equal(p.nonce, op.nonce);
++  const atPayer = node.pending.filter(
++    (p) => equal(p.payer, address) && !replaces(p)
++  );
++  if (atPayer.some((p) => equal(p.kappa, pay.kappa)))
++    return refuse("ErrTicketPending");
++  // A-7: D reserved for each pending operation the payer pays for.
++  if (BigInt(atPayer.length + 1) * key.denomination > payer.deposit)
++    return refuse("ErrPayerReserved");
++  // A-2: the ticket verifies, then kappa signed the operation.
++  const m = message(pay, payer.chi, address, op.sender, op.nonce);
++  if (!verify(key.pk, m, pay.sigma)) return refuse("ErrTicketInvalid");
++  if (parts.sig === null) return refuse("ErrTicketUnbound");
++  if (!checkBinding(pay.kappa, op.userOpHash, parts.sig))
++    return refuse("ErrTicketUnbound");
++  return { verdict: "simulate", payer: address, kappa: pay.kappa };
++}
+diff --git a/packages/executor/src/services/TicketAdmission/service.ts b/packages/executor/src/services/TicketAdmission/service.ts
+new file mode 100644
+index 0000000..39094fc
+--- /dev/null
++++ b/packages/executor/src/services/TicketAdmission/service.ts
+@@ -0,0 +1,287 @@
++/**
++ * The admission profile (./profile.ts) in front of skandha's simulation: it
++ * reads the node's view of a ticket from the chain and the mempool, gives the
++ * verdict, and remembers the tickets whose operation failed simulation.
++ */
++import RpcError from "@skandha/types/lib/api/errors/rpc-error";
++import * as RpcErrorCodes from "@skandha/types/lib/api/errors/rpc-error-codes.js";
++import { Logger } from "@skandha/types/lib/index.js";
++import { UserOperation } from "@skandha/types/lib/contracts/UserOperation";
++import { Hex, PublicClient, parseAbi } from "viem";
++import { MempoolService } from "../MempoolService/index.js";
++import {
++  Chain,
++  Key,
++  Node,
++  Op,
++  Payer,
++  Pending,
++  Refusal,
++  admit,
++  paymasterOf,
++  GRACE,
++} from "./profile.js";
++import {
++  Bytes,
++  PAYMASTER_DATA_OFFSET,
++  concat,
++  decodePay,
++  hex,
++  splitPaymasterSignature,
++  unhex,
++} from "./ticket.js";
++
++export interface TicketAdmissionConfig {
++  /** the issuer contract */
++  issuer: Hex;
++}
++
++const ISSUER_ABI = parseAbi([
++  "function INIT_CODE_HASH_4337() view returns (bytes32)",
++  "function keyOf(bytes32 chi) view returns (address registrant, uint64 start, uint64 end, uint256 denomination, uint256 fee, uint256 bond, uint256 pot, uint256 issued, bool stopped)",
++  "function pkOf(bytes32 chi) view returns (bytes)",
++]);
++const PAYER_ABI = parseAbi([
++  "function CHI() view returns (bytes32)",
++  "function spent(address kappa) view returns (bool)",
++]);
++const ENTRY_POINT_ABI = parseAbi([
++  "function getDepositInfo(address account) view returns ((uint256 deposit, bool staked, uint112 stake, uint32 unstakeDelaySec, uint48 withdrawTime) info)",
++]);
++
++/** A ticket that passed the profile, before simulation. */
++export interface Admitted {
++  payer: Bytes;
++  kappa: Bytes;
++  /** until when a failed simulation keeps the ticket used: end + G */
++  until: bigint;
++}
++
++function word(n: bigint): Bytes {
++  return unhex(n.toString(16).padStart(64, "0"));
++}
++
++function u128(n: bigint): Bytes {
++  return unhex(n.toString(16).padStart(32, "0"));
++}
++
++/** `paymasterAndData` from skandha's unpacked operation. */
++export function paymasterAndData(op: UserOperation): Bytes {
++  if (!op.paymaster || op.paymaster === "0x") return new Uint8Array(0);
++  return concat(
++    unhex(op.paymaster),
++    u128(BigInt(op.paymasterVerificationGasLimit ?? 0)),
++    u128(BigInt(op.paymasterPostOpGasLimit ?? 0)),
++    unhex(op.paymasterData ?? "0x")
++  );
++}
++
++function kappaOf(pmd: Bytes): Bytes | null {
++  const parts = splitPaymasterSignature(pmd);
++  if (parts === null) return null;
++  const pay = decodePay(parts.signed.subarray(PAYMASTER_DATA_OFFSET));
++  return pay === null ? null : pay.kappa;
++}
++
++const RPC_CODES: Record<Refusal, number> = {
++  ErrTicketInvalid: RpcErrorCodes.REJECTED_BY_PAYMASTER,
++  ErrTicketUnbound: RpcErrorCodes.REJECTED_BY_PAYMASTER,
++  ErrTicketWindow: RpcErrorCodes.USEROP_EXPIRED,
++  ErrTicketPending: RpcErrorCodes.REJECTED_BY_PAYMASTER,
++  ErrTicketSpent: RpcErrorCodes.REJECTED_BY_PAYMASTER,
++  ErrTicketUsed: RpcErrorCodes.REJECTED_BY_PAYMASTER,
++  ErrPayerReserved: RpcErrorCodes.PAYMASTER_DEPOSIT_TOO_LOW,
++  ErrPayerUnstaked: RpcErrorCodes.STAKE_DELAY_TOO_LOW,
++};
++
++export class TicketAdmissionService {
++  private initCodeHash: Bytes | null = null;
++  /** chi of each ticket payer seen, by address */
++  private chis = new Map<string, Bytes>();
++  /** each key's public key, by chi */
++  private pks = new Map<string, Bytes>();
++  /** (payer, kappa) whose operation failed simulation, and until when */
++  private used = new Map<string, bigint>();
++
++  constructor(
++    private publicClient: PublicClient,
++    private mempoolService: MempoolService,
++    private config: TicketAdmissionConfig,
++    private minStake: bigint,
++    private logger: Logger
++  ) {}
++
++  /**
++   * The profile's verdict on an operation before simulation: null if it
++   * carries no ticket, the ticket if it passed, and an RpcError thrown if it
++   * is refused.
++   */
++  async check(
++    userOp: UserOperation,
++    entryPoint: Hex,
++    userOpHash: Hex
++  ): Promise<Admitted | null> {
++    const pmd = paymasterAndData(userOp);
++    const address = paymasterOf(pmd);
++    if (address === null) return null;
++    const chi = await this.chiOf(address);
++    if (chi === null) return null;
++    const issuer = unhex(this.config.issuer);
++    const initCodeHash = await this.initCodeHashOf();
++    const keyRead = await this.keyOf(chi);
++    const block = await this.publicClient.getBlock({ blockTag: "latest" });
++    const chain: Chain = {
++      issuer,
++      initCodeHash,
++      now: block.timestamp,
++      minStake: this.minStake,
++    };
++    // A-1 is decided before anything else is read about the payer.
++    const kappa = kappaOf(pmd);
++    const [deposit, spent] = await Promise.all([
++      this.publicClient.readContract({
++        address: entryPoint,
++        abi: ENTRY_POINT_ABI,
++        functionName: "getDepositInfo",
++        args: [hex(address)],
++      }),
++      kappa === null
++        ? Promise.resolve(false)
++        : this.publicClient
++            .readContract({
++              address: hex(address),
++              abi: PAYER_ABI,
++              functionName: "spent",
++              args: [hex(kappa)],
++            })
++            .catch(() => false),
++    ]);
++    const payer: Payer = {
++      address,
++      chi,
++      deposit: deposit.deposit,
++      stake: BigInt(deposit.stake),
++      unstakeDelay: BigInt(deposit.unstakeDelaySec),
++      spent: () => spent,
++    };
++    this.forgetExpired(chain.now);
++    const node: Node = {
++      pending: await this.pendingAt(address),
++      used: (p, k) => this.used.has(`${hex(p)}:${hex(k)}`),
++    };
++    const op: Op = {
++      sender: unhex(userOp.sender),
++      nonce: word(BigInt(userOp.nonce)),
++      paymasterAndData: pmd,
++      userOpHash: unhex(userOpHash),
++    };
++    const verdict = admit(chain, keyRead, payer, node, op);
++    if (verdict.verdict === "not_ticket") return null;
++    if (verdict.verdict === "refuse") {
++      this.logger.debug(
++        `ticket refused: ${verdict.error} at payer ${hex(address)}`
++      );
++      throw new RpcError(
++        `ticket refused: ${verdict.error}`,
++        RPC_CODES[verdict.error],
++        {
++          paymaster: hex(address),
++          error: verdict.error,
++        }
++      );
++    }
++    return {
++      payer: verdict.payer,
++      kappa: verdict.kappa,
++      until: (keyRead as Key).end + GRACE,
++    };
++  }
++
++  /** A-6: the ticket's operation failed simulation; refuse it again until end + G. */
++  recordUsed(ticket: Admitted): void {
++    this.used.set(`${hex(ticket.payer)}:${hex(ticket.kappa)}`, ticket.until);
++  }
++
++  /** The tickets recorded as used, for debugging. */
++  dumpUsed(): { payer: Hex; kappa: Hex; until: string }[] {
++    return [...this.used.entries()].map(([k, until]) => {
++      const [payer, kappa] = k.split(":") as [Hex, Hex];
++      return { payer, kappa, until: until.toString() };
++    });
++  }
++
++  clear(): void {
++    this.used.clear();
++  }
++
++  private forgetExpired(now: bigint): void {
++    for (const [k, until] of this.used) if (now > until) this.used.delete(k);
++  }
++
++  private async pendingAt(address: Bytes): Promise<Pending[]> {
++    const entries = await this.mempoolService.getPendingUserOpsByPaymaster(
++      hex(address)
++    );
++    return entries.map((e) => ({
++      payer: address,
++      // An entry whose ticket does not parse still counts against the
++      // payer's deposit (A-7), under no kappa.
++      kappa: kappaOf(paymasterAndData(e.userOp)) ?? new Uint8Array(0),
++      sender: unhex(e.userOp.sender),
++      nonce: word(BigInt(e.userOp.nonce)),
++    }));
++  }
++
++  private async chiOf(address: Bytes): Promise<Bytes | null> {
++    const cached = this.chis.get(hex(address));
++    if (cached) return cached;
++    try {
++      const chi = await this.publicClient.readContract({
++        address: hex(address),
++        abi: PAYER_ABI,
++        functionName: "CHI",
++      });
++      const b = unhex(chi);
++      this.chis.set(hex(address), b);
++      return b;
++    } catch {
++      return null;
++    }
++  }
++
++  private async initCodeHashOf(): Promise<Bytes> {
++    if (this.initCodeHash) return this.initCodeHash;
++    const h = await this.publicClient.readContract({
++      address: this.config.issuer,
++      abi: ISSUER_ABI,
++      functionName: "INIT_CODE_HASH_4337",
++    });
++    this.initCodeHash = unhex(h);
++    return this.initCodeHash;
++  }
++
++  /** The key chi names, or null if the issuer contract has none. */
++  private async keyOf(chi: Bytes): Promise<Key | null> {
++    const k = await this.publicClient.readContract({
++      address: this.config.issuer,
++      abi: ISSUER_ABI,
++      functionName: "keyOf",
++      args: [hex(chi)],
++    });
++    const [registrant, start, end, denomination, , , , , stopped] = k;
++    if (BigInt(registrant) === BigInt(0)) return null;
++    let pk = this.pks.get(hex(chi));
++    if (!pk) {
++      pk = unhex(
++        await this.publicClient.readContract({
++          address: this.config.issuer,
++          abi: ISSUER_ABI,
++          functionName: "pkOf",
++          args: [hex(chi)],
++        })
++      );
++      this.pks.set(hex(chi), pk);
++    }
++    return { pk, start, end, denomination, stopped };
++  }
++}
+diff --git a/packages/executor/src/services/TicketAdmission/ticket.ts b/packages/executor/src/services/TicketAdmission/ticket.ts
+new file mode 100644
+index 0000000..b3f4153
+--- /dev/null
++++ b/packages/executor/src/services/TicketAdmission/ticket.ts
+@@ -0,0 +1,209 @@
++/**
++ * A blind gas ticket as an ERC-4337 node reads it, from eth-blind-gas
++ * (https://github.com/4w44h9jckz-boop/eth-blind-gas) `docs/spec/01-ticket.md`,
++ * `02-schemes.md` and `06-route-4337.md`: the bytes `pay`, the message the
++ * payer rebuilds, threshold blind BLS verification (a signature in G1, a key
++ * in G2, both in EIP-2537's encoding), and the one-time key's signature
++ * over `userOpHash`, carried in EntryPoint v0.9.0's paymaster-signature
++ * suffix.
++ */
++import { bls12_381 as bls } from "@noble/curves/bls12-381";
++import { secp256k1 } from "@noble/curves/secp256k1";
++import { keccak256 as viemKeccak } from "viem";
++
++export type Bytes = Uint8Array;
++
++export const VERSION = 0x01;
++export const MODE_KEY = 0x01;
++export const MODE_SLOT = 0x02;
++export const ROUTE_4337 = 0x01;
++const G1_BYTES = 128;
++const G2_BYTES = 256;
++export const PAY_BYTES = 1 + 20 + 32 + G1_BYTES;
++/** paymaster (20) || verification gas limit (16) || postOp gas limit (16) */
++export const PAYMASTER_DATA_OFFSET = 52;
++export const PAYMASTER_SIG_MAGIC = unhex("0x22e325a297439656");
++const NAMESPACE = new TextEncoder().encode("ETH_BLIND_GAS_TICKET_V1");
++const DST = "BLS_SIG_BLS12381G1_XMD:SHA-256_SSWU_RO_POP_";
++const P = bls.fields.Fp.ORDER;
++const N = secp256k1.CURVE.n;
++
++export function hex(b: Bytes): `0x${string}` {
++  return `0x${Buffer.from(b).toString("hex")}`;
++}
++
++export function unhex(s: string): Bytes {
++  const h = s.startsWith("0x") ? s.slice(2) : s;
++  if (h.length % 2 !== 0 || !/^[0-9a-fA-F]*$/.test(h))
++    throw new Error(`not hex: ${s}`);
++  return Uint8Array.from(Buffer.from(h, "hex"));
++}
++
++export function concat(...parts: Bytes[]): Bytes {
++  const out = new Uint8Array(parts.reduce((n, p) => n + p.length, 0));
++  let at = 0;
++  for (const p of parts) {
++    out.set(p, at);
++    at += p.length;
++  }
++  return out;
++}
++
++export function equal(a: Bytes, b: Bytes): boolean {
++  return a.length === b.length && a.every((x, i) => x === b[i]);
++}
++
++export function keccak256(b: Bytes): Bytes {
++  return viemKeccak(b, "bytes");
++}
++
++const toBigInt = (b: Bytes): bigint =>
++  b.length === 0 ? BigInt(0) : BigInt(hex(b));
++
++/** The address `CREATE2` gives the issuer contract's ERC-4337 payer for chi. */
++export function payerAddress(
++  issuer: Bytes,
++  chi: Bytes,
++  initCodeHash: Bytes
++): Bytes {
++  const salt = keccak256(concat(chi, Uint8Array.of(ROUTE_4337)));
++  return keccak256(
++    concat(Uint8Array.of(0xff), issuer, salt, initCodeHash)
++  ).subarray(12);
++}
++
++/** `pay` = mode || kappa || rho || sigma. */
++export interface Pay {
++  mode: number;
++  kappa: Bytes;
++  rho: Bytes;
++  sigma: Bytes;
++}
++
++export function decodePay(b: Bytes): Pay | null {
++  if (b.length !== PAY_BYTES) return null;
++  const mode = b[0];
++  if (mode !== MODE_KEY && mode !== MODE_SLOT) return null;
++  return {
++    mode,
++    kappa: b.subarray(1, 21),
++    rho: b.subarray(21, 53),
++    sigma: b.subarray(53),
++  };
++}
++
++/** m = 0x01 || chi || payer || mode || kappa || rho [|| sender || nonce]. */
++export function message(
++  pay: Pay,
++  chi: Bytes,
++  payer: Bytes,
++  sender: Bytes,
++  nonce: Bytes
++): Bytes {
++  const head = concat(
++    Uint8Array.of(VERSION),
++    chi,
++    payer,
++    Uint8Array.of(pay.mode),
++    pay.kappa,
++    pay.rho
++  );
++  return pay.mode === MODE_SLOT ? concat(head, sender, nonce) : head;
++}
++
++/**
++ * EntryPoint v0.9.0's suffix: `paymasterAndData` = signed || sig ||
++ * uint16(len(sig)) || magic. Returns the signed part and the signature (null
++ * without the suffix), or null if the length field overruns.
++ */
++export function splitPaymasterSignature(
++  pmd: Bytes
++): { signed: Bytes; sig: Bytes | null } | null {
++  const n = pmd.length;
++  if (
++    n < PAYMASTER_DATA_OFFSET + 10 ||
++    !equal(pmd.subarray(n - 8), PAYMASTER_SIG_MAGIC)
++  )
++    return { signed: pmd, sig: null };
++  const len = (pmd[n - 10] << 8) | pmd[n - 9];
++  if (len > n - PAYMASTER_DATA_OFFSET - 10) return null;
++  if (len === 0) return { signed: pmd, sig: null };
++  return {
++    signed: pmd.subarray(0, n - 10 - len),
++    sig: pmd.subarray(n - 10 - len, n - 10),
++  };
++}
++
++// EIP-2537: each coordinate in 64 bytes, its top 16 zero, below p; all zeros
++// is the point at infinity, which is refused.
++function coordinates(b: Bytes, n: number): bigint[] | null {
++  if (b.length !== 64 * n) return null;
++  const out: bigint[] = [];
++  for (let i = 0; i < n; i++) {
++    const c = b.subarray(64 * i, 64 * i + 64);
++    if (c.subarray(0, 16).some((x) => x !== 0)) return null;
++    const v = toBigInt(c.subarray(16));
++    if (v >= P) return null;
++    out.push(v);
++  }
++  return out.every((v) => v === BigInt(0)) ? null : out;
++}
++
++function g1(b: Bytes): InstanceType<typeof bls.G1.ProjectivePoint> | null {
++  if (b.length !== G1_BYTES) return null;
++  const c = coordinates(b, 2);
++  if (c === null) return null;
++  const p = bls.G1.ProjectivePoint.fromAffine({ x: c[0], y: c[1] });
++  p.assertValidity();
++  return p.isTorsionFree() ? p : null;
++}
++
++function g2(b: Bytes): InstanceType<typeof bls.G2.ProjectivePoint> | null {
++  if (b.length !== G2_BYTES) return null;
++  const c = coordinates(b, 4);
++  if (c === null) return null;
++  const Fp2 = bls.fields.Fp2;
++  const p = bls.G2.ProjectivePoint.fromAffine({
++    x: Fp2.fromBigTuple([c[0], c[1]]),
++    y: Fp2.fromBigTuple([c[2], c[3]]),
++  });
++  p.assertValidity();
++  return p.isTorsionFree() ? p : null;
++}
++
++/** The scheme's verify: e(sigma, g2) = e(H(m), pk), H over varint(23) || namespace || m. */
++export function verify(pk: Bytes, m: Bytes, sigma: Bytes): boolean {
++  try {
++    const key = g2(pk);
++    const s = g1(sigma);
++    if (key === null || s === null) return false;
++    const framed = concat(Uint8Array.of(NAMESPACE.length), NAMESPACE, m);
++    return bls.verifyShortSignature(s, framed, key, { DST });
++  } catch {
++    return false;
++  }
++}
++
++/** Whether `signature` (r || s || v, low s, v in {27, 28}) over `hash` is kappa's. */
++export function checkBinding(
++  kappa: Bytes,
++  hash: Bytes,
++  signature: Bytes
++): boolean {
++  if (signature.length !== 65) return false;
++  const v = signature[64];
++  if (v !== 27 && v !== 28) return false;
++  const r = toBigInt(signature.subarray(0, 32));
++  const s = toBigInt(signature.subarray(32, 64));
++  if (r === BigInt(0) || s === BigInt(0) || r >= N || s >= N) return false;
++  if (s > N / BigInt(2)) return false;
++  try {
++    const point = new secp256k1.Signature(r, s)
++      .addRecoveryBit(v - 27)
++      .recoverPublicKey(hash);
++    const address = keccak256(point.toRawBytes(false).subarray(1)).subarray(12);
++    return equal(address, kappa);
++  } catch {
++    return false;
++  }
++}
+diff --git a/packages/executor/src/services/index.ts b/packages/executor/src/services/index.ts
+index 7990f77..6e3776d 100644
+--- a/packages/executor/src/services/index.ts
++++ b/packages/executor/src/services/index.ts
+@@ -6,3 +6,4 @@ export * from "./P2PService.js";
+ export * from "./EntryPointService/index.js";
+ export * from "./EventsService/index.js";
+ export * from "./SubscriptionService.js";
++export * from "./TicketAdmission/index.js";
+diff --git a/packages/executor/test/unit/services/TicketAdmission.test.ts b/packages/executor/test/unit/services/TicketAdmission.test.ts
+new file mode 100644
+index 0000000..ce3909d
+--- /dev/null
++++ b/packages/executor/test/unit/services/TicketAdmission.test.ts
+@@ -0,0 +1,124 @@
++/**
++ * Plays eth-blind-gas's ERC-4337 admission vectors
++ * (https://github.com/4w44h9jckz-boop/eth-blind-gas, `vectors/admission-4337.json`)
++ * against the profile. The file is copied in by that repository's
++ * `skandha/setup.sh`; ADMISSION_VECTORS names another copy.
++ */
++import { readFileSync } from "node:fs";
++import { resolve } from "node:path";
++import { describe, expect, it } from "vitest";
++import {
++  admit,
++  Chain,
++  Key,
++  Node,
++  Op,
++  Payer,
++  Pending,
++} from "../../../src/services/TicketAdmission/profile";
++import {
++  equal,
++  unhex,
++  hex,
++} from "../../../src/services/TicketAdmission/ticket";
++
++const path =
++  process.env.ADMISSION_VECTORS ??
++  resolve(__dirname, "../../fixtures/admission-4337.json");
++const file = JSON.parse(readFileSync(path, "utf8"));
++
++/* eslint-disable @typescript-eslint/no-explicit-any */
++function state(v: any): {
++  chain: Chain;
++  key: Key | null;
++  payer: Payer;
++  node: Node;
++  op: Op;
++} {
++  const spent: Uint8Array[] = v.payer.spent.map(unhex);
++  const used: [Uint8Array, Uint8Array][] = v.node.used.map((u: any) => [
++    unhex(u.payer),
++    unhex(u.kappa),
++  ]);
++  return {
++    chain: {
++      issuer: unhex(v.chain.issuer),
++      initCodeHash: unhex(v.chain.init_code_hash),
++      now: BigInt(v.chain.now),
++      minStake: BigInt(v.chain.min_stake),
++    },
++    key: v.key && {
++      pk: unhex(v.key.pk),
++      start: BigInt(v.key.start),
++      end: BigInt(v.key.end),
++      denomination: BigInt(v.key.denomination),
++      stopped: v.key.stopped,
++    },
++    payer: {
++      address: unhex(v.payer.address),
++      chi: v.payer.chi === null ? null : unhex(v.payer.chi),
++      deposit: BigInt(v.payer.deposit),
++      stake: BigInt(v.payer.stake),
++      unstakeDelay: BigInt(v.payer.unstake_delay),
++      spent: (k) => spent.some((s) => equal(s, k)),
++    },
++    node: {
++      pending: v.node.pending.map(
++        (p: any): Pending => ({
++          payer: unhex(p.payer),
++          kappa: unhex(p.kappa),
++          sender: unhex(p.sender),
++          nonce: unhex(p.nonce),
++        })
++      ),
++      used: (p, k) => used.some(([up, uk]) => equal(up, p) && equal(uk, k)),
++    },
++    op: {
++      sender: unhex(v.op.sender),
++      nonce: unhex(v.op.nonce),
++      paymasterAndData: unhex(v.op.paymaster_and_data),
++      userOpHash: unhex(v.op.user_op_hash),
++    },
++  };
++}
++
++describe("eth-blind-gas admission-4337.json", () => {
++  it("is version 1 and has vectors", () => {
++    expect(file.version).toBe(1);
++    expect(file.vectors.length).toBeGreaterThan(0);
++  });
++
++  for (const v of file.vectors) {
++    it(v.name, () => {
++      const s = state(v);
++      const got = admit(s.chain, s.key, s.payer, s.node, s.op);
++      expect(got.verdict).toBe(v.expect.verdict);
++      expect(got.verdict === "refuse" ? got.error : null).toBe(v.expect.error);
++      if (got.verdict !== "simulate") return;
++      // What the node records after simulation refuses the ticket's next
++      // operation from anyone else.
++      const other = unhex("0x" + "00".repeat(19) + "01");
++      if (v.expect.record === "used") {
++        s.node.used = (p, k) => equal(p, got.payer) && equal(k, got.kappa);
++        const again = admit(s.chain, s.key, s.payer, s.node, s.op);
++        expect(again).toEqual({ verdict: "refuse", error: "ErrTicketUsed" });
++      } else {
++        expect(v.expect.record).toBe("pending");
++        s.node.pending = [
++          ...s.node.pending,
++          {
++            payer: got.payer,
++            kappa: got.kappa,
++            sender: other,
++            nonce: s.op.nonce,
++          },
++        ];
++        const again = admit(s.chain, s.key, s.payer, s.node, s.op);
++        expect(again, hex(got.kappa)).toEqual({
++          verdict: "refuse",
++          error: "ErrTicketPending",
++        });
++      }
++    });
++  }
++});
+-- 
+2.43.0
+

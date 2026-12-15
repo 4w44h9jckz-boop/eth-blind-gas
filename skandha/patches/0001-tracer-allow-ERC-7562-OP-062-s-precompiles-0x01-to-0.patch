@@ -1,0 +1,35 @@
+From b16e3c7910f49d3cbe0e0d3f701e37d04b1c26cb Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Tue, 15 Dec 2026 10:41:23 +0000
+Subject: [PATCH 1/2] tracer: allow ERC-7562 OP-062's precompiles, 0x01 to 0x11
+ and 0x100
+
+The JavaScript tracer allowed only 0x01 to 0x09, so a paymaster that
+verifies a BLS12-381 signature with EIP-2537's precompiles was refused as
+accessing an undeployed address, though ERC-7562 allows it.
+---
+ packages/executor/tracer.js | 5 ++++-
+ 1 file changed, 4 insertions(+), 1 deletion(-)
+
+diff --git a/packages/executor/tracer.js b/packages/executor/tracer.js
+index 7f8fbd3..7061f0b 100644
+--- a/packages/executor/tracer.js
++++ b/packages/executor/tracer.js
+@@ -65,10 +65,13 @@ function tracer() {
+         list[key] = (list[key] || 0) + 1;
+       },
+   
++      // ERC-7562 OP-062: the core precompiles 0x01 to 0x11, which include
++      // EIP-2537's BLS12-381 operations at 0x0b to 0x11, and P256VERIFY
++      // (EIP-7951) at 0x100.
+       isAllowedPrecompiled(address) {
+         const addrHex = toHex(address);
+         const addressInt = parseInt(addrHex);
+-        return addressInt > 0 && addressInt < 10;
++        return (addressInt > 0 && addressInt <= 0x11) || addressInt === 0x100;
+       },
+   
+       step(log, db) {
+-- 
+2.43.0
+

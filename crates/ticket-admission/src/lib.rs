@@ -30,8 +30,6 @@ pub enum Refusal {
     TicketUnbound,
     #[error("outside the key's spending window")]
     TicketWindow,
-    #[error("the key is stopped")]
-    KeyStopped,
     #[error("another operation under this ticket is pending")]
     TicketPending,
     #[error("the ticket is spent")]
@@ -50,7 +48,6 @@ impl Refusal {
             Self::TicketInvalid => "ErrTicketInvalid",
             Self::TicketUnbound => "ErrTicketUnbound",
             Self::TicketWindow => "ErrTicketWindow",
-            Self::KeyStopped => "ErrKeyStopped",
             Self::TicketPending => "ErrTicketPending",
             Self::TicketSpent => "ErrTicketSpent",
             Self::TicketUsed => "ErrTicketUsed",
@@ -94,6 +91,10 @@ pub struct Key {
     pub start: u64,
     pub end: u64,
     pub denomination: u128,
+    /// The breaker tripped or the key was declared compromised. Not a
+    /// reason to refuse: the payer honours the key's tickets until it runs
+    /// dry (`docs/spec/04-escrow-and-caps.md`, section 3), and A-7 refuses
+    /// once it cannot cover one more.
     pub stopped: bool,
 }
 
@@ -190,12 +191,9 @@ pub fn admit(chain: &Chain, key: Option<&Key>, payer: &Payer, node: &Node, op: &
         Err(r) => return Verdict::Refuse(r),
     };
 
-    // A-3: inside the key's spending window, and the key not stopped.
+    // A-3: inside the key's spending window.
     if chain.now < key.start || chain.now > key.end + GRACE {
         return Verdict::Refuse(Refusal::TicketWindow);
-    }
-    if key.stopped {
-        return Verdict::Refuse(Refusal::KeyStopped);
     }
     // A-8: the payer is staked.
     if payer.stake < chain.min_stake || payer.unstake_delay < MIN_UNSTAKE_DELAY {

@@ -402,7 +402,7 @@ pub fn admission() -> Value {
         cases.push(refuse(c, "ErrTicketUnbound"));
     }
 
-    // A-3: the window, and a stopped key.
+    // A-3: the window. A stopped key is not refused.
     {
         let mut c = base("a second before start");
         c.chain.now = start - 1;
@@ -424,9 +424,15 @@ pub fn admission() -> Value {
         cases.push(refuse(c, "ErrTicketWindow"));
     }
     {
-        let mut c = base("the key stopped");
+        let mut c = base("the key stopped, its payer still funded");
         c.key.as_mut().unwrap().stopped = true;
-        cases.push(refuse(c, "ErrKeyStopped"));
+        cases.push(admit_ok(c));
+    }
+    {
+        let mut c = base("the key stopped, its payer dry");
+        c.key.as_mut().unwrap().stopped = true;
+        c.payer.deposit = d - 1;
+        cases.push(refuse(c, "ErrPayerReserved"));
     }
 
     // A-8: the payer is staked.
