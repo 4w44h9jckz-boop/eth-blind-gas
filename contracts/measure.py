@@ -254,8 +254,9 @@ def main():
                 "when the pot is gone",
                 "the honest holders' spends are then refused by the EntryPoint (AA31) before the payer counts them",
                 "K * D bounds the forger's take per block, not in total",
-                "proveForgery, added after this result, trips the breaker and burns the bond on evidence: unspent "
-                "key-mode tickets that, with the redemptions, outnumber the tickets issued",
+                "added after this result: proveForgery trips the breaker and burns the bond on evidence, unspent "
+                "key-mode tickets that, with the redemptions, outnumber the tickets issued; the count's own trip "
+                "burns the bond too; and a bond not burned returns to the registrant after end + G and a hold",
             ],
         },
     })
@@ -287,8 +288,8 @@ def main():
                 "proposal_above_the_100_gwei_cost": 3 * 10**16 > answer1 * 100 * gwei,
             },
             "bond": {
-                "proposal_rule": ("enough for the expiries a committee might suffer, and, with proveForgery burning "
-                                  "the whole bond, at least the pot a colluding committee could take: the forgery "
+                "proposal_rule": ("enough for the expiries a committee might suffer, and, since a shown forgery "
+                                  "burns the whole bond, at least the pot a colluding committee could take: the forgery "
                                   f"runs drew {drawn[0]}% and {drawn[1]}% of the value issued (D a ticket) "
                                   "before the count tripped"),
             },
