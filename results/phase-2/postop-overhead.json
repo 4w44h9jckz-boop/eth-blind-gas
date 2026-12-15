@@ -1,7 +1,7 @@
 {
   "phase": 2,
   "date": "2026-12-15",
-  "commit": "8faf826577ff7e75f1feab16a37f110d18919220b30322854c771032e14194ee",
+  "commit": "304500de3add4a733b019ab959da49c8543065d7e05cdcd1e57a1a3af2fb651a",
   "uncommitted_changes": false,
   "command": "python3 contracts/measure.py (runs: cd contracts && forge test --match-contract MeasureTest --isolate)",
   "input": "a three-of-four committee from Commonware's key generation, ticket-tool keygen 4 0 7; two key-mode tickets bought, so that the payer's deposit does not cap the credit; one key-mode operation, postOp limits from the least that completes to 60,000 above it in steps of 1,000, the sender's deposit empty before each run",

@@ -1,7 +1,7 @@
 {
   "phase": 2,
   "date": "2026-12-15",
-  "commit": "8faf826577ff7e75f1feab16a37f110d18919220b30322854c771032e14194ee",
+  "commit": "304500de3add4a733b019ab959da49c8543065d7e05cdcd1e57a1a3af2fb651a",
   "uncommitted_changes": false,
   "command": "python3 contracts/measure.py (runs: cd contracts && forge test --match-contract MeasureTest --isolate)",
   "input": "the answer batches of gas.json",
@@ -16,34 +16,34 @@
     "claim": "prices the two alternatives to answers checked on chain (docs/spec/03-issuance.md, section 5)",
     "by_batch_size": {
       "1": {
-        "checked_on_chain_answer_execution_gas_per_ticket": 282324,
+        "checked_on_chain_answer_execution_gas_per_ticket": 287598,
         "weighted_check_execution_gas": 134046,
-        "unchecked_answer_execution_gas_per_ticket": 148278
+        "unchecked_answer_execution_gas_per_ticket": 153552
       },
       "2": {
-        "checked_on_chain_answer_execution_gas_per_ticket": 164634,
+        "checked_on_chain_answer_execution_gas_per_ticket": 167486,
         "weighted_check_execution_gas": 158198,
-        "unchecked_answer_execution_gas_per_ticket": 85535
+        "unchecked_answer_execution_gas_per_ticket": 88387
       },
       "4": {
-        "checked_on_chain_answer_execution_gas_per_ticket": 102827,
+        "checked_on_chain_answer_execution_gas_per_ticket": 104468,
         "weighted_check_execution_gas": 194563,
-        "unchecked_answer_execution_gas_per_ticket": 54186
+        "unchecked_answer_execution_gas_per_ticket": 55827
       },
       "8": {
-        "checked_on_chain_answer_execution_gas_per_ticket": 72237,
+        "checked_on_chain_answer_execution_gas_per_ticket": 73273,
         "weighted_check_execution_gas": 269646,
-        "unchecked_answer_execution_gas_per_ticket": 38531
+        "unchecked_answer_execution_gas_per_ticket": 39567
       },
       "16": {
-        "checked_on_chain_answer_execution_gas_per_ticket": 56967,
+        "checked_on_chain_answer_execution_gas_per_ticket": 57700,
         "weighted_check_execution_gas": 419644,
-        "unchecked_answer_execution_gas_per_ticket": 30740
+        "unchecked_answer_execution_gas_per_ticket": 31472
       },
       "32": {
-        "checked_on_chain_answer_execution_gas_per_ticket": 50497,
+        "checked_on_chain_answer_execution_gas_per_ticket": 51078,
         "weighted_check_execution_gas": 752721,
-        "unchecked_answer_execution_gas_per_ticket": 26975
+        "unchecked_answer_execution_gas_per_ticket": 27556
       }
     },
     "answers_off_chain": "no answer transaction: saves the whole answer cost above, and loses the refund and the bond's burn, since the contract cannot tell an answered request from an ignored one",

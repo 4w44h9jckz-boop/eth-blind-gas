@@ -1,7 +1,7 @@
 {
   "phase": 2,
   "date": "2026-12-15",
-  "commit": "8faf826577ff7e75f1feab16a37f110d18919220b30322854c771032e14194ee",
+  "commit": "304500de3add4a733b019ab959da49c8543065d7e05cdcd1e57a1a3af2fb651a",
   "uncommitted_changes": false,
   "command": "python3 contracts/measure.py (runs: cd contracts && forge test --match-contract MeasureTest --isolate)",
   "input": "a three-of-four committee from Commonware's key generation, ticket-tool keygen 4 0 7; K = 4, D = 0.01 ether; 8 and then 16 tickets bought and answered; the forger, holding the committee's shares, signs tickets nobody bought and spends each from a fresh account with the default limits until the payer cannot cover one more, and calls topUp once a block",
@@ -44,13 +44,13 @@
       }
     ],
     "evidence_trip_gas": {
-      "prove_forgery_two_tickets_execution_gas": 346725
+      "prove_forgery_two_tickets_execution_gas": 346901
     },
     "notes": [
       "each forged ticket draws close to D from the payer, the credit to the forger's own deposit included, and the pot holds D per issued ticket, so the count of redemptions passes the count issued only when the pot is gone",
       "the honest holders' spends are then refused by the EntryPoint (AA31) before the payer counts them",
       "K * D bounds the forger's take per block, not in total",
-      "proveForgery, added after this result, trips the breaker and burns the bond on evidence: unspent key-mode tickets that, with the redemptions, outnumber the tickets issued"
+      "added after this result: proveForgery trips the breaker and burns the bond on evidence, unspent key-mode tickets that, with the redemptions, outnumber the tickets issued; the count's own trip burns the bond too; and a bond not burned returns to the registrant after end + G and a hold"
     ]
   }
 }

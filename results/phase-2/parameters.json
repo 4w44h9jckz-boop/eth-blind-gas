@@ -1,7 +1,7 @@
 {
   "phase": 2,
   "date": "2026-12-15",
-  "commit": "8faf826577ff7e75f1feab16a37f110d18919220b30322854c771032e14194ee",
+  "commit": "304500de3add4a733b019ab959da49c8543065d7e05cdcd1e57a1a3af2fb651a",
   "uncommitted_changes": false,
   "command": "derived by python3 contracts/measure.py from gas.json and forgery.json of the same run",
   "input": "the receipts and least limits of gas.json; gas prices of 10, 30 and 100 gwei as round scenarios, not measured; 12-second slots",
@@ -16,21 +16,21 @@
     "claim": "Phase 2 proposes B, b, K and the grace period G from the measured costs",
     "B_blocks": {
       "proposal": 300,
-      "reason": "an hour at 12-second slots: long enough for a committee to batch, which cuts the cost of an answer from 274117 gas alone to 52685 gas a ticket in a batch of 16, and short enough that a refused buyer waits an hour for the refund. Phase 5 measures how fast a committee answers and revisits it"
+      "reason": "an hour at 12-second slots: long enough for a committee to batch, which cuts the cost of an answer from 279367 gas alone to 53421 gas a ticket in a batch of 16, and short enough that a refused buyer waits an hour for the refund. Phase 5 measures how fast a committee answers and revisits it"
     },
     "b_wei": {
       "proposal_rule": "b at least the cost of answering one request alone at a high gas price",
-      "answer_alone_gas": 274117,
+      "answer_alone_gas": 279367,
       "cost_of_answer_alone_wei": {
-        "10_gwei": 2741170000000000,
-        "30_gwei": 8223510000000000,
-        "100_gwei": 27411700000000000
+        "10_gwei": 2793670000000000,
+        "30_gwei": 8381010000000000,
+        "100_gwei": 27936700000000000
       },
       "proposal": "0.03 ether, above the 100 gwei cost, so refusing a buyer never costs the issuers less than answering",
       "proposal_above_the_100_gwei_cost": true
     },
     "bond": {
-      "proposal_rule": "enough for the expiries a committee might suffer, and, with proveForgery burning the whole bond, at least the pot a colluding committee could take: the forgery runs drew 92.5% and 96.3% of the value issued (D a ticket) before the count tripped"
+      "proposal_rule": "enough for the expiries a committee might suffer, and, since a shown forgery burns the whole bond, at least the pot a colluding committee could take: the forgery runs drew 92.5% and 96.3% of the value issued (D a ticket) before the count tripped"
     },
     "K": {
       "proposal": 4,

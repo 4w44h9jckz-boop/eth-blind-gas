@@ -1,7 +1,7 @@
 {
   "phase": 2,
   "date": "2026-12-15",
-  "commit": "8faf826577ff7e75f1feab16a37f110d18919220b30322854c771032e14194ee",
+  "commit": "304500de3add4a733b019ab959da49c8543065d7e05cdcd1e57a1a3af2fb651a",
   "uncommitted_changes": false,
   "command": "python3 contracts/measure.py (runs: cd contracts && forge test --match-contract MeasureTest --isolate) and the anvil run of lifecycle.json",
   "input": "a three-of-four committee from Commonware's key generation, ticket-tool keygen 4 0 7; checks on the tickets and answers that run made",
@@ -36,79 +36,80 @@
     },
     "answer_batches_execution_gas": {
       "1": {
-        "answer_call_execution_gas": 282324,
-        "answer_call_execution_gas_per_ticket": 282324,
+        "answer_call_execution_gas": 287598,
+        "answer_call_execution_gas_per_ticket": 287598,
         "batch_size": 1,
         "weighted_check_all_good": 134046,
         "weighted_check_one_bad": 133803
       },
       "16": {
-        "answer_call_execution_gas": 911484,
-        "answer_call_execution_gas_per_ticket": 56967,
+        "answer_call_execution_gas": 923208,
+        "answer_call_execution_gas_per_ticket": 57700,
         "batch_size": 16,
         "weighted_check_all_good": 419644,
         "weighted_check_one_bad": 1878149
       },
       "2": {
-        "answer_call_execution_gas": 329268,
-        "answer_call_execution_gas_per_ticket": 164634,
+        "answer_call_execution_gas": 334972,
+        "answer_call_execution_gas_per_ticket": 167486,
         "batch_size": 2,
         "weighted_check_all_good": 158198,
         "weighted_check_one_bad": 420123
       },
       "32": {
-        "answer_call_execution_gas": 1615922,
-        "answer_call_execution_gas_per_ticket": 50497,
+        "answer_call_execution_gas": 1634526,
+        "answer_call_execution_gas_per_ticket": 51078,
         "batch_size": 32,
         "weighted_check_all_good": 752721,
         "weighted_check_one_bad": 2999965
       },
       "4": {
-        "answer_call_execution_gas": 411308,
-        "answer_call_execution_gas_per_ticket": 102827,
+        "answer_call_execution_gas": 417872,
+        "answer_call_execution_gas_per_ticket": 104468,
         "batch_size": 4,
         "weighted_check_all_good": 194563,
         "weighted_check_one_bad": 764265
       },
       "8": {
-        "answer_call_execution_gas": 577901,
-        "answer_call_execution_gas_per_ticket": 72237,
+        "answer_call_execution_gas": 586185,
+        "answer_call_execution_gas_per_ticket": 73273,
         "batch_size": 8,
         "weighted_check_all_good": 269646,
         "weighted_check_one_bad": 1214345
       }
     },
     "receipts_anvil_prague": {
-      "register": 438314,
-      "deployPayer_with_stake": 2493576,
-      "buy": 127907,
+      "register": 438380,
+      "deployPayer_with_stake": 2493686,
+      "buy": 131136,
       "answer_by_batch_size": {
         "1": {
-          "gas_used": 274117,
-          "per_ticket": 274117
+          "gas_used": 279367,
+          "per_ticket": 279367
         },
         "2": {
-          "gas_used": 269199,
-          "per_ticket": 134599
+          "gas_used": 274903,
+          "per_ticket": 137451
         },
         "4": {
-          "gas_used": 350019,
-          "per_ticket": 87504
+          "gas_used": 356643,
+          "per_ticket": 89160
         },
         "8": {
-          "gas_used": 514189,
-          "per_ticket": 64273
+          "gas_used": 522461,
+          "per_ticket": 65307
         },
         "16": {
-          "gas_used": 842973,
-          "per_ticket": 52685
+          "gas_used": 854745,
+          "per_ticket": 53421
         }
       },
-      "topUp": 90555,
-      "expire": 58815,
-      "withdrawFees": 33339,
-      "handleOps_key_mode_first_spend_with_7702_authorization": 329635,
-      "handleOps_slot_mode_first_spend_with_7702_authorization": 290214,
+      "topUp": 90577,
+      "expire": 62086,
+      "withdrawFees": 33405,
+      "withdrawBond": 35135,
+      "handleOps_key_mode_first_spend_with_7702_authorization": 329621,
+      "handleOps_slot_mode_first_spend_with_7702_authorization": 290226,
       "handleOps_paid_from_credit_no_ticket": 69700
     },
     "notes": [

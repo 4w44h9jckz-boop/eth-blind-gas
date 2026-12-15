@@ -1,9 +1,9 @@
 {
   "phase": 2,
   "date": "2026-12-15",
-  "commit": "8faf826577ff7e75f1feab16a37f110d18919220b30322854c771032e14194ee",
+  "commit": "304500de3add4a733b019ab959da49c8543065d7e05cdcd1e57a1a3af2fb651a",
   "uncommitted_changes": false,
-  "command": "python3 contracts/measure.py (runs: forge script script/Lifecycle.s.sol:Lifecycle --broadcast, then cast rpc anvil_mine 6, then forge script script/Lifecycle.s.sol:Expire --broadcast, against anvil --hardfork prague)",
+  "command": "python3 contracts/measure.py (runs: forge script script/Lifecycle.s.sol:Lifecycle --broadcast, then cast rpc anvil_mine 6, then forge script script/Lifecycle.s.sol:Expire --broadcast, then evm_setNextBlockTimestamp past the bond's hold and forge script script/Lifecycle.s.sol:Close --broadcast, against anvil --hardfork prague)",
   "input": "D = 0.01 ether, f = 0.0001 ether, b = 0.05 ether, bond 1 ether, B = 5 blocks, K = 4, stake 1 ether; a three-of-four committee from Commonware's key generation, ticket-tool keygen 4 0 7; operations with verification and call gas limits of 100,000, preVerificationGas 50,000, paymaster limits 300,000 and 80,000, maxFeePerGas 10 gwei, maxPriorityFeePerGas 1 gwei",
   "toolchain": {
     "solc": "0.8.28 (foundry.toml: via_ir, optimizer_runs 1000000, evm_version prague)",
@@ -24,7 +24,7 @@
       {
         "call": "deploy TicketIssuer",
         "type": 2,
-        "gas_used": 6382543,
+        "gas_used": 6547800,
         "status": 1
       },
       {
@@ -36,265 +36,265 @@
       {
         "call": "register",
         "type": 2,
-        "gas_used": 438314,
+        "gas_used": 438380,
         "status": 1
       },
       {
         "call": "deployPayer",
         "type": 2,
-        "gas_used": 2493576,
+        "gas_used": 2493686,
         "status": 1
       },
       {
         "call": "buy",
         "type": 2,
-        "gas_used": 145007,
+        "gas_used": 148224,
         "status": 1
       },
       {
         "call": "buy",
         "type": 2,
-        "gas_used": 127907,
+        "gas_used": 131136,
         "status": 1
       },
       {
         "call": "buy",
         "type": 2,
-        "gas_used": 127907,
+        "gas_used": 131136,
         "status": 1
       },
       {
         "call": "buy",
         "type": 2,
-        "gas_used": 127907,
+        "gas_used": 131136,
         "status": 1
       },
       {
         "call": "buy",
         "type": 2,
-        "gas_used": 127895,
+        "gas_used": 131136,
         "status": 1
       },
       {
         "call": "buy",
         "type": 2,
-        "gas_used": 127907,
+        "gas_used": 131124,
         "status": 1
       },
       {
         "call": "buy",
         "type": 2,
-        "gas_used": 127883,
+        "gas_used": 131136,
         "status": 1
       },
       {
         "call": "buy",
         "type": 2,
-        "gas_used": 127907,
+        "gas_used": 131136,
         "status": 1
       },
       {
         "call": "buy",
         "type": 2,
-        "gas_used": 127907,
+        "gas_used": 131136,
         "status": 1
       },
       {
         "call": "buy",
         "type": 2,
-        "gas_used": 127895,
+        "gas_used": 131136,
         "status": 1
       },
       {
         "call": "buy",
         "type": 2,
-        "gas_used": 127907,
+        "gas_used": 131124,
         "status": 1
       },
       {
         "call": "buy",
         "type": 2,
-        "gas_used": 127907,
+        "gas_used": 131124,
         "status": 1
       },
       {
         "call": "buy",
         "type": 2,
-        "gas_used": 127907,
+        "gas_used": 131136,
         "status": 1
       },
       {
         "call": "buy",
         "type": 2,
-        "gas_used": 127883,
+        "gas_used": 131136,
         "status": 1
       },
       {
         "call": "buy",
         "type": 2,
-        "gas_used": 127895,
+        "gas_used": 131100,
         "status": 1
       },
       {
         "call": "buy",
         "type": 2,
-        "gas_used": 127907,
+        "gas_used": 131136,
         "status": 1
       },
       {
         "call": "buy",
         "type": 2,
-        "gas_used": 127907,
+        "gas_used": 131124,
         "status": 1
       },
       {
         "call": "buy",
         "type": 2,
-        "gas_used": 127907,
+        "gas_used": 131136,
         "status": 1
       },
       {
         "call": "buy",
         "type": 2,
-        "gas_used": 127895,
+        "gas_used": 131112,
         "status": 1
       },
       {
         "call": "buy",
         "type": 2,
-        "gas_used": 127907,
+        "gas_used": 131136,
         "status": 1
       },
       {
         "call": "buy",
         "type": 2,
-        "gas_used": 127907,
+        "gas_used": 131136,
         "status": 1
       },
       {
         "call": "buy",
         "type": 2,
-        "gas_used": 127907,
+        "gas_used": 131136,
         "status": 1
       },
       {
         "call": "buy",
         "type": 2,
-        "gas_used": 127907,
+        "gas_used": 131136,
         "status": 1
       },
       {
         "call": "buy",
         "type": 2,
-        "gas_used": 127907,
+        "gas_used": 131136,
         "status": 1
       },
       {
         "call": "buy",
         "type": 2,
-        "gas_used": 127895,
+        "gas_used": 131124,
         "status": 1
       },
       {
         "call": "buy",
         "type": 2,
-        "gas_used": 127907,
+        "gas_used": 131136,
         "status": 1
       },
       {
         "call": "buy",
         "type": 2,
-        "gas_used": 127907,
+        "gas_used": 131136,
         "status": 1
       },
       {
         "call": "buy",
         "type": 2,
-        "gas_used": 127883,
+        "gas_used": 131136,
         "status": 1
       },
       {
         "call": "buy",
         "type": 2,
-        "gas_used": 127907,
+        "gas_used": 131136,
         "status": 1
       },
       {
         "call": "buy",
         "type": 2,
-        "gas_used": 127907,
+        "gas_used": 131136,
         "status": 1
       },
       {
         "call": "buy",
         "type": 2,
-        "gas_used": 127907,
+        "gas_used": 131136,
         "status": 1
       },
       {
         "call": "answer",
         "type": 2,
-        "gas_used": 274117,
+        "gas_used": 279367,
         "status": 1
       },
       {
         "call": "answer",
         "type": 2,
-        "gas_used": 269199,
+        "gas_used": 274903,
         "status": 1
       },
       {
         "call": "answer",
         "type": 2,
-        "gas_used": 350019,
+        "gas_used": 356643,
         "status": 1
       },
       {
         "call": "answer",
         "type": 2,
-        "gas_used": 514189,
+        "gas_used": 522461,
         "status": 1
       },
       {
         "call": "answer",
         "type": 2,
-        "gas_used": 842973,
+        "gas_used": 854745,
         "status": 1
       },
       {
         "call": "buy",
         "type": 2,
-        "gas_used": 127895,
+        "gas_used": 131124,
         "status": 1
       },
       {
         "call": "answer",
         "type": 2,
-        "gas_used": 222817,
+        "gas_used": 228079,
         "status": 1
       },
       {
         "call": "topUp",
         "type": 2,
-        "gas_used": 90555,
+        "gas_used": 90577,
         "status": 1
       },
       {
         "call": "buy",
         "type": 2,
-        "gas_used": 127895,
+        "gas_used": 131124,
         "status": 1
       },
       {
         "call": "handleOps",
         "type": 4,
-        "gas_used": 329635,
+        "gas_used": 329621,
         "status": 1
       },
       {
         "call": "handleOps",
         "type": 4,
-        "gas_used": 290214,
+        "gas_used": 290226,
         "status": 1
       },
       {
@@ -306,13 +306,19 @@
       {
         "call": "expire",
         "type": 2,
-        "gas_used": 58815,
+        "gas_used": 62086,
         "status": 1
       },
       {
         "call": "withdrawFees",
         "type": 2,
-        "gas_used": 33339,
+        "gas_used": 33405,
+        "status": 1
+      },
+      {
+        "call": "withdrawBond",
+        "type": 2,
+        "gas_used": 35135,
         "status": 1
       }
     ],
@@ -320,13 +326,13 @@
       "account_key_mode": {
         "address": "0x14F813E2fd7E838DD724AD7da5692bec8BEDb2Df",
         "ether_wei": 0,
-        "entry_point_deposit_wei": 9539417625818046,
+        "entry_point_deposit_wei": 9539439840901880,
         "code": "0xef01009fe46736679d2d9a65f0992f2272de9f3c7fa6e0"
       },
       "account_slot_mode": {
         "address": "0xB5814DD7747B5fc05CBF9F32Ef15345a89328CF6",
         "ether_wei": 0,
-        "entry_point_deposit_wei": 9665824509344581,
+        "entry_point_deposit_wei": 9665821937004643,
         "code": "0xef01009fe46736679d2d9a65f0992f2272de9f3c7fa6e0"
       }
     },
