@@ -6,7 +6,7 @@ sender that holds no ether, on two routes.
 - **Frames.** An EIP-8141 frame transaction whose payer is a ticket paymaster
   that checks the ticket in its `VERIFY` frame.
 - **ERC-4337.** A `UserOperation` whose paymaster checks the ticket in
-  `validatePaymasterUserOp`, on EntryPoint v0.8, including a fresh EIP-7702
+  `validatePaymasterUserOp`, on EntryPoint v0.9, including a fresh EIP-7702
   account such as an ERC-5564 stealth address.
 
 A wallet buys tickets in the background from a committee of issuers. The

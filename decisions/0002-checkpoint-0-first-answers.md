@@ -75,3 +75,7 @@ branch".
   field in its Cargo manifests.
 - 7: EntryPoint v0.8.0 or v0.9.0.
 - 8: the frames ticket check as a contract verifier's claim in a proof frame.
+
+Note, 2026-12-15: the owner confirmed item 1's reading, "leave escrow in pot
+forever", and agreed with the proposals in items 3 and 5. Questions 1, 6, 7
+and 8 are answered in `decisions/0003`.

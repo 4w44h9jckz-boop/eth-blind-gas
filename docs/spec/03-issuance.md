@@ -80,12 +80,21 @@ drawn at random, between a purchase and the spend of the ticket it bought.
 
 ## 5. Alternatives considered
 
-- **Answers off chain, purchases on chain.** This was the arrangement in the
-  first frames experiments (`docs/sources.md`). It is cheaper, with one less
-  pairing check per batch on chain. But the buyer has no refund without
-  trusting the issuers, and the per-buyer count needs a log the issuers agree
-  on off chain. It is kept as a fallback if the on-chain answer turns out too
-  expensive. Phase 2 measures it.
+Answers checked on chain are the default (`decisions/0003`). Phase 2 prices
+two alternatives beside it. In both, the purchase and its blinded request are
+still recorded on chain. So the count stays exact as long as each issuer
+answers only requests recorded there.
+- **Answers off chain.** The issuers send the answer to the buyer directly.
+  This was the arrangement in the first frames experiments
+  (`docs/sources.md`). It saves the pairing check. But the contract cannot
+  tell an answered request from an ignored one, so there is no refund and no
+  burn of the bond. A buyer who gets no answer, or a wrong one, must trust
+  the issuers.
+- **Answers posted unchecked, with a challenge.** An issuer posts the answer
+  without the contract checking it, and the money moves once a challenge
+  window has passed. Within the window, anyone can show the answer wrong with
+  the pairing check, which refunds the buyer and burns $b$. This keeps the
+  refund, and saves the check when no one cheats.
 - **Issuance one session at a time.** This is required for blind Schnorr
   (`02-schemes.md`, section 4.2), and unnecessary for the default scheme.
 

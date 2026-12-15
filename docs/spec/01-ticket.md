@@ -80,12 +80,11 @@ What $\kappa$ signs depends on the route:
   key, and a zero message, which stands for the canonical signature hash. The
   protocol verifies every proof frame before any other frame runs. The payer
   checks the claim with `HASCLAIM` (`05-route-frames.md`).
-- **ERC-4337.** $\kappa$ signs a binding digest that covers every field of the
-  `UserOperation` that decides what it does or what it costs. It does not
-  cover the account's signature or the ticket itself (`06-route-4337.md`,
-  section 2). On EntryPoint v0.8 it cannot simply be `userOpHash`, which
-  covers `paymasterAndData`, where $\kappa$'s signature goes. On v0.9 it can:
-  the signature goes in `paymasterSignature`, which `userOpHash` leaves out
+- **ERC-4337.** $\kappa$ signs `userOpHash`, and its signature goes in
+  EntryPoint v0.9's `paymasterSignature`, which `userOpHash` leaves out. So
+  the binding covers every field of the `UserOperation`, the ticket included,
+  and not the account's signature (`06-route-4337.md`, section 2). EntryPoint
+  v0.8 has no such field. A digest of the route's own is its fallback
   (`06-route-4337.md`, section 2.1).
 
 ## 4. The two spent rules
@@ -120,12 +119,15 @@ Under ERC-7562, that requires the paymaster to be staked
 
 The payer's data is
 
-$$\mathrm{pay} = \mathrm{mode} \Vert \kappa \Vert \rho \Vert \sigma \thinspace [\Vert \thinspace \mathrm{bind}]$$
+$$\mathrm{pay} = \mathrm{mode} \Vert \kappa \Vert \rho \Vert \sigma$$
 
 - $\sigma$ is the ticket, in the scheme's encoding: 128 bytes for threshold
   blind BLS.
-- `bind` is $\kappa$'s 65-byte signature, `r || s || v`, on the ERC-4337
-  route only. On the frames route it is a signature entry of the transaction.
+- $\kappa$'s binding signature is carried beside `pay`, not in it
+  (section 3):
+  - on the ERC-4337 route, as 65 bytes, `r || s || v`, in EntryPoint v0.9's
+    `paymasterSignature`. In the v0.8 fallback it is appended to `pay`;
+  - on the frames route, as a proof frame.
 
 The payer rebuilds $m$ from its own $\chi$, its own address, the carried mode,
 $\kappa$ and $\rho$, and, in slot mode, from the transaction's own sender and

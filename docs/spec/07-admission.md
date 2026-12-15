@@ -27,8 +27,8 @@ $\kappa$ signed the transaction:
 - on the frames route, a proof frame with the claim
   $(\mathrm{verifier}, \kappa, 0)$, which the node verifies as part of the
   proof frames;
-- on the ERC-4337 route, the binding signature over the digest of
-  `06-route-4337.md`, section 2, or over `userOpHash` on EntryPoint v0.9.
+- on the ERC-4337 route, the binding signature over `userOpHash`, or, in
+  the v0.8 fallback, over the digest of `06-route-4337.md`, section 2.1.
 
 Only then does it ask the client to simulate. A failure at this step refuses
 the transaction with `ErrTicketInvalid` or `ErrTicketUnbound`, without any

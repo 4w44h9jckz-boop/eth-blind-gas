@@ -22,7 +22,14 @@ Blind gas tickets have been built before, in parts, in public repositories
 - end-to-end runs in exp-e2e-frames.
 
 Those stay as they are, as history. New ticket work happens here, under one
-format for both routes (`docs/spec/`). skandha stays a separate repository,
+format for both routes (`docs/spec/`).
+
+exp-frames, exp-mempool-l2s and exp-e2e-frames are under Apache-2.0, as this
+repository is, and skandha is under MIT. Code taken from them keeps its
+notice. kohaku-rs declares no licence at the commit read. So none of its code
+is copied here: what this repository needs from it is written afresh from the
+specification, and kohaku-rs is read for the mechanism only
+(`decisions/0003`). skandha stays a separate repository,
 because it is a whole node. Its ticket checks will import this repository's
 TypeScript package and play its vectors.
 
@@ -65,11 +72,14 @@ TypeScript package and play its vectors.
     their own.
   - `ts/ticket`: the same message, hashing and verification, on
     `@noble/curves`.
-  - `vectors/`: messages, hashes to G1, tickets, answers and ERC-4337 binding
-    digests. Each comes with points and tickets that must be refused.
-- **Ported from:** kohaku-rs `crates/frame-ticket` (`blind.rs`, `issuers.rs`,
-  `ticket.rs` and `bound.rs`) and `crates/frame-secrets`, plus skandha's
-  `packages/framepool/src/claimticket.ts`. Each is rewritten to this
+  - `vectors/`: messages, hashes to G1, tickets, answers, and $\kappa$'s
+    signatures over `userOpHash` on EntryPoint v0.9.0. Each comes with points
+    and tickets that must be refused.
+- **Ported from:** skandha's `packages/framepool/src/claimticket.ts`, under
+  its MIT licence. The mechanism of kohaku-rs `crates/frame-ticket`
+  (`blind.rs`, `issuers.rs`, `ticket.rs` and `bound.rs`) and
+  `crates/frame-secrets` is written afresh, and none of its code is copied.
+  Phase 1 does not depend on kohaku-rs. Everything is rewritten to this
   repository's format.
 - **Done when:** the Rust and TypeScript implementations produce the same
   vectors, accept each other's, and refuse every refusal vector. The Rust
@@ -88,16 +98,17 @@ TypeScript package and play its vectors.
     `expire`, `topUp`, `withdrawFees` and the circuit breaker;
   - the BLS verifier: hashing to G1 on the SHA-256 and `MODEXP` precompiles
     and EIP-2537, and the pairing check;
-  - the ERC-4337 ticket paymaster for EntryPoint v0.8.0, or v0.9.0 if
-    Checkpoint 0 says so, in both modes, with the credit in `postOp`;
+  - the ERC-4337 ticket paymaster for EntryPoint v0.9.0, in both modes, with
+    the credit in `postOp`;
   - a script that runs a key's whole life on a local Prague chain against a
-    freshly deployed reference EntryPoint, and sends each attack of
+    freshly deployed reference EntryPoint v0.9.0, and sends each attack of
     `docs/spec/08-threats.md` that applies;
   - Foundry invariant tests for solvency.
 - **Measures:** the gas of `verify`, of `answer` per batch size, of each call,
   and of the paymaster's validation and `postOp`; the constant $h$; and a
-  proposal for $B$, $b$, $K$ and the grace period $G$. It also prices the
-  fallback of answers off chain (`docs/spec/03-issuance.md`, section 5).
+  proposal for $B$, $b$, $K$ and the grace period $G$. It also prices the two
+  alternatives to answers checked on chain (`docs/spec/03-issuance.md`,
+  section 5).
 - **Licences:** the paymaster builds on the reference `IPaymaster`,
   `BasePaymaster` and `UserOperationLib`, which are MIT. The GPL-3.0
   EntryPoint is fetched at its pinned tag for tests, and not vendored.
@@ -117,6 +128,8 @@ TypeScript package and play its vectors.
 ## Phase 3: ERC-4337 end to end, through a bundler
 
 - **Delivers:**
+  - EntryPoint v0.9.0 in skandha's ERC-4337 mempool, as a patch. skandha has
+    EntryPoint code for v0.7 and v0.8 at the commit read;
   - the stealth EIP-7702 first spend of `docs/spec/06-route-4337.md`,
     section 6, sent through skandha's ERC-4337 mempool with ERC-7562's rules
     on and the paymaster staked, on a local chain;
@@ -142,6 +155,13 @@ TypeScript package and play its vectors.
     It is retargeted at EIP-8141's current draft: $\kappa$'s signature as a
     proof frame checked with `HASCLAIM`, the slot read with `TXPARAM`, and the
     banned opcodes avoided. The draft is re-read before the phase starts;
+  - if EIP-8141's text on contract verifiers has settled by then, a second
+    build. In it a ticket verifier asserts the ticket as a claim in a proof
+    frame, and the payer asks `HASCLAIM` (`docs/spec/05-route-frames.md`,
+    section 1);
+  - the frames transaction types the wallet needs, written here from
+    EIP-8141's text. Depending on kohaku-rs instead is an option only if it
+    has a licence by then (`decisions/0003`);
   - the wallet's frames flow;
   - the claim-gated admission profile ported to this format in skandha's
     frame pool;
@@ -173,8 +193,9 @@ TypeScript package and play its vectors.
   - expiry and the bond's burn, exercised;
   - a private read paid with a ticket under the same kind of key, so that
     read and gas tickets share one crowd.
-- **Ported from:** kohaku-rs `crates/ticket-read`, exp-frames experiment 37,
-  and exp-e2e-frames experiment 08.
+- **Ported from:** exp-frames experiment 37, and exp-e2e-frames experiment
+  08. The mechanism of kohaku-rs `crates/ticket-read` is written afresh, as in
+  Phase 1.
 - **Done when:**
   - tickets issued by three successive committees under one key are spent on
     both routes;
@@ -207,11 +228,15 @@ Each deployment is the owner's decision, made at the time it would happen.
 
 ## Checkpoint 0: questions for the owner
 
+All eight were answered on 2026-12-15 (`decisions/0002`, `decisions/0003`).
+Phase 1 starts when the owner approves the specification and the plan.
+
 1. Answers checked on chain, with answers off chain as the fallback
-   (`docs/spec/03-issuance.md`), or the reverse?
+   (`docs/spec/03-issuance.md`), or the reverse? Answered: on chain. Phase 2
+   also prices answers posted unchecked with a challenge.
 2. What happens to the escrow of tickets never spent
    (`docs/spec/04-escrow-and-caps.md`, section 5)? Answered: it stays in the
-   pot (`decisions/0002`).
+   pot for good (`decisions/0002`).
 3. One pot per key shared by both routes, or one per route? Answered: shared.
 4. A grace period after a key's window, at the cost of a smaller crowd for
    tickets spent late? Answered: yes, as $G$ (`docs/spec/01-ticket.md`,
@@ -220,10 +245,15 @@ Each deployment is the owner's decision, made at the time it would happen.
    proposed, or a package kept in this repository? Answered: patches.
 6. May Phase 1 depend on kohaku-rs crates by a pinned git reference for the
    frames transaction types, or should Phase 4 port what it needs? kohaku-rs
-   has no licence file at the commit read.
+   has no licence file at the commit read. Answered: nothing is copied from
+   kohaku-rs, Phase 1 does not depend on it, and Phase 4 writes the types
+   here unless kohaku-rs has a licence by then.
 7. EntryPoint v0.9.0, the latest release, instead of v0.8.0? Its
    `paymasterSignature` lets $\kappa$ sign `userOpHash` itself
    (`docs/spec/06-route-4337.md`, section 2.1). The paymaster can be written
-   to build for either.
+   to build for either. Answered: v0.9.0 only, with the v0.8 digest kept as a
+   fallback.
 8. Should the frames payer's check become a contract verifier's claim in a
    proof frame, as EIP-8141 now allows, once that part of the draft settles?
+   Answered: the payer checks the ticket itself first. The claim is a second
+   build in Phase 4 if the text has settled.

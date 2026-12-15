@@ -12,9 +12,9 @@ starting.
 
 A frames ticket paymaster becomes a frame transaction's payer by calling
 `APPROVE` with payment scope in a `VERIFY` frame of the validation prefix. The
-frame's data is the ticket's `pay` bytes (`01-ticket.md`, section 5), without
-the binding signature. Tickets on this route are in slot mode: $m$ names the
-sender and its nonce.
+frame's data is the ticket's `pay` bytes (`01-ticket.md`, section 5). The
+binding signature is a proof frame of its own. Tickets on this route are in
+slot mode: $m$ names the sender and its nonce.
 
 In its `VERIFY` frame the payer:
 1. reads the sender and the nonce with `TXPARAM` (`SENDER`, `NONCE`), and
@@ -48,8 +48,9 @@ in a pure context. The ticket check could become such a claim: a ticket
 verifier proves $(\mathrm{verifier}, \chi, H(m))$, and the payer only asks
 `HASCLAIM`. This would separate checking from paying. It would not lower the
 cost, because proof frames count toward `MAX_VERIFY_GAS`. The relevant commits
-of 2026-12-09 were partly reverted pending review, so Phase 4 decides once the
-text settles.
+of 2026-12-09 were partly reverted pending review. So the payer checks the
+ticket itself, as above. Phase 4 adds the claim as a second build if the text
+has settled by then (`decisions/0003`).
 
 ## 2. What EIP-8141's limits do to it
 
