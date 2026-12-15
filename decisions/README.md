@@ -16,3 +16,6 @@ to add a dated note that points to the record that supersedes it.
 | [0008](0008-phase-1-dependencies-and-constants.md) | Phase 1's pins, blst beside Commonware, TypeScript written afresh, `verifyGas` provisional, the vectors crate |
 | [0009](0009-checkpoint-1-answers.md) | Checkpoint 1: $r$ derived from the seed by default, the TypeScript side independent, the Phase 1 pull request opened |
 | [0010](0010-plan-branch-never-merged.md) | The plan, decisions and log on the branch `plan`, never merged; design, code and results on `main` |
+| [0011](0011-all-phases-on-the-working-branch.md) | Phases 2 to 5 on the working branch without stopping; Phase 6 the write-up only, with no deployment |
+| [0012](0012-forgery-evidence-and-the-bond.md) | After the count-based breaker was shown wrong: evidence of unspent tickets trips it, either trip burns the bond, and a bond not burned returns |
+| [0013](0013-phase-2-contract-choices.md) | Phase 2's contract choices: template data contracts, the payer's configuration read back, route bytes and salt, the binding's failure code, the count in both modes |

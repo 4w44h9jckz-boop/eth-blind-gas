@@ -14,6 +14,21 @@ and code: they live on `main`, and each phase is built on a branch `phase-N`
 that reaches `main` by one pull request (`decisions/0010`). Paths below that
 are not on the branch `plan` are the files on `main` and its phase branches.
 
+## Status
+
+- **Phase 1:** done; its pull request, `phase-1` into `main`, waits for the
+  owner.
+- **Phases 2 to 5:** built one after another on the working branch
+  `claude/amazing-turing-v0iugy`, as the owner asked (`decisions/0011`).
+  Phase 6 is the write-up only, with no deployment.
+- **Phase 2:** built and measured (`results/phase-2/` on the working
+  branch). The validation fits ERC-7562's limit. The count-based breaker was
+  shown wrong for a forgery, as "an attack is accepted"; the remedy came
+  after the result (`decisions/0012`).
+
+The phases below are unchanged: what each delivers, when it is done and what
+would show it wrong are as first written.
+
 ## Where the pieces come from
 
 Blind gas tickets have been built before, in parts, in public repositories
