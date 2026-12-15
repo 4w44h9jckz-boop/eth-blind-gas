@@ -1,13 +1,29 @@
 # Specification draft
 
-Version 2, Phase 2. The byte layouts of the message, $\chi$, the encodings,
+Version 3, Phase 3. The byte layouts of the message, $\chi$, the encodings,
 the hash to G1, the wallet's derivation, batch verification and the ERC-4337
 binding are fixed by the vectors in `vectors/`, which the Rust and TypeScript
 implementations agree on and the contracts in `contracts/` play. The issuer
 contract and the ERC-4337 paymaster are built and measured
-(`results/phase-2/`). Everything else is still a proposal.
+(`results/phase-2/`). The ERC-4337 route runs through a bundler, skandha,
+with the admission profile in front of its simulation, and the profile's
+verdicts are fixed by `vectors/admission-4337.json` (`results/phase-3/`).
+Everything else is still a proposal.
 
-Changes from version 1:
+Changes from version 2:
+- A-3 refuses only outside the window: a stopped key's tickets are admitted
+  while its payer can pay, and `ErrKeyUnbonded` is gone (`07-admission.md`,
+  section 1);
+- the order of the admission checks (`07-admission.md`, section 1);
+- the ERC-4337 profile as built: what a node reads, what it keeps, and its
+  JSON-RPC errors (`07-admission.md`, section 3);
+- skandha already simulates EntryPoint v0.9.0, so the v0.8 fallback is not
+  built; its tracer's precompile list is what had to change
+  (`06-route-4337.md`, sections 2.1 and 7);
+- the duplicate attack and the stealth first spend, measured through skandha
+  (`06-route-4337.md`, sections 5 and 6).
+
+Changes from version 1 to version 2:
 - the circuit breaker: the redemption count alone trips only once the pot is
   empty, so the breaker also trips on evidence of unspent tickets, either
   trip burns the whole bond, and a bond not burned returns after the window

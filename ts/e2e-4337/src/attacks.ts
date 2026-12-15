@@ -11,11 +11,21 @@
 // authorization; the accounts hold a token and no ether.
 
 import { writeFileSync } from "node:fs";
-import { type Address, type Hex, createPublicClient, http, keccak256, toBytes } from "viem";
+import {
+  type Address,
+  type Hex,
+  createPublicClient,
+  encodeFunctionData,
+  http,
+  keccak256,
+  parseAbi,
+  toBytes,
+} from "viem";
 import { privateKeyToAccount } from "viem/accounts";
 import {
   Bundler,
   DEFAULT_GAS,
+  TOKEN_ABI,
   type Stealth,
   type UserOp,
   authorize,
@@ -38,6 +48,17 @@ async function traces(): Promise<number> {
   return c.debug_traceCall ?? 0;
 }
 
+// A call that succeeds for an account that holds nothing: it reads its own
+// token balance.
+function balanceCall(account: Address): Hex {
+  const inner = encodeFunctionData({ abi: TOKEN_ABI, functionName: "balanceOf", args: [account] });
+  return encodeFunctionData({
+    abi: parseAbi(["function execute(address target, uint256 value, bytes data)"]),
+    functionName: "execute",
+    args: [setup.token, 0n, inner],
+  });
+}
+
 async function op(i: number | Stealth, t: number | null, fee = DEFAULT_GAS) {
   const s = typeof i === "number" ? setup.stealth[i] : i;
   const auth = await authorize(client, s.key, setup.delegate, chainId);
@@ -45,7 +66,8 @@ async function op(i: number | Stealth, t: number | null, fee = DEFAULT_GAS) {
     setup,
     sender: s,
     nonce: 0n,
-    callData: transferCall(s.address, setup.token, receiver, 10n ** 18n),
+    callData:
+      typeof i === "number" ? transferCall(s.address, setup.token, receiver, 10n ** 18n) : balanceCall(s.address),
     ticket: t === null ? undefined : setup.tickets[t],
     gas: fee,
     auth,
@@ -166,7 +188,8 @@ async function bundle(round: Sent[]) {
 const first = await bundle(sent.splice(0));
 
 // H: the flood. Ten fresh accounts, which hold nothing, each send an
-// operation under the one key-mode ticket 5, each signed by its kappa.
+// operation under the one key-mode ticket 5, each signed by its kappa. Their
+// call reads a balance, so that an included one succeeds.
 const FLOOD = 10;
 for (let i = 0; i < FLOOD; i++) {
   const key = keccak256(toBytes(`eth-blind-gas phase 3: flood account ${i}`));

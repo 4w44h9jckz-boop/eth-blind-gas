@@ -9,7 +9,7 @@
 | the issuers | to refuse a buyer | the refusal is public: the request expires, the buyer is refunded, and $b$ of the bond burns (`03-issuance.md`) |
 | a buyer | more tickets than it paid for | one answer settles one paid request recorded on chain |
 | a ticket's holder | to spend it twice | slot mode: the protocol's nonce. Key mode: the payer's spent record. Across payers: $m$ names its payer (`01-ticket.md`) |
-| a ticket's holder | to grief a payer with duplicates | one pending transaction per ticket at a node (A-4), and slot mode for a wallet that can wait (`06-route-4337.md`, section 5) |
+| a ticket's holder | to grief a payer, and everyone bundled with it, with duplicates | one pending transaction per ticket at a node (A-4), and slot mode for a wallet that can wait. Without A-4, one duplicate made skandha cancel every operation bundled with it (`06-route-4337.md`, section 5) |
 | anyone who sees a pending transaction | to copy its ticket onto another transaction | $\kappa$ signs the transaction, so a copy with any covered field changed is not paid for |
 | anyone who sees a pending transaction | to copy the transaction without its ticket, paid another way | the account's own signature covers its payer on both routes: the frames signature hash, and `userOpHash` with `paymasterAndData`. An account whose validation approves anything is not protected, by this or by anything else |
 | a key chosen to break blindness | to make requests linkable | `checkKey` and the wallet check that the key is in its subgroup, and the wallet accepts only schemes on its own list |

@@ -50,3 +50,26 @@ correct answer (the invariant `fairExchange` and the tests of wrong and mixed
 answers). They pass. The forgery above is the one attack that the breaker as
 specified did not refuse; the test `test_forgeryDrainsThePotBeforeTheCountTrips`
 keeps the finding, and `test_forgeryProvenByUnspentTickets` the remedy.
+
+## Phase 3
+
+The claims and what would show them wrong are in the plan's Phase 3, written
+before these runs. `python3 skandha/run.py`, after `skandha/setup.sh`, made
+both files below at the commit each file names. Each run is a fresh anvil at
+the Prague hard fork with `contracts/script/Phase3.s.sol`'s setup, and a
+fresh skandha from the public fork at the commit in `skandha/README.md`, in
+safe mode: ERC-7562's rules on, the JavaScript tracer, the payer staked with
+1 ether and a one-day unstake delay.
+
+| File | Claim | Outcome |
+| --- | --- | --- |
+| `phase-3/first-spend.json` | the stealth first spend is included through the bundler, the stealth address never holds ether, and its later operation is paid from its credit | **shown wrong for skandha as it is:** with its default configuration it refuses the staked payer's operation with `-32502`, "paymaster accesses un-deployed contract address 0x...10 with opcode STATICCALL", a reason other than the ticket. Its tracer allows only the precompiles 0x01 to 0x09, where ERC-7562's OP-062 allows 0x01 to 0x11, and 0x10 is EIP-2537's pairing check. With skandha's `precompiles` configuration set to 0x0a to 0x11, or with `skandha/patches/0001`, the claim holds: the first operation is included in a type-4 bundle with its one authorization, the account holds 0 ether before and after both operations, the token moves twice, and the second operation, with no paymaster, is paid from the credit |
+| `phase-3/attacks.json` | with the profile, a duplicate is refused before simulation; no duplicate enters the mempool and no valid ticket is refused | holds. With the profile, the duplicate, a copied binding, a junk ticket, a slot-mode ticket from the wrong sender, a ticket whose operation had failed simulation, and nine of ten fresh accounts under one ticket are each refused with no simulation; the valid operations are admitted and included. Without the profile, skandha admits the duplicate, the reused ticket and eight of the ten; when the bundle is estimated the EntryPoint refuses the duplicate (`AA33`, the payer's `TicketSpent`), and skandha cancels the whole bundle, so nothing is included and two other users' valid operations are dropped with it |
+
+The plan's Phase 3 also named EntryPoint v0.9.0 in skandha as a patch to
+write. None was needed: skandha's EntryPoint code at that commit is already
+v0.9.0, as `skandha/README.md` shows. The admission vectors,
+`vectors/admission-4337.json`, pass in the reference (`cargo test`, and
+`cargo run -p ticket-vectors -- check vectors`) and in the patched skandha
+(`packages/executor/test/unit/services/TicketAdmission.test.ts`, run as
+`skandha/README.md` says).

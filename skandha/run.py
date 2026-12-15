@@ -242,6 +242,13 @@ def payer_errors():
     return _PAYER_ERRORS
 
 
+def second_validation_failures(log_path):
+    """The operations skandha deleted when it validated them again while building a bundle, and why."""
+    text = re.sub(r"\x1b\[[0-9;]*m", "", open(log_path).read())
+    return [{"operation": h, "reason": why} for h, why in
+            re.findall(r"(0x[0-9a-f]{64}) failed 2nd validation: (.*?)\. Deleting\.\.\.", text)]
+
+
 def bundle_failures(log_path):
     """The bundles skandha cancelled because estimating them failed: the operations, in order, and why."""
     text = re.sub(r"\x1b\[[0-9;]*m", "", open(log_path).read())
@@ -348,10 +355,14 @@ def main():
         failures = bundle_failures(os.path.join(RAW, name, "skandha.log"))
         for f in failures:
             f["operations"] = [names.get(h, h) for h in f["operations"]]
+        dropped = second_validation_failures(os.path.join(RAW, name, "skandha.log"))
+        for f in dropped:
+            f["operation"] = names.get(f["operation"], f["operation"])
         return {
             "first_round": rnd(o["first_round"]),
             "flood": {"accounts": o["flood"]["accounts"], "ticket": o["flood"]["ticket"], **rnd(o["flood"])},
             "bundles_cancelled_by_skandha": failures,
+            "deleted_at_second_validation": dropped,
             "bundle_errors": o["bundle_errors"],
         }
 

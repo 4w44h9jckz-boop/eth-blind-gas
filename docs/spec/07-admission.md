@@ -41,8 +41,12 @@ simulation.
 
 **A-3. Inside the key's spending window.** The node refuses a ticket outside
 its key's spending window, `start` to `end` $+ G$ (`01-ticket.md`,
-section 1), with `ErrTicketWindow`, and refuses one whose key's bond is spent
-with `ErrKeyUnbonded`.
+section 1), both included, with `ErrTicketWindow`. It does not refuse a
+ticket because its key is stopped. A stopped key's payer honours its tickets
+until it runs dry (`04-escrow-and-caps.md`, section 3), so such a refusal
+would turn away tickets the chain accepts, and A-7 already refuses once the
+payer cannot cover one more. Version 2 refused a key whose bond was spent;
+since Phase 2 the bond governs sales, not spends.
 
 **A-4. One pending transaction per ticket.** The node holds at most one
 pending transaction per payer and $\kappa$, and, in slot mode, per slot. It
@@ -74,6 +78,14 @@ whose EntryPoint stake is below the chain's `MIN_STAKE_VALUE` or whose unstake
 delay is below `MIN_UNSTAKE_DELAY`, with `ErrPayerUnstaked`. On the frames
 route, the node applies the stake rule of the frames profile (section 2).
 
+**The order.** The node runs the checks cheapest first, and the first that
+fails gives the error: A-1, A-3, A-8, A-6, A-5, A-4, A-7, then A-2. A-1 reads
+the payer and the issuer contract, which a node caches; A-3, A-8, A-6 and
+A-4 compare numbers it holds; A-5 is one storage read; A-2's pairing check
+costs the most. So a junk ticket under a used $\kappa$ is refused with
+`ErrTicketUsed`, not `ErrTicketInvalid`, and two nodes give the same error
+for the same transaction.
+
 ## 2. The frames profile
 
 The starting point is the claim-gated admission proposal in exp-mempool-l2s,
@@ -90,18 +102,50 @@ Its rule of one proof per claim is A-6 here.
 
 ## 3. The ERC-4337 profile
 
-This profile is new. It adds A-1 to A-8 in front of the simulation in
-skandha's ERC-4337 mempool. Under ERC-7562's reputation rules, an operation
-that enters the mempool and is never included counts against its paymaster.
-A-4 and A-6 keep duplicates and repeated junk out of the mempool altogether,
-so they never reach the paymaster's reputation.
+This profile is new. It adds A-1 to A-8 in front of the simulation in an
+ERC-4337 mempool. Under ERC-7562's reputation rules, an operation that enters
+the mempool and is never included counts against its paymaster. A-4 and A-6
+keep duplicates and repeated junk out of the mempool altogether, so they never
+reach the paymaster's reputation.
+
+What the node reads, for an operation whose `paymasterAndData` names a
+paymaster:
+- the paymaster's `CHI()`; a paymaster without it is not a ticket payer;
+- the issuer contract's `INIT_CODE_HASH_4337()`, `keyOf(chi)` and `pkOf(chi)`;
+- the EntryPoint's `getDepositInfo(payer)`, for the deposit, the stake and
+  the unstake delay;
+- the payer's `spent(kappa)`, and the latest block's timestamp.
+
+It caches $\chi$ per payer and the public key per $\chi$, which do not
+change. It takes the pending operations under a payer from its own mempool,
+and reads $\kappa$, the sender and the nonce from each. It keeps the
+(payer, $\kappa$) pairs of A-6 until `end` $+ G$, after which A-3 refuses the
+ticket anyway. The replacement rule of A-4 is the mempool's own: a
+replacement must also pass the mempool's fee bump.
+
+A refusal is a JSON-RPC error that carries the profile's code in
+`data.error`, under the codes ERC-4337 bundlers already return: `-32503`
+(out of time range) for `ErrTicketWindow`, `-32505` (stake or unstake delay
+too low) for `ErrPayerUnstaked`, `-32508` (the paymaster's deposit cannot
+cover all pending operations) for `ErrPayerReserved`, and `-32501` (rejected
+by the paymaster) for the others. These are the codes of skandha's
+`rpc-error-codes.ts` at the commit in `skandha/README.md`.
+
+Phase 3 built it in skandha (`skandha/`) and ran it
+(`results/phase-3/attacks.json`). A duplicate, a copied binding, a junk
+ticket, a slot-mode ticket from the wrong sender and a ticket whose
+operation had failed simulation were each refused with no simulation at all,
+where skandha without the profile simulated each, and admitted the duplicate
+and the reused ticket. The valid operations, a re-priced replacement among
+them, were admitted and included.
 
 ## 4. Conformance
 
 Each profile ships with JSON vectors. A vector is a starting state, a
 transaction and the verdict with its error. Every node implementation and the
-reference must play the vectors identically. Phase 3 writes the ERC-4337
-vectors. Phase 4 ports the frames ones.
+reference must play the vectors identically. The ERC-4337 vectors are
+`vectors/admission-4337.json`: the reference, `crates/ticket-admission`, and
+skandha's profile both play them. Phase 4 ports the frames ones.
 
 ## 5. Errors
 
@@ -109,7 +153,7 @@ vectors. Phase 4 ports the frames ones.
 | --- | --- |
 | `ErrTicketInvalid` | A-2: the ticket does not verify under the payer's key |
 | `ErrTicketUnbound` | A-2: $\kappa$ did not sign the transaction |
-| `ErrTicketWindow`, `ErrKeyUnbonded` | A-3 |
+| `ErrTicketWindow` | A-3 |
 | `ErrTicketPending` | A-4 |
 | `ErrTicketSpent` | A-5 |
 | `ErrTicketUsed` | A-6 |
