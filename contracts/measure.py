@@ -125,11 +125,16 @@ def main():
         run(["cast", "rpc", "anvil_mine", "6", "--rpc-url", RPC])
         run(script + ["script/Lifecycle.s.sol:Expire"])
         shutil.copy(os.path.join(bdir, "run-latest.json"), os.path.join(RAW, "anvil-expire.json"))
+        run(["cast", "rpc", "evm_setNextBlockTimestamp", str(state["bond_held_until"] + 1), "--rpc-url", RPC])
+        run(["cast", "rpc", "anvil_mine", "1", "--rpc-url", RPC])
+        run(script + ["script/Lifecycle.s.sol:Close"])
+        shutil.copy(os.path.join(bdir, "run-latest.json"), os.path.join(RAW, "anvil-close.json"))
     finally:
         anvil.terminate()
         anvil.wait()
 
-    life = receipts(os.path.join(RAW, "anvil-lifecycle.json")) + receipts(os.path.join(RAW, "anvil-expire.json"))
+    life = [r for f in ("anvil-lifecycle.json", "anvil-expire.json", "anvil-close.json")
+            for r in receipts(os.path.join(RAW, f))]
     assert all(r["status"] == 1 for r in life), "a transaction failed"
     bundles = [r["type"] for r in life if r["call"] == "handleOps"]
     assert bundles[:2] == [4, 4], "the first spends do not carry an EIP-7702 authorization"
@@ -149,8 +154,9 @@ def main():
     answers = calls["answer"]
     write("lifecycle.json", {
         **head("python3 contracts/measure.py (runs: forge script script/Lifecycle.s.sol:Lifecycle --broadcast, "
-               "then cast rpc anvil_mine 6, then forge script script/Lifecycle.s.sol:Expire --broadcast, against "
-               "anvil --hardfork prague)",
+               "then cast rpc anvil_mine 6, then forge script script/Lifecycle.s.sol:Expire --broadcast, then "
+               "evm_setNextBlockTimestamp past the bond's hold and forge script script/Lifecycle.s.sol:Close "
+               "--broadcast, against anvil --hardfork prague)",
                "D = 0.01 ether, f = 0.0001 ether, b = 0.05 ether, bond 1 ether, B = 5 blocks, K = 4, stake 1 ether; "
                + committee + "; operations with verification and call gas limits of 100,000, preVerificationGas "
                "50,000, paymaster limits 300,000 and 80,000, maxFeePerGas 10 gwei, maxPriorityFeePerGas 1 gwei"),
@@ -193,6 +199,7 @@ def main():
                 "topUp": calls["topUp"][0],
                 "expire": calls["expire"][0],
                 "withdrawFees": calls["withdrawFees"][0],
+                "withdrawBond": calls["withdrawBond"][0],
                 "handleOps_key_mode_first_spend_with_7702_authorization": handle[0],
                 "handleOps_slot_mode_first_spend_with_7702_authorization": handle[1],
                 "handleOps_paid_from_credit_no_ticket": handle[2],

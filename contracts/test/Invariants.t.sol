@@ -205,6 +205,7 @@ contract InvariantsTest is Base {
     function invariant_accounting() public view {
         (uint256 bond, uint256 pot,) = key();
         assertEq(address(issuer).balance, pot + issuer.feesOf(chi) + bond + handler.openValue());
+        assertEq(issuer.openOf(chi) * (D + F), handler.openValue());
     }
 
     /// Money moves to the pot only against a correct answer.

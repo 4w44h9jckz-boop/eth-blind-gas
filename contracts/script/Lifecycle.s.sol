@@ -109,6 +109,7 @@ contract Lifecycle is Script, Tool {
         vm.serializeAddress(o, "account_key_mode", a);
         vm.serializeAddress(o, "account_slot_mode", b);
         vm.serializeBytes32(o, "chi", chi);
+        vm.serializeUint(o, "bond_held_until", uint256(start) + 30 days + issuer.GRACE() + issuer.BOND_HOLD());
         string memory out = vm.serializeUint(o, "open_request", openId);
         vm.writeJson(out, STATE);
     }
@@ -165,6 +166,20 @@ contract Expire is Script {
         vm.startBroadcast(DEV_KEY);
         issuer.expire(vm.parseJsonUint(s, ".open_request"));
         issuer.withdrawFees(vm.parseJsonBytes32(s, ".chi"));
+        vm.stopBroadcast();
+    }
+}
+
+/// After the bond's hold: the registrant takes the bond back.
+contract Close is Script {
+    uint256 internal constant DEV_KEY = 0xac0974bec39a17e36ba4a6b4d238ff944bacb478cbed5efcae784d7bf4f2ff80;
+
+    function run() external {
+        require(block.chainid == 31337, "local chains only");
+        string memory s = vm.readFile("../target/phase-2/anvil-state.json");
+        TicketIssuer issuer = TicketIssuer(payable(vm.parseJsonAddress(s, ".issuer")));
+        vm.startBroadcast(DEV_KEY);
+        issuer.withdrawBond(vm.parseJsonBytes32(s, ".chi"));
         vm.stopBroadcast();
     }
 }

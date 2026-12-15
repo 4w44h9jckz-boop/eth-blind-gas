@@ -511,11 +511,69 @@ contract AttacksTest is Base {
             handle(op);
         }
         vm.roll(block.number + 1);
+        uint256 burnedBefore = address(0).balance;
         vm.expectEmit(address(issuer));
-        emit TicketIssuer.Tripped(chi, 2, 1);
+        emit TicketIssuer.Tripped(chi, 2, 1, BOND);
         assertEq(issuer.topUp(address(pm)), 0);
+        assertEq(address(0).balance, burnedBefore + BOND, "the count's trip burns the bond");
         vm.roll(block.number + 1);
         vm.expectRevert(abi.encodeWithSelector(TicketIssuer.KeyStopped.selector, chi));
         issuer.topUp(address(pm));
+    }
+
+    /// The bond returns to the registrant only after end + G and the hold,
+    /// and only once no request is open; a tripped key's bond is gone.
+    function test_bondReturnsAfterTheHold() public {
+        keyTicket(0);
+        Ticket memory open = request(address(pm), 1, 1, address(0), 0);
+        buy(open);
+        assertEq(issuer.openOf(chi), 1);
+        uint256 until = end + issuer.GRACE() + issuer.BOND_HOLD();
+
+        vm.prank(registrant);
+        vm.expectRevert(abi.encodeWithSelector(TicketIssuer.BondHeld.selector, until));
+        issuer.withdrawBond(chi);
+        vm.warp(until + 1);
+        vm.prank(buyer);
+        vm.expectRevert(TicketIssuer.NotRegistrant.selector);
+        issuer.withdrawBond(chi);
+        vm.prank(registrant);
+        vm.expectRevert(abi.encodeWithSelector(TicketIssuer.RequestsOpen.selector, 1));
+        issuer.withdrawBond(chi);
+
+        vm.roll(block.number + EXPIRY + 1);
+        issuer.expire(open.id);
+        assertEq(issuer.openOf(chi), 0);
+        uint256 before = registrant.balance;
+        vm.expectEmit(address(issuer));
+        emit TicketIssuer.BondWithdrawn(chi, BOND - BURN);
+        vm.prank(registrant);
+        issuer.withdrawBond(chi);
+        assertEq(registrant.balance, before + BOND - BURN);
+        (,,,,, uint256 bond,,,) = issuer.keyOf(chi);
+        assertEq(bond, 0);
+    }
+
+    /// Declaring the key compromised does not save the bond from a forgery
+    /// shown later.
+    function test_compromiseDoesNotShieldAForgery() public {
+        Ticket memory h = keyTicket(0);
+        issuer.topUp(address(pm));
+        Ticket memory f = minted(700);
+        (address s, uint256 sk) = account("forger after compromise");
+        (PackedUserOperation memory op,) = makeOp(s, sk, f, noop(s), defaultGas());
+        handle(op);
+        vm.prank(registrant);
+        issuer.declareCompromised(chi);
+        bytes[] memory pays = new bytes[](1);
+        pays[0] = h.pay;
+        uint256 burnedBefore = address(0).balance;
+        issuer.proveForgery(address(pm), pays);
+        assertEq(address(0).balance, burnedBefore + BOND);
+        vm.warp(end + issuer.GRACE() + issuer.BOND_HOLD() + 1);
+        uint256 before = registrant.balance;
+        vm.prank(registrant);
+        issuer.withdrawBond(chi);
+        assertEq(registrant.balance, before, "nothing is left to return");
     }
 }

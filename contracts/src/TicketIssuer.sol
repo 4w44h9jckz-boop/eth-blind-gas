@@ -16,7 +16,9 @@ interface IStakeable {
 /// @notice docs/spec/03-issuance.md and 04-escrow-and-caps.md. Keys are
 /// registered with a bond; tickets are bought for exactly D + f and settled
 /// only against an answer checked on chain; D goes to the key's pot, which no
-/// one withdraws, and refills the key's payers up to K * D each.
+/// one withdraws, and refills the key's payers up to K * D each. The bond
+/// returns to the registrant after the key's window, unless a forgery was
+/// shown, which burns it.
 contract TicketIssuer is IPayerConfig {
     uint8 public constant SCHEME_BLS = 0x01;
     uint8 public constant ROUTE_4337 = 0x01;
@@ -26,6 +28,9 @@ contract TicketIssuer is IPayerConfig {
     /// still be spent (docs/spec/01-ticket.md, section 1). Proposed in
     /// results/phase-2/parameters.json.
     uint64 public constant GRACE = 1 days;
+    /// How long a key's bond is held after end + G, so that a forgery can
+    /// still be shown with the tickets left unspent.
+    uint64 public constant BOND_HOLD = 7 days;
     /// ERC-7562's MIN_UNSTAKE_DELAY, for the stake of ERC-4337 payers.
     uint32 public constant UNSTAKE_DELAY = 1 days;
 
@@ -52,6 +57,7 @@ contract TicketIssuer is IPayerConfig {
         uint64 start;
         uint64 end;
         uint64 expiry; // B, in blocks
+        uint64 open; // requests bought, neither answered nor expired
         uint256 denomination; // D
         uint256 fee; // f
         uint256 burn; // b
@@ -115,6 +121,8 @@ contract TicketIssuer is IPayerConfig {
     error NotDistinct();
     error NotUnspent(uint256 index);
     error NoForgery(uint256 redeemed, uint256 presented, uint256 issued);
+    error BondHeld(uint256 until);
+    error RequestsOpen(uint256 open);
 
     event Registered(
         bytes32 indexed chi,
@@ -135,9 +143,10 @@ contract TicketIssuer is IPayerConfig {
     event AnswerRefused(uint256 indexed id, bytes32 indexed chi);
     event Expired(uint256 indexed id, bytes32 indexed chi, uint256 burned);
     event ToppedUp(address indexed payer, bytes32 indexed chi, uint256 amount);
-    event Tripped(bytes32 indexed chi, uint256 redeemed, uint256 issued);
+    event Tripped(bytes32 indexed chi, uint256 redeemed, uint256 issued, uint256 burned);
     event Compromised(bytes32 indexed chi);
-    event ForgeryProven(bytes32 indexed chi, address indexed payer, uint256 presented, uint256 burned);
+    event ForgeryProven(bytes32 indexed chi, address indexed payer, uint256 presented);
+    event BondWithdrawn(bytes32 indexed chi, uint256 amount);
     event FeesWithdrawn(bytes32 indexed chi, uint256 amount);
 
     constructor(
@@ -329,8 +338,9 @@ contract TicketIssuer is IPayerConfig {
     }
 
     /// Refills a payer from its key's pot, up to K * D, once a block, until
-    /// the key's spending window ends. Trips the breaker instead if the key's
-    /// payers have together redeemed more tickets than were issued.
+    /// the key's spending window ends. Trips the breaker instead, and burns
+    /// the bond, if the key's payers have together redeemed more tickets
+    /// than were issued.
     function topUp(address payer) external returns (uint256 amount) {
         Payer storage p = _payer(payer);
         Key storage k = _keys[p.chi];
@@ -339,8 +349,7 @@ contract TicketIssuer is IPayerConfig {
         p.refilledAt = uint64(block.number) + 1;
         uint256 redeemedAll = _redeemed(p.chi);
         if (redeemedAll > k.issued && !k.tripped) {
-            k.tripped = true;
-            emit Tripped(p.chi, redeemedAll, k.issued);
+            _trip(p.chi, k, redeemedAll);
             return 0;
         }
         if (k.tripped || k.compromised) revert KeyStopped(p.chi);
@@ -378,17 +387,33 @@ contract TicketIssuer is IPayerConfig {
         }
         uint256 redeemedAll = _redeemed(p.chi);
         if (redeemedAll + pays.length <= k.issued) revert NoForgery(redeemedAll, pays.length, k.issued);
-        k.tripped = true;
-        uint256 burned = k.bond;
+        _trip(p.chi, k, redeemedAll);
+        emit ForgeryProven(p.chi, payer, pays.length);
+    }
+
+    /// Returns the bond to the registrant once the key's window and the
+    /// bond's hold have passed and no request is open. A tripped key's bond
+    /// was burned, so nothing is left to return.
+    function withdrawBond(bytes32 chi) external {
+        Key storage k = _known(chi);
+        if (msg.sender != k.registrant) revert NotRegistrant();
+        uint256 until = uint256(k.end) + GRACE + BOND_HOLD;
+        if (block.timestamp <= until) revert BondHeld(until);
+        if (k.open != 0) revert RequestsOpen(k.open);
+        uint256 amount = k.bond;
         k.bond = 0;
-        _send(address(0), burned);
-        emit Tripped(p.chi, redeemedAll, k.issued);
-        emit ForgeryProven(p.chi, payer, pays.length, burned);
+        _send(msg.sender, amount);
+        emit BondWithdrawn(chi, amount);
     }
 
     /// What a key's payers have redeemed, together.
     function redeemedOf(bytes32 chi) external view returns (uint256) {
         return _redeemed(chi);
+    }
+
+    /// A key's requests bought and neither answered nor expired.
+    function openOf(bytes32 chi) external view returns (uint256) {
+        return _keys[chi].open;
     }
 
     // ------------------------------------------------------------------
@@ -405,6 +430,7 @@ contract TicketIssuer is IPayerConfig {
         uint8 code = Bls12381.checkG1(req);
         if (code != Bls12381.OK) revert BadRequest(code);
         id = nextRequest++;
+        k.open++;
         requests[id] = Request(chi, msg.sender, uint64(block.number), OPEN, keccak256(req));
         emit Bought(id, chi, msg.sender, req);
     }
@@ -439,6 +465,7 @@ contract TicketIssuer is IPayerConfig {
             if (r.state != OPEN) continue;
             if (good[i]) {
                 r.state = ANSWERED;
+                k.open--;
                 k.pot += k.denomination;
                 k.fees += k.fee;
                 k.issued++;
@@ -459,6 +486,7 @@ contract TicketIssuer is IPayerConfig {
         uint256 after_ = uint256(r.blockNumber) + k.expiry;
         if (block.number <= after_) revert TooEarly(id, after_);
         r.state = EXPIRED;
+        k.open--;
         uint256 burned = k.burn < k.bond ? k.burn : k.bond;
         k.bond -= burned;
         uint256 refund = k.denomination + k.fee;
@@ -497,6 +525,15 @@ contract TicketIssuer is IPayerConfig {
 
     function _salt(bytes32 chi, uint8 route) internal pure returns (bytes32) {
         return keccak256(abi.encodePacked(chi, route));
+    }
+
+    /// Stops the key's refills and sales for good, and burns its bond.
+    function _trip(bytes32 chi, Key storage k, uint256 redeemedAll) internal {
+        k.tripped = true;
+        uint256 burned = k.bond;
+        k.bond = 0;
+        _send(address(0), burned);
+        emit Tripped(chi, redeemedAll, k.issued, burned);
     }
 
     function _send(address to, uint256 amount) internal {
