@@ -1,0 +1,24 @@
+[package]
+name = "ticket-issuer"
+description = "Blind gas tickets, the issuer side: distributed key generation, and answering purchases recorded on chain."
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+rust-version.workspace = true
+
+[dependencies]
+ticket-core = { workspace = true }
+commonware-cryptography = { workspace = true }
+commonware-math = { workspace = true }
+commonware-parallel = { workspace = true }
+commonware-utils = { workspace = true }
+rand_chacha = { workspace = true }
+rand_core = { workspace = true }
+thiserror = { workspace = true }
+
+[dev-dependencies]
+ticket-wallet = { workspace = true }
+
+[lints]
+workspace = true

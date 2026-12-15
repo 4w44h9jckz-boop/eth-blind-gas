@@ -1,0 +1,23 @@
+[package]
+name = "ticket-wallet"
+description = "Blind gas tickets, the wallet side: kappa, r and rho derived from a seed, requests, unblinding, and the binding."
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+rust-version.workspace = true
+
+[dependencies]
+ticket-core = { workspace = true }
+commonware-math = { workspace = true }
+num-bigint = { workspace = true }
+thiserror = { workspace = true }
+
+[dev-dependencies]
+commonware-cryptography = { workspace = true }
+commonware-utils = { workspace = true }
+rand_chacha = { workspace = true }
+rand_core = { workspace = true }
+
+[lints]
+workspace = true

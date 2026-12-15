@@ -1,0 +1,39 @@
+[workspace]
+resolver = "3"
+members = [
+    "crates/ticket-core",
+    "crates/ticket-issuer",
+    "crates/ticket-wallet",
+    "crates/ticket-vectors",
+]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+license = "Apache-2.0"
+repository = "https://github.com/4w44h9jckz-boop/eth-blind-gas"
+rust-version = "1.95"
+
+[workspace.dependencies]
+ticket-core = { path = "crates/ticket-core" }
+ticket-issuer = { path = "crates/ticket-issuer" }
+ticket-wallet = { path = "crates/ticket-wallet" }
+commonware-cryptography = "=2026.11.0"
+commonware-codec = "=2026.11.0"
+commonware-math = "=2026.11.0"
+commonware-parallel = "=2026.11.0"
+commonware-utils = "=2026.11.0"
+blst = { version = "=0.3.16", default-features = false, features = ["no-threads"] }
+k256 = { version = "0.13", features = ["ecdsa"] }
+sha3 = "0.10"
+num-bigint = "0.4"
+thiserror = "2"
+hex = "0.4"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+rand = { version = "0.10", default-features = false }
+rand_core = { version = "0.10", default-features = false }
+rand_chacha = { version = "0.10", default-features = false }
+
+[workspace.lints.rust]
+unsafe_op_in_unsafe_fn = "deny"

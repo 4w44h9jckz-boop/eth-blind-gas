@@ -1,0 +1,27 @@
+[package]
+name = "ticket-core"
+description = "Blind gas tickets: the message, the key identifier, EIP-2537 encodings, the scheme interface, threshold blind BLS, and the ERC-4337 binding."
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+rust-version.workspace = true
+
+[dependencies]
+commonware-cryptography = { workspace = true }
+commonware-codec = { workspace = true }
+commonware-math = { workspace = true }
+commonware-parallel = { workspace = true }
+commonware-utils = { workspace = true }
+blst = { workspace = true }
+k256 = { workspace = true }
+sha3 = { workspace = true }
+thiserror = { workspace = true }
+
+[dev-dependencies]
+hex = { workspace = true }
+rand_chacha = { workspace = true }
+rand_core = { workspace = true }
+
+[lints]
+workspace = true

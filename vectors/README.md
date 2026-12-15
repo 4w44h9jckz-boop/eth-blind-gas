@@ -1,0 +1,56 @@
+# Vectors
+
+JSON vectors that every implementation of `docs/spec/` plays. Every byte
+string is lowercase hex with a `0x` prefix. Every file has a `version`, now 1,
+and a `description`. A case with `"error": null` must be accepted; a case with
+an error code must be refused with that code.
+
+## Who writes them
+
+- Every file except `ts-made.json` is written by `crates/ticket-vectors`:
+
+  ```bash
+  cargo run --release -p ticket-vectors -- write vectors
+  ```
+
+  The output is the same on every run: every input comes from a fixed seed.
+  `cargo run --release -p ticket-vectors -- check vectors` fails if a
+  committed file differs from what would be written, and so does the test
+  `crates/ticket-vectors/tests/vectors.rs`.
+- `ts-made.json` is written by the TypeScript implementation alone, from
+  inputs of its own, with a key it deals itself:
+
+  ```bash
+  cd ts/ticket && npm run make-vectors
+  ```
+
+  It is also the same on every run. `crates/ticket-vectors/tests/vectors.rs`
+  checks that the Rust implementation accepts it.
+
+## Who plays them
+
+- `ts/ticket/test/vectors.test.ts` rebuilds every value of every file from its
+  inputs and compares it byte for byte, accepts every valid case, and refuses
+  every refusal case with the same code.
+- `crates/ticket-vectors/tests/vectors.rs` accepts `ts-made.json`: it
+  rederives each ticket's secrets and request, recomputes each partial answer
+  from the shares, checks the combined answer and the ticket, the batch, and
+  the binding.
+- Phase 2's contracts will play `points.json`, `tickets.json`, `batch.json`
+  and `userop.json`.
+
+## The files
+
+| File | Holds | Refusal codes |
+| --- | --- | --- |
+| `messages.json` | the key terms, the preimage of $\chi$, $\chi$, and $m$ in both modes (`docs/spec/01-ticket.md`, sections 1 and 2) | `length`, `version`, `mode` |
+| `hash_to_g1.json` | the framed bytes and $H(m)$ for messages of several lengths (`docs/spec/02-schemes.md`, section 4.1) | none |
+| `points.json` | EIP-2537 G1 and G2 encodings, valid and invalid (`docs/spec/01-ticket.md`, section 6) | `length`, `padding`, `not_in_field`, `infinity`, `not_on_curve`, `not_in_subgroup` |
+| `tickets.json` | the key (four issuers, quorum three) with its shares; for each ticket the seed and path, the derived $\kappa$, $r$ and $\rho$, $m$, $H(m)$, the request, each partial answer, the combined answer, $\sigma$ and `pay`; answers and partial answers to check; tickets to refuse | `pairing`, `infinity`, `not_in_subgroup` |
+| `batch.json` | batch verification under one key: the transcript coefficients and the failing items bisection finds | none |
+| `userop.json` | EntryPoint v0.9.0's `userOpHash` for operations that carry a ticket, with and without EIP-7702 init code; $\kappa$'s signature over it; signatures to refuse (`docs/spec/06-route-4337.md`, section 2) | `length`, `bad_v`, `bad_scalar`, `high_s`, `recover`, `wrong_signer` |
+| `ts-made.json` | tickets, a batch and a binding made by `ts/ticket` alone, under a key of five issuers, quorum three | none |
+
+A refusal's code names the first rule the input breaks, in the order the
+table lists the codes. For points, that order is the one of
+`docs/spec/01-ticket.md`, section 6.

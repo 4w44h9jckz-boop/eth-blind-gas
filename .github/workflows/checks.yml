@@ -20,3 +20,36 @@ jobs:
       - name: No private names in this pull request's commit messages
         if: github.event_name == 'pull_request'
         run: python3 scripts/check-names.py --git-log "${{ github.event.pull_request.base.sha }}..${{ github.event.pull_request.head.sha }}"
+
+  rust:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Stable Rust
+        run: rustup toolchain install stable --profile minimal --component rustfmt,clippy && rustup default stable
+      - name: Format
+        run: cargo fmt --all --check
+      - name: Lints
+        run: cargo clippy --workspace --all-targets --release --locked -- -D warnings
+      - name: Tests, including the committed vectors and ts-made.json
+        run: cargo test --workspace --release --locked
+      - name: The vectors are the ones the code writes
+        run: cargo run --release --locked -p ticket-vectors -- check vectors
+
+  typescript:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: ts/ticket
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22.18"
+      - run: npm ci
+      - name: Types
+        run: npm run typecheck
+      - name: Plays every vector file
+        run: npm test
+      - name: ts-made.json is the one the code writes
+        run: npm run make-vectors && git diff --exit-code -- ../../vectors/ts-made.json

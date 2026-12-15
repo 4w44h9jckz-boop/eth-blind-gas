@@ -1,0 +1,26 @@
+{
+  "name": "@eth-blind-gas/ticket",
+  "version": "0.1.0",
+  "description": "Blind gas tickets in TypeScript: the message, the key identifier, EIP-2537 encodings, threshold blind BLS and the ERC-4337 binding, on @noble/curves.",
+  "license": "Apache-2.0",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "engines": {
+    "node": ">=22.18"
+  },
+  "scripts": {
+    "test": "node --test test/*.test.ts",
+    "typecheck": "tsc --noEmit",
+    "make-vectors": "node scripts/make-vectors.ts ../../vectors/ts-made.json"
+  },
+  "dependencies": {
+    "@noble/curves": "2.5.0",
+    "@noble/hashes": "2.5.0"
+  },
+  "devDependencies": {
+    "@types/node": "22.20.8",
+    "typescript": "5.9.3"
+  }
+}
