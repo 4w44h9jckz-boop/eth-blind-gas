@@ -1,0 +1,385 @@
+{
+  "phase": 4,
+  "date": "2026-12-15",
+  "commit": "1ad7523c16bc1464562a267f0d0bc28cb1d84dca92a84e220dd8e7a8d4982857",
+  "uncommitted_changes": false,
+  "command": "python3 frames/run.py all (after frames/setup.sh, skandha/setup.sh and cargo build --release -p ticket-tool)",
+  "part": "the first full run, through two skandha nodes, with the frames admission profile as first built: A-1 to A-8, without A-9. Kept because it shows a valid ticket refused by a node. Its write step failed on a case with no simulation; this file was written from its raw output (target/phase-4/run.json at the time) with frames/run.py's summary() at 53cb361.",
+  "finding": "tickets 4 and 5: a transaction without the post-op frame, and one whose expiry deadline is one second past the key's until, each under a valid ticket, failed simulation at the client; A-6 then recorded the ticket at node A, which refused the real transaction for each ticket with ErrTicketUsed. Without the profile both real transactions were included. Both faults are in the transaction itself, so the profile now checks them first (A-9, ErrTicketShape) and asks no client: results/phase-4/skandha.json.",
+  "without_profile": {
+    "cases": [
+      {
+        "name": "fresh sender, key 0",
+        "variant": "valid",
+        "expected": "included",
+        "node_a_result": "ok",
+        "node_a_asked_client": true,
+        "node_a_ticket": null,
+        "included": true
+      },
+      {
+        "name": "fresh sender, key 1",
+        "variant": "valid",
+        "expected": "included",
+        "node_a_result": "ok",
+        "node_a_asked_client": true,
+        "node_a_ticket": null,
+        "included": true
+      },
+      {
+        "name": "the first transaction again",
+        "variant": "valid",
+        "expected": "refused",
+        "node_a_result": "ErrNonceTooLow",
+        "node_a_asked_client": false,
+        "node_a_ticket": null,
+        "included": false
+      },
+      {
+        "name": "copy: raise_fee",
+        "variant": "raise_fee",
+        "expected": "refused",
+        "node_a_result": "ErrFrameClientRefused",
+        "node_a_asked_client": true,
+        "node_a_ticket": null,
+        "included": false
+      },
+      {
+        "name": "copy: other_sender",
+        "variant": "other_sender",
+        "expected": "refused",
+        "node_a_result": "ErrFrameClientRefused",
+        "node_a_asked_client": true,
+        "node_a_ticket": null,
+        "included": false
+      },
+      {
+        "name": "copy: other_kappa",
+        "variant": "other_kappa",
+        "expected": "refused",
+        "node_a_result": "ErrFrameClientRefused",
+        "node_a_asked_client": true,
+        "node_a_ticket": null,
+        "included": false
+      },
+      {
+        "name": "the real transaction for ticket 2",
+        "variant": "valid",
+        "expected": "included",
+        "node_a_result": "ok",
+        "node_a_asked_client": true,
+        "node_a_ticket": null,
+        "included": true
+      },
+      {
+        "name": "junk ticket",
+        "variant": "junk_ticket",
+        "expected": "refused",
+        "node_a_result": "ErrFrameClientRefused",
+        "node_a_asked_client": true,
+        "node_a_ticket": null,
+        "included": false
+      },
+      {
+        "name": "the real transaction for ticket 3",
+        "variant": "valid",
+        "expected": "included",
+        "node_a_result": "ok",
+        "node_a_asked_client": true,
+        "node_a_ticket": null,
+        "included": true
+      },
+      {
+        "name": "refused by the payer: no_post_op",
+        "variant": "no_post_op",
+        "expected": "refused",
+        "node_a_result": "ErrFrameClientRefused",
+        "node_a_asked_client": true,
+        "node_a_ticket": null,
+        "included": false
+      },
+      {
+        "name": "the real transaction for ticket 4, after one that failed",
+        "variant": "valid",
+        "expected": "refused with the profile, included without",
+        "node_a_result": "ok",
+        "node_a_asked_client": true,
+        "node_a_ticket": null,
+        "included": true
+      },
+      {
+        "name": "refused by the payer: late_deadline",
+        "variant": "late_deadline",
+        "expected": "refused",
+        "node_a_result": "ErrFrameClientRefused",
+        "node_a_asked_client": true,
+        "node_a_ticket": null,
+        "included": false
+      },
+      {
+        "name": "the real transaction for ticket 5, after one that failed",
+        "variant": "valid",
+        "expected": "refused with the profile, included without",
+        "node_a_result": "ok",
+        "node_a_asked_client": true,
+        "node_a_ticket": null,
+        "included": true
+      },
+      {
+        "name": "first of two at once through payer 0",
+        "variant": "valid",
+        "expected": "included",
+        "node_a_result": "ok",
+        "node_a_asked_client": true,
+        "node_a_ticket": null,
+        "included": true
+      },
+      {
+        "name": "second of two at once through payer 0",
+        "variant": "valid",
+        "expected": "refused",
+        "node_a_result": "ErrFramePaymasterBusy",
+        "node_a_asked_client": true,
+        "node_a_ticket": null,
+        "included": false
+      },
+      {
+        "name": "the second again, once the first is included",
+        "variant": "valid",
+        "expected": "included",
+        "node_a_result": "ok",
+        "node_a_asked_client": true,
+        "node_a_ticket": null,
+        "included": true
+      }
+    ],
+    "client_asked": {
+      "A": 15,
+      "B": 8
+    },
+    "admitted_by_gossip_at_b": 0,
+    "handed_off_by_b": 8,
+    "handoffs_the_client_took": 8
+  },
+  "with_profile": {
+    "cases": [
+      {
+        "name": "fresh sender, key 0",
+        "variant": "valid",
+        "expected": "included",
+        "node_a_result": "ok",
+        "node_a_asked_client": true,
+        "node_a_ticket": {
+          "verdict": "simulate",
+          "payer": "0xcefb112e82278de4fa1acb30f3d12fc6f5f80908",
+          "kappa": "0x044a7c88125a88016845682bca0a1f818c3facb8"
+        },
+        "included": true
+      },
+      {
+        "name": "fresh sender, key 1",
+        "variant": "valid",
+        "expected": "included",
+        "node_a_result": "ok",
+        "node_a_asked_client": true,
+        "node_a_ticket": {
+          "verdict": "simulate",
+          "payer": "0x70a5ddc91c1936a191d4383bfbd3b38aed61a7c4",
+          "kappa": "0xb11f5c6beea8841b4b32ae98053728a04b56f1bd"
+        },
+        "included": true
+      },
+      {
+        "name": "the first transaction again",
+        "variant": "valid",
+        "expected": "refused",
+        "node_a_result": "ErrNonceTooLow",
+        "node_a_asked_client": false,
+        "node_a_ticket": null,
+        "included": false
+      },
+      {
+        "name": "copy: raise_fee",
+        "variant": "raise_fee",
+        "expected": "refused",
+        "node_a_result": "ErrTicketUnbound",
+        "node_a_asked_client": false,
+        "node_a_ticket": {
+          "verdict": "refuse",
+          "error": "ErrTicketUnbound",
+          "payer": "0xcefb112e82278de4fa1acb30f3d12fc6f5f80908",
+          "kappa": "0xd9d77abeed0d8486f67616e5642d3c1b36cce7aa"
+        },
+        "included": false
+      },
+      {
+        "name": "copy: other_sender",
+        "variant": "other_sender",
+        "expected": "refused",
+        "node_a_result": "ErrTicketInvalid",
+        "node_a_asked_client": false,
+        "node_a_ticket": {
+          "verdict": "refuse",
+          "error": "ErrTicketInvalid",
+          "payer": "0xcefb112e82278de4fa1acb30f3d12fc6f5f80908",
+          "kappa": "0xd9d77abeed0d8486f67616e5642d3c1b36cce7aa"
+        },
+        "included": false
+      },
+      {
+        "name": "copy: other_kappa",
+        "variant": "other_kappa",
+        "expected": "refused",
+        "node_a_result": "ErrTicketUnbound",
+        "node_a_asked_client": false,
+        "node_a_ticket": {
+          "verdict": "refuse",
+          "error": "ErrTicketUnbound",
+          "payer": "0xcefb112e82278de4fa1acb30f3d12fc6f5f80908",
+          "kappa": "0xd9d77abeed0d8486f67616e5642d3c1b36cce7aa"
+        },
+        "included": false
+      },
+      {
+        "name": "the real transaction for ticket 2",
+        "variant": "valid",
+        "expected": "included",
+        "node_a_result": "ok",
+        "node_a_asked_client": true,
+        "node_a_ticket": {
+          "verdict": "simulate",
+          "payer": "0xcefb112e82278de4fa1acb30f3d12fc6f5f80908",
+          "kappa": "0xd9d77abeed0d8486f67616e5642d3c1b36cce7aa"
+        },
+        "included": true
+      },
+      {
+        "name": "junk ticket",
+        "variant": "junk_ticket",
+        "expected": "refused",
+        "node_a_result": "ErrTicketInvalid",
+        "node_a_asked_client": false,
+        "node_a_ticket": {
+          "verdict": "refuse",
+          "error": "ErrTicketInvalid",
+          "payer": "0x70a5ddc91c1936a191d4383bfbd3b38aed61a7c4",
+          "kappa": "0x812e231a332bd9678a737ca26a829bba82aadc63"
+        },
+        "included": false
+      },
+      {
+        "name": "the real transaction for ticket 3",
+        "variant": "valid",
+        "expected": "included",
+        "node_a_result": "ok",
+        "node_a_asked_client": true,
+        "node_a_ticket": {
+          "verdict": "simulate",
+          "payer": "0x70a5ddc91c1936a191d4383bfbd3b38aed61a7c4",
+          "kappa": "0x812e231a332bd9678a737ca26a829bba82aadc63"
+        },
+        "included": true
+      },
+      {
+        "name": "refused by the payer: no_post_op",
+        "variant": "no_post_op",
+        "expected": "refused",
+        "node_a_result": "ErrFrameClientRefused",
+        "node_a_asked_client": true,
+        "node_a_ticket": {
+          "verdict": "simulate",
+          "payer": "0xcefb112e82278de4fa1acb30f3d12fc6f5f80908",
+          "kappa": "0x1aa76a54a1074cb3eeb1ca1cde952457123b4fd8"
+        },
+        "included": false
+      },
+      {
+        "name": "the real transaction for ticket 4, after one that failed",
+        "variant": "valid",
+        "expected": "refused with the profile, included without",
+        "node_a_result": "ErrTicketUsed",
+        "node_a_asked_client": false,
+        "node_a_ticket": {
+          "verdict": "refuse",
+          "error": "ErrTicketUsed",
+          "payer": "0xcefb112e82278de4fa1acb30f3d12fc6f5f80908",
+          "kappa": "0x1aa76a54a1074cb3eeb1ca1cde952457123b4fd8"
+        },
+        "included": false
+      },
+      {
+        "name": "refused by the payer: late_deadline",
+        "variant": "late_deadline",
+        "expected": "refused",
+        "node_a_result": "ErrFrameClientRefused",
+        "node_a_asked_client": true,
+        "node_a_ticket": {
+          "verdict": "simulate",
+          "payer": "0x70a5ddc91c1936a191d4383bfbd3b38aed61a7c4",
+          "kappa": "0xaf9c924b1d139ae4ff9243ec6ad0f93db118dbb8"
+        },
+        "included": false
+      },
+      {
+        "name": "the real transaction for ticket 5, after one that failed",
+        "variant": "valid",
+        "expected": "refused with the profile, included without",
+        "node_a_result": "ErrTicketUsed",
+        "node_a_asked_client": false,
+        "node_a_ticket": {
+          "verdict": "refuse",
+          "error": "ErrTicketUsed",
+          "payer": "0x70a5ddc91c1936a191d4383bfbd3b38aed61a7c4",
+          "kappa": "0xaf9c924b1d139ae4ff9243ec6ad0f93db118dbb8"
+        },
+        "included": false
+      },
+      {
+        "name": "first of two at once through payer 0",
+        "variant": "valid",
+        "expected": "included",
+        "node_a_result": "ok",
+        "node_a_asked_client": true,
+        "node_a_ticket": {
+          "verdict": "simulate",
+          "payer": "0xcefb112e82278de4fa1acb30f3d12fc6f5f80908",
+          "kappa": "0x32fb9082ac0192c556662d3713d52e5422f484fc"
+        },
+        "included": true
+      },
+      {
+        "name": "second of two at once through payer 0",
+        "variant": "valid",
+        "expected": "refused",
+        "node_a_result": "ErrFramePaymasterBusy",
+        "node_a_asked_client": true,
+        "node_a_ticket": {
+          "verdict": "simulate",
+          "payer": "0xcefb112e82278de4fa1acb30f3d12fc6f5f80908",
+          "kappa": "0x24fccd4762d55326d6e6c9437f8e406582814233"
+        },
+        "included": false
+      },
+      {
+        "name": "the second again, once the first is included",
+        "variant": "valid",
+        "expected": "included",
+        "node_a_result": "ok",
+        "node_a_asked_client": true,
+        "node_a_ticket": {
+          "verdict": "simulate",
+          "payer": "0xcefb112e82278de4fa1acb30f3d12fc6f5f80908",
+          "kappa": "0x24fccd4762d55326d6e6c9437f8e406582814233"
+        },
+        "included": true
+      }
+    ],
+    "client_asked": {
+      "A": 9,
+      "B": 6
+    },
+    "admitted_by_gossip_at_b": 0,
+    "handed_off_by_b": 6,
+    "handoffs_the_client_took": 6
+  }
+}

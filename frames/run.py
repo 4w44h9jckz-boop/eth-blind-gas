@@ -213,9 +213,9 @@ def transfer_call(token, to, amount):
             "state": 64 * STATE_BYTE}
 
 
-# A pay frame limit below the pay frame's own use (124,946 in
+# A pay frame limit below the pay frame's own use (125,010 in
 # results/phase-4/direct.json): a well-shaped transaction under a valid ticket
-# that fails validation all the same, which no check before simulation sees.
+# that fails validation all the same, which the profile leaves to simulation.
 LOW_PAY_GAS = 100_000
 
 

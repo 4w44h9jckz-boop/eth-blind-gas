@@ -1,0 +1,408 @@
+{
+  "phase": 4,
+  "date": "2026-12-15",
+  "commit": "e86a2e56563dd320d626b282da683c9731172231f65bb7654a95ac6882265594",
+  "uncommitted_changes": false,
+  "command": "python3 frames/run.py all (after frames/setup.sh, skandha/setup.sh and cargo build --release -p ticket-tool)",
+  "input": "a fresh local ethrex chain per part (dev mode, chain id 9, the client's Hegota genesis with two development accounts and a 300,000,000 gas block, validation budget 500,000 by its flag); contracts/script/Phase4.s.sol:Setup: the issuer, two keys of four-of-four committees from two registrants, one frames payer each topped up to 0.04 ether, sixteen fresh senders with 100 DEMO each and no ether, sixteen slot-mode tickets answered; frame transactions built by ticket-tool frames-tx with frame limits {\"proof\": 5000, \"expiry\": 10000, \"verify\": 10000, \"pay\": 250000, \"pay_state\": 183600, \"post_op\": 30000}",
+  "toolchain": {
+    "forge": "forge Version: 1.7.1",
+    "solc": "0.8.28",
+    "rustc": "rustc 1.97.0 (2d8144b78 2026-07-07)",
+    "node": "v22.23.5",
+    "bun": "1.4.4",
+    "ethrex": "https://github.com/lambdaclass/ethrex at a696cc0dca8c5d0378ccb1ef85ff4c62005f7ef5",
+    "ethrex_patches": {
+      "0001-levm-HASCLAIM-and-the-default-code-as-EIP-8141-s-dra.patch": "sha256:5686c1d12751cd3eb8dd289e16fa630fbdb7691912b73cb32c18507ea7becaed",
+      "0002-rpc-ethrex_simulateFrameTransaction.patch": "sha256:c200a9c4197ee53ccaa193b761387bbe3fd5cfe4d4bd360d24b591630bbd1594",
+      "0003-levm-name-the-validation-prefix-frame-that-reverted-.patch": "sha256:676084711ebdad606b363f6bd74d1d3c51b9b85551abf5127f72e18ebbbd417b"
+    },
+    "skandha": "https://github.com/4w44h9jckz-boop/skandha at 0ebb0c1c0609fc487b50ebe7d8dcdb1bb8d0ef33",
+    "skandha_patches": {
+      "0001-tracer-allow-ERC-7562-OP-062-s-precompiles-0x01-to-0.patch": "sha256:3c7cf5d47ef922f7802940fe6a8a7206595ee582342441f590cbe0b047a4f5cd",
+      "0002-executor-eth-blind-gas-s-ERC-4337-admission-profile.patch": "sha256:fcfcec68dc949c6dc6553b31d6d6bb2a2899daf71e11284794ad4af26b02046b",
+      "0003-framepool-node-eth-blind-gas-s-frames-admission-prof.patch": "sha256:d61328d45cc215963a3a749b5bd04ad073352e4959738c467bba032952533e1c"
+    }
+  },
+  "part": "frame transactions sent to the client alone",
+  "validation_budget": {
+    "node_flag": 500000,
+    "draft_max_verify_gas": 100000
+  },
+  "setup_gas_used": {
+    "create TicketIssuer": [
+      30993616
+    ],
+    "create DemoToken": [
+      4540613
+    ],
+    "register": [
+      1933532,
+      1933544
+    ],
+    "deployPayer": [
+      4343907,
+      4343919
+    ],
+    "mint": [
+      238122,
+      140202,
+      140202,
+      140202,
+      140202,
+      140202,
+      140202,
+      140202,
+      140202,
+      140202,
+      140202,
+      140190,
+      140202,
+      140202,
+      140202,
+      140202
+    ],
+    "buy": [
+      507292,
+      409384,
+      409384,
+      409384,
+      409384,
+      409384,
+      409384,
+      409384,
+      409396,
+      409384,
+      409384,
+      409396,
+      409384,
+      409396,
+      409396,
+      409396
+    ],
+    "answer": [
+      896693,
+      896681
+    ],
+    "topUp": [
+      73430,
+      73430
+    ]
+  },
+  "cases": [
+    {
+      "name": "fresh sender, key 0",
+      "variant": "valid",
+      "expected": "included",
+      "accepted": true,
+      "error": null,
+      "included": true,
+      "client_simulation": "valid",
+      "client_simulation_at_draft_budget": "Frame transaction prefix gas budget (frames + sig cost) exceeds MAX_VERIFY_GAS",
+      "gas_used": 485943,
+      "frames": [
+        {
+          "status": 1,
+          "execution": 5000,
+          "state": 0
+        },
+        {
+          "status": 1,
+          "execution": 5000,
+          "state": 0
+        },
+        {
+          "status": 1,
+          "execution": 3051,
+          "state": 0
+        },
+        {
+          "status": 1,
+          "execution": 100,
+          "state": 0
+        },
+        {
+          "status": 1,
+          "execution": 125010,
+          "state": 183600
+        },
+        {
+          "status": 1,
+          "execution": 29891,
+          "state": 97920
+        },
+        {
+          "status": 1,
+          "execution": 14726,
+          "state": 0
+        }
+      ]
+    },
+    {
+      "name": "fresh sender, key 1",
+      "variant": "valid",
+      "expected": "included",
+      "accepted": true,
+      "error": null,
+      "included": true,
+      "client_simulation": "valid",
+      "client_simulation_at_draft_budget": "Frame transaction prefix gas budget (frames + sig cost) exceeds MAX_VERIFY_GAS",
+      "gas_used": 388023,
+      "frames": [
+        {
+          "status": 1,
+          "execution": 5000,
+          "state": 0
+        },
+        {
+          "status": 1,
+          "execution": 5000,
+          "state": 0
+        },
+        {
+          "status": 1,
+          "execution": 3051,
+          "state": 0
+        },
+        {
+          "status": 1,
+          "execution": 100,
+          "state": 0
+        },
+        {
+          "status": 1,
+          "execution": 125010,
+          "state": 183600
+        },
+        {
+          "status": 1,
+          "execution": 29891,
+          "state": 0
+        },
+        {
+          "status": 1,
+          "execution": 14726,
+          "state": 0
+        }
+      ]
+    },
+    {
+      "name": "the first transaction again",
+      "variant": "valid",
+      "expected": "refused",
+      "accepted": false,
+      "error": "Invalid params: Nonce for account too low",
+      "included": false,
+      "client_simulation": null,
+      "client_simulation_at_draft_budget": null,
+      "gas_used": null,
+      "frames": null
+    },
+    {
+      "name": "copy: raise_fee",
+      "variant": "raise_fee",
+      "expected": "refused",
+      "accepted": false,
+      "error": "Invalid params: Invalid frame transaction: the claim of a proof frame does not hold",
+      "included": false,
+      "client_simulation": "Invalid frame transaction: the claim of a proof frame does not hold",
+      "client_simulation_at_draft_budget": null,
+      "gas_used": null,
+      "frames": null
+    },
+    {
+      "name": "copy: other_sender",
+      "variant": "other_sender",
+      "expected": "refused",
+      "accepted": false,
+      "error": "Invalid params: Invalid frame transaction: the claim of a proof frame does not hold",
+      "included": false,
+      "client_simulation": "Invalid frame transaction: the claim of a proof frame does not hold",
+      "client_simulation_at_draft_budget": null,
+      "gas_used": null,
+      "frames": null
+    },
+    {
+      "name": "copy: other_kappa",
+      "variant": "other_kappa",
+      "expected": "refused",
+      "accepted": false,
+      "error": "Invalid params: Frame transaction validation-prefix simulation failed: validation prefix frame 4 reverted",
+      "included": false,
+      "client_simulation": "Frame transaction validation-prefix simulation failed: validation prefix frame 4 reverted",
+      "client_simulation_at_draft_budget": null,
+      "gas_used": null,
+      "frames": null
+    },
+    {
+      "name": "the real transaction for ticket 2",
+      "variant": "valid",
+      "expected": "included",
+      "accepted": true,
+      "error": null,
+      "included": true,
+      "client_simulation": "valid",
+      "client_simulation_at_draft_budget": "Frame transaction prefix gas budget (frames + sig cost) exceeds MAX_VERIFY_GAS",
+      "gas_used": 388047,
+      "frames": [
+        {
+          "status": 1,
+          "execution": 5000,
+          "state": 0
+        },
+        {
+          "status": 1,
+          "execution": 5000,
+          "state": 0
+        },
+        {
+          "status": 1,
+          "execution": 3051,
+          "state": 0
+        },
+        {
+          "status": 1,
+          "execution": 100,
+          "state": 0
+        },
+        {
+          "status": 1,
+          "execution": 125010,
+          "state": 183600
+        },
+        {
+          "status": 1,
+          "execution": 29891,
+          "state": 0
+        },
+        {
+          "status": 1,
+          "execution": 14726,
+          "state": 0
+        }
+      ]
+    },
+    {
+      "name": "refused by the payer: junk_ticket",
+      "variant": "junk_ticket",
+      "expected": "refused",
+      "accepted": false,
+      "error": "Invalid params: Frame transaction validation-prefix simulation failed: validation prefix frame 4 reverted",
+      "included": false,
+      "client_simulation": "Frame transaction validation-prefix simulation failed: validation prefix frame 4 reverted",
+      "client_simulation_at_draft_budget": null,
+      "gas_used": null,
+      "frames": null
+    },
+    {
+      "name": "refused by the payer: no_post_op",
+      "variant": "no_post_op",
+      "expected": "refused",
+      "accepted": false,
+      "error": "Invalid params: Frame transaction validation-prefix simulation failed: validation prefix frame 4 reverted",
+      "included": false,
+      "client_simulation": "Frame transaction validation-prefix simulation failed: validation prefix frame 4 reverted",
+      "client_simulation_at_draft_budget": null,
+      "gas_used": null,
+      "frames": null
+    },
+    {
+      "name": "refused by the payer: late_deadline",
+      "variant": "late_deadline",
+      "expected": "refused",
+      "accepted": false,
+      "error": "Invalid params: Frame transaction validation-prefix simulation failed: validation prefix frame 4 reverted",
+      "included": false,
+      "client_simulation": "Frame transaction validation-prefix simulation failed: validation prefix frame 4 reverted",
+      "client_simulation_at_draft_budget": null,
+      "gas_used": null,
+      "frames": null
+    },
+    {
+      "name": "refused by the payer: low_pay_gas",
+      "variant": "low_pay_gas",
+      "expected": "refused",
+      "accepted": false,
+      "error": "Invalid params: Frame transaction validation-prefix simulation failed: validation prefix frame 4 reverted",
+      "included": false,
+      "client_simulation": "Frame transaction validation-prefix simulation failed: validation prefix frame 4 reverted",
+      "client_simulation_at_draft_budget": null,
+      "gas_used": null,
+      "frames": null
+    },
+    {
+      "name": "the real transaction for ticket 3",
+      "variant": "valid",
+      "expected": "included",
+      "accepted": true,
+      "error": null,
+      "included": true,
+      "client_simulation": "valid",
+      "client_simulation_at_draft_budget": "Frame transaction prefix gas budget (frames + sig cost) exceeds MAX_VERIFY_GAS",
+      "gas_used": 388035,
+      "frames": [
+        {
+          "status": 1,
+          "execution": 5000,
+          "state": 0
+        },
+        {
+          "status": 1,
+          "execution": 5000,
+          "state": 0
+        },
+        {
+          "status": 1,
+          "execution": 3051,
+          "state": 0
+        },
+        {
+          "status": 1,
+          "execution": 100,
+          "state": 0
+        },
+        {
+          "status": 1,
+          "execution": 125010,
+          "state": 183600
+        },
+        {
+          "status": 1,
+          "execution": 29891,
+          "state": 0
+        },
+        {
+          "status": 1,
+          "execution": 14726,
+          "state": 0
+        }
+      ]
+    }
+  ],
+  "frame_order": [
+    "proof (sender)",
+    "proof (kappa)",
+    "expiry verifier",
+    "only_verify (sender)",
+    "pay (payer)",
+    "transfer (sender)",
+    "post-op (payer)"
+  ],
+  "payers": {
+    "0xb01B1E010f4eB1e1f8272e848147c4267b9D0dD4": {
+      "key": 0,
+      "balance_before_wei": 40000000000000000,
+      "balance_after_wei": 39123983946871447,
+      "redeemed_before": 0,
+      "redeemed_after": 2
+    },
+    "0xa70c4dDbf4A632CFc5657E1C215D07c2bcB573C7": {
+      "key": 1,
+      "balance_before_wei": 40000000000000000,
+      "balance_after_wei": 39222390508414399,
+      "redeemed_before": 0,
+      "redeemed_after": 2
+    }
+  },
+  "tokens_received_by_recipient": "4000000000000000000"
+}
