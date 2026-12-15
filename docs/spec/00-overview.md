@@ -79,7 +79,9 @@ where each meets this design.
    the ticket spent (`05-route-frames.md`, `06-route-4337.md`).
 6. **Settle.** Anyone refills a payer from the key's escrow, at most once a
    block and up to a cap of $K$ tickets' worth (`04-escrow-and-caps.md`). The
-   issuers withdraw their fees. Nobody withdraws escrow.
+   issuers withdraw their fees, and their bond once the window and a hold
+   have passed, unless a forgery was shown, which burns it. Nobody withdraws
+   escrow.
 
 ## What is fixed and what is left open
 

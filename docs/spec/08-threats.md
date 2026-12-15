@@ -5,7 +5,7 @@
 | Adversary | Wants | What stops it, or bounds it |
 | --- | --- | --- |
 | the issuers, all of them colluding | to link a ticket to its purchase | perfect blindness (`02-schemes.md`): requests are uniform whatever the message, and the buyer checks the key and the answer itself. They still see every purchase and its timing |
-| $t$ issuers colluding | to mint tickets for themselves | each payer holds at most $K \cdot D$, refills are once a block, and the circuit breaker stops them (`04-escrow-and-caps.md`). The loss is bounded by $K \cdot D$ per payer between refills |
+| $t$ issuers colluding | to mint tickets for themselves | refills are at most $K \cdot D$ per payer and once a block, so a forger takes at most that per block. The circuit breaker trips by the redemption count or on evidence of unspent tickets, and burns the whole bond (`04-escrow-and-caps.md`, section 3). The loss is bounded by the key's pot, not by $K \cdot D$: Phase 2 showed the count alone trips only once the pot is empty (`results/phase-2/forgery.json`) |
 | the issuers | to refuse a buyer | the refusal is public: the request expires, the buyer is refunded, and $b$ of the bond burns (`03-issuance.md`) |
 | a buyer | more tickets than it paid for | one answer settles one paid request recorded on chain |
 | a ticket's holder | to spend it twice | slot mode: the protocol's nonce. Key mode: the payer's spent record. Across payers: $m$ names its payer (`01-ticket.md`) |
@@ -53,7 +53,9 @@ Each is written before any code, and is not edited after a result is seen.
 - A purchase is public. A wallet that buys only when it needs to spend is
   linked by timing.
 - The issuers are a new party trusted with liveness and with the escrow they
-  can mint against.
+  can mint against. A forgery can take a key's whole pot, at $K \cdot D$ per
+  payer per block; what deters it is the bond it burns once shown
+  (`04-escrow-and-caps.md`, section 3).
 - The default scheme is not post-quantum for unforgeability.
 - On the frames route, the check is over EIP-8141's `MAX_VERIFY_GAS`, and a
   non-canonical payer sponsors one pending transaction at a time

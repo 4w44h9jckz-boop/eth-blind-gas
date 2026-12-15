@@ -10,16 +10,25 @@ issuer reads.
 
 | Call | Who | What it does |
 | --- | --- | --- |
-| `register(scheme, pk, start, end, D, f, B, b)` | the issuers' registrant | runs `checkKey`, applies the overlap rule of `01-ticket.md`, takes the bond as the call's value, and records the key under $\chi$ |
-| `deployPayer(chi, route)` | anyone | deploys the key's payer for a route with `CREATE2`, using the route's template as init code and a salt made from $\chi$ and the route, so its address follows from $\chi$ (`07-admission.md`, A-1) |
-| `buy(chi, req)` | anyone | takes exactly $D + f$, runs `checkRequest`, refuses after `end`, and records the request with its buyer and block. It names no route, because the route is inside $m$ |
-| `answer(chi, ids, resps)` | anyone, usually one issuer for the committee | for each open request in `ids`, runs `checkAnswer`; on success it moves $D$ to the key's escrow and $f$ to its fees, and logs the answer |
-| `expire(id)` | anyone | once a request has been open more than $B$ blocks, refunds $D + f$ to its buyer and burns $b$ of the key's bond |
-| `topUp(payer)` | anyone | refills either of a key's payers from its one escrow, until the key's spending window ends (`04-escrow-and-caps.md`) |
+| `register(scheme, pk, start, end, D, f, B, b)` | the issuers' registrant | runs `checkKey`, applies the overlap rule of `01-ticket.md`, takes the bond as the call's value, and records the key under $\chi$. It refuses unless $0 <$ `start` $<$ `end`, $D$, $B$ and $b$ are not zero, and the bond is at least $b$ |
+| `deployPayer(chi, route)` | anyone | deploys the key's payer for a route with `CREATE2`, using the route's template as init code and a salt made from $\chi$ and the route, so its address follows from $\chi$ (`07-admission.md`, A-1). On the ERC-4337 route, the call's value becomes the payer's EntryPoint stake |
+| `buy(chi, req)` | anyone | takes exactly $D + f$, runs `checkRequest`, refuses outside `start` to `end`, once the key is stopped, or once its bond is below $b$, and records the hash of the request with its buyer and block. It names no route, because the route is inside $m$ |
+| `answer(chi, ids, reqs, resps)` | anyone, usually one issuer for the committee | takes the requests again and checks each against its recorded hash; checks the answers to the open ones in one weighted pairing check, halving down to the bad ones; for each correct answer it moves $D$ to the key's escrow and $f$ to its fees, and logs the answer. A request whose answer is wrong stays open |
+| `expire(id)` | anyone | once a request has been open more than $B$ blocks, refunds $D + f$ to its buyer and burns $b$ of the key's bond, or what is left of it. A refund the buyer's address refuses is held for it to withdraw |
+| `topUp(payer)` | anyone | refills either of a key's payers from its one escrow, until the key's spending window ends; trips the circuit breaker instead if the key's payers have redeemed more tickets than were issued (`04-escrow-and-caps.md`) |
+| `proveForgery(payer, pays)` | anyone | trips the circuit breaker on evidence of a forgery, and burns the whole bond (`04-escrow-and-caps.md`, section 3) |
+| `declareCompromised(chi)` | the registrant | stops the key's sales and refills |
 | `withdrawFees(chi)` | the registrant | sends the key's accrued fees to the registrant |
+| `withdrawBond(chi)` | the registrant | returns what is left of the bond after `end` $+ G$ and a hold of seven days, once no request is open (section 2) |
+| `unlockStake(payer)`, `withdrawStake(payer)` | whoever staked the payer | after `end` $+ G$, unlocks and then withdraws an ERC-4337 payer's stake |
 
 Events log every registration, purchase, answer, expiry and refill, with the
 request and the answer in full. A wallet reads its answer from the log.
+
+The contract stores the hash of a request rather than the request. A request
+is a G1 point, 128 bytes in EIP-2537's encoding, so storing it would take four
+storage slots per purchase. The answering call carries the requests again in
+its calldata instead, and the contract checks them against the hashes.
 
 **The issuers' log is the contract.** A blinded request carries nothing that
 lets an issuer match it to another. An issuer that counts only its own
@@ -53,8 +62,22 @@ bond falls below $b$ sells no more.
   $b$. A key's issuers MAY apply a policy to buyers at purchase. That policy
   sees the buyer, and pays for each refusal. The spend stays blind whatever
   the policy.
-- **The bond sizes the cost of censoring.** Choosing $b$ and $B$ is a Phase 2
-  question, measured against how fast a committee answers.
+- **The bond sizes the cost of censoring.** Phase 2 proposes $B$ = 300
+  blocks, an hour at 12-second slots, and $b$ = 0.03 ether
+  (`results/phase-2/parameters.json`). An hour lets a committee batch its
+  answers: on a local Prague chain an answer alone used 279,367 gas, and a
+  batch of 16 used 53,421 a ticket (`results/phase-2/gas.json`, receipts,
+  which move by tens of gas between runs with the random requests in their
+  calldata). At 100 gwei, an answer alone costs 0.0279 ether, so $b$ above that makes
+  refusing a buyer cost the issuers more than answering. Phase 5 measures how
+  fast a committee answers, and revisits $B$.
+- **The bond comes back if nothing went wrong.** `withdrawBond` returns what
+  is left of it to the registrant once `end` $+ G$ and a hold of seven days
+  have passed and no request under the key is open. A shown forgery burns all
+  of it first (`04-escrow-and-caps.md`, section 3). Burning a bond that would
+  never have come back would cost the issuers nothing more, which is why it
+  is returned otherwise. The hold leaves time to show a forgery with tickets
+  left unspent at the end of the window.
 
 ## 3. The committee behind a key
 
@@ -86,7 +109,9 @@ drawn at random, between a purchase and the spend of the ticket it bought.
 ## 5. Alternatives considered
 
 Answers checked on chain are the default. Phase 2 prices
-two alternatives beside it. In both, the purchase and its blinded request are
+two alternatives beside it (`results/phase-2/alternatives.json`). Checked on
+chain, an answer alone costs 287,598 gas of execution, and 57,700 a ticket in
+a batch of 16. In both, the purchase and its blinded request are
 still recorded on chain. So the count stays exact as long as each issuer
 answers only requests recorded there.
 - **Answers off chain.** The issuers send the answer to the buyer directly.
@@ -99,10 +124,18 @@ answers only requests recorded there.
   without the contract checking it, and the money moves once a challenge
   window has passed. Within the window, anyone can show the answer wrong with
   the pairing check, which refunds the buyer and burns $b$. This keeps the
-  refund, and saves the check when no one cheats.
+  refund, and saves the check when no one cheats: an estimated 153,552 gas
+  for an answer alone and 31,472 a ticket in a batch of 16, the measured
+  answer call less its measured weighted check. A challenge costs 105,397
+  gas. The settlement after the window needs a second write per request, or
+  a lazy settlement on refill, which is not built here.
 - **Issuance one session at a time.** This is required for blind Schnorr
   (`02-schemes.md`, section 4.2), and unnecessary for the default scheme.
 
 ## 6. Open in this document
 
-- $B$, $b$ and the bond's size, in Phase 2.
+- The bond's size. Since a shown forgery burns it, a bond at least the key's
+  pot makes a forgery cost the issuers at least what it can take
+  (`04-escrow-and-caps.md`, section 3). Whether the contract caps the pot at
+  the bond, or a wallet refuses to buy past it, is left to Phase 5.
+- $B$, against how fast a committee answers, in Phase 5.

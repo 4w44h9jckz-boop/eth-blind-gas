@@ -25,8 +25,11 @@ spent from `start` until `end` $+ G$. The grace period $G$ is a constant of
 the issuer contract, the same for every key it registers, so $\chi$ fixes it
 through $I$. It lets a ticket bought just before `end` still be spent. Each
 ticket spent in the grace period sits in a smaller crowd.
-Phase 2 proposes $G$. Throughout this specification, "the key's spending
-window" means `start` to `end` $+ G$.
+Phase 2 sets $G$ to one day (`results/phase-2/parameters.json`): long enough
+for a ticket bought just before `end` to be answered within $B$ blocks and
+then spent after the wallet's random delay, and short against a window of
+weeks. Throughout this specification, "the key's spending window" means
+`start` to `end` $+ G$. A registration requires $0 <$ `start` $<$ `end`.
 
 **One key per scheme, denomination and epoch window.** Each further key under
 the same terms splits the crowd. The issuer contract refuses a registration

@@ -15,8 +15,13 @@ exposed to duplicates.
 
 **A-1. Recognise the payer without a list.** The issuer contract deploys each
 payer with `CREATE2`, using a salt made from $\chi$ and the route, and the
-route's template as init code. So a node computes a key's payer address from
-$\chi$ alone. It reads the issuer contract once per key, and caches the
+route's template as init code. The salt is
+$\mathrm{keccak256}(\chi \Vert \mathrm{route})$, with the route one byte:
+`0x01` for ERC-4337 and `0x02` for frames. The init code is the same for every
+key on a route, since a payer reads its configuration back from the issuer
+contract as it is built (`06-route-4337.md`, section 1), and the issuer
+contract publishes its hash for each route. So a node computes a key's payer
+address from $\chi$ alone. It reads the issuer contract once per key, and caches the
 result, to learn the key's scheme, window, $D$, bond and pot. A payer that is
 not at its computed address is not a ticket payer, and these rules do not
 apply to it.

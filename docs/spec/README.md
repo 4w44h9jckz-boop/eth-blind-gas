@@ -1,12 +1,31 @@
 # Specification draft
 
-Version 1, Phase 1. The byte layouts of the message, $\chi$, the encodings,
+Version 2, Phase 2. The byte layouts of the message, $\chi$, the encodings,
 the hash to G1, the wallet's derivation, batch verification and the ERC-4337
 binding are fixed by the vectors in `vectors/`, which the Rust and TypeScript
-implementations agree on. Phase 2's contracts are the third implementation to
-play them. Everything else is still a proposal.
+implementations agree on and the contracts in `contracts/` play. The issuer
+contract and the ERC-4337 paymaster are built and measured
+(`results/phase-2/`). Everything else is still a proposal.
 
-Changes from version 0:
+Changes from version 1:
+- the circuit breaker: the redemption count alone trips only once the pot is
+  empty, so the breaker also trips on evidence of unspent tickets, either
+  trip burns the whole bond, and a bond not burned returns after the window
+  (`04-escrow-and-caps.md`, section 3; `03-issuance.md`, section 2);
+- what $K$ bounds: the rate of a forgery, not its total
+  (`04-escrow-and-caps.md`, section 2);
+- the issuer contract's calls as built, with the requests passed again to
+  `answer` (`03-issuance.md`, section 1);
+- the proposals $B$ = 300 blocks, $b$ = 0.03 ether, $K$ = 4 and $G$ = one day
+  (`03-issuance.md`, section 2; `01-ticket.md`, section 1);
+- the paymaster's validation as built: the binding's signature-failure code,
+  the count of redemptions in both modes, and `validAfter` = `start` $- 1$
+  (`06-route-4337.md`, section 1);
+- $h$ = 10,000 and the measured validation gas (`06-route-4337.md`,
+  sections 3 and 4);
+- the payer's salt and route bytes (`07-admission.md`, A-1).
+
+Changes from version 0 to version 1:
 - the exact hash to G1 (`02-schemes.md`, section 4.1);
 - the wallet's derivation of $\kappa$, $r$ and $\rho$, and what deriving $r$
   costs (`01-ticket.md`, section 3.1);

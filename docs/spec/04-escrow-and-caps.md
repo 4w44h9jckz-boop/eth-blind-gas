@@ -25,27 +25,75 @@ A payer holds at most $K$ tickets' worth, $K \cdot D$:
 to $K \cdot D$, at most once per block per payer.
 
 $K$ bounds three things:
-- **What a forger takes between refills.** Someone holding a forged or leaked
-  key can drain at most $K \cdot D$ from each payer before anyone can react.
+- **How fast a forger takes.** Someone holding a forged or leaked key can
+  drain at most $K \cdot D$ from each payer per block, since refills come at
+  most once a block. It does not bound the total, which is the pot
+  (section 3).
 - **How many redemptions a payer funds at once.** This includes the pending
   transactions a node reserves against it.
 - **How many redemptions per block a payer pays for.**
 
-A large $K$ serves busy keys. A small $K$ bounds the loss. The two routes may
-use different $K$s for one key.
+A large $K$ serves busy keys. A small $K$ slows a forger. The two routes may
+use different $K$s for one key. Phase 2 proposes $K$ = 4 for both, which
+serves the bundler tests of Phase 3; a busy key sizes $K$ to its spends per
+block (`results/phase-2/parameters.json`).
 
 ## 3. The circuit breaker
 
-The breaker is to stop refilling. If a payer has paid out more than the key
-issued, which shows a forgery, or if the issuers declare their key
-compromised, refills stop. Stopping writes nothing to any payer, so it
-invalidates no transaction already pending. It only lets the payer run dry.
-What is lost is bounded by $K \cdot D$ per payer, plus the pot if the
-breaker never trips.
+The breaker is to stop refilling, and sales. Stopping writes nothing to any
+payer, so it invalidates no transaction already pending. It only lets the
+payer run dry. It trips in three ways:
+- **By the count.** Each payer counts its redemptions, in both modes, in its
+  own storage during validation. `topUp` reads the counts of the key's payers,
+  and trips the breaker instead of refilling when together they exceed
+  $\mathrm{issued}_\chi$. Every redemption needs a valid ticket on a distinct
+  message, so more redemptions than answers shows that someone holding the
+  key signed tickets nobody bought.
+- **By evidence.** `proveForgery(payer, pays)` takes key-mode tickets that
+  verify at the payer and are unspent there, with distinct $\kappa$s. Every
+  ticket issued is either redeemed or unspent. So if the tickets shown and
+  the redemptions together outnumber $\mathrm{issued}_\chi$, a ticket was
+  forged, and the breaker trips. The tickets shown stay unspent.
+- **By declaration.** The registrant declares the key compromised.
 
-Every redemption is a payout, so a payer's redemptions are counted on chain.
-The issuer contract MAY read them from the payers to trip the breaker by
-itself. Phase 2 decides whether that read is worth its gas.
+The first two burn the whole bond. A declaration does not, and does not shield
+the bond from a forgery shown later.
+
+**What the count alone does not stop.** Phase 2 set out to show that the count
+bounds a forgery's loss to $K \cdot D$ per payer, and it does not
+(`results/phase-2/forgery.json`). On the ERC-4337 route, each forged ticket
+draws close to $D$ from the payer, its credit included, and the pot holds $D$
+per ticket issued. Once the payer cannot cover an operation's `maxCost`, the
+EntryPoint refuses the honest holders' operations before the paymaster runs,
+so they are not counted. The count of redemptions passes the count issued
+only once the pot is empty. With $K$ = 4 and $D$ = 0.01 ether, a forger
+spending from fresh accounts and refilling once a block drew 92.5% of the
+value issued under a key with 8 tickets bought, and 96.3% with 16, before the
+count tripped. So what a forger can take is the pot, at $K \cdot D$ per payer
+per block.
+
+**What the evidence adds.** When the pot runs dry under a forgery, honest
+holders are left with tickets the payer cannot pay. Let $U$ be the tickets
+issued and unspent, $X$ the forged ones redeemed, and $u$ the number of
+unspent tickets one holder shows. Then the redemptions are
+$\mathrm{issued}_\chi - U + X$, and the evidence trips the breaker when
+$u > U - X$. Once the honest spends stop at a dry payer, $U$ is about $X$,
+and one stranded ticket is enough. Before that, a holder of $u$ tickets trips
+it $u$ forged spends before the count would. A forger can stay unseen only by
+taking no more than the value of tickets that are never spent and never
+shown, value which would otherwise stay in the pot for good (section 5).
+
+**Why the bond burns.** With the bond returned after the window when nothing
+went wrong (`03-issuance.md`, section 2), a forgery that is shown costs the
+issuers their whole bond. A bond at least the size of the pot makes a forgery
+cost at least what it can take. A wallet SHOULD check, before it buys, that
+the key's bond covers its pot, and SHOULD show a forgery with its unspent
+tickets when the payer can no longer pay them.
+
+Burning rather than paying the bond to the stranded holders follows the
+expiry rule (`03-issuance.md`, section 2), and leaves them unpaid. Whether a
+shown forgery should instead move the bond to the holders it stranded is
+open.
 
 ## 4. What one ticket pays
 
@@ -56,7 +104,9 @@ A ticket pays at most $D$ for the transaction that carries it:
   credits what is left of $D$ to the sender's own EntryPoint deposit, less a
   bound on the final cost (`06-route-4337.md`, section 4). So a large $D$
   costs the user only capital, not gas. The fresh account then pays for its
-  later operations itself, with no ticket.
+  later operations itself, with no ticket. The final cost and the credit
+  together are at most $D$, measured over 61 `postOp` gas limits
+  (`results/phase-2/postop-overhead.json`).
 
 ## 5. Tickets never spent
 
@@ -81,9 +131,11 @@ purchase, so a purchase does not reveal its route. A pot per route would make
 the buyer name its route when buying, and so split the key's crowd by route.
 
 A forgery on either route draws on the one pot. $K \cdot D$ per payer bounds
-what it takes between refills, and the circuit breaker stops refills for the
-whole key.
+how fast it takes, and the circuit breaker stops refills for the whole key.
 
 ## 7. Open in this document
 
-- $K$ per route, measured in Phase 2.
+- $K$ per route for a busy key, once Phase 3 and Phase 4 measure spends per
+  block.
+- Whether a shown forgery moves the bond to the holders it stranded
+  (section 3).
