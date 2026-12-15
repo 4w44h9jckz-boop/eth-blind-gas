@@ -30,6 +30,7 @@ Needs frames/setup.sh (the client), skandha/setup.sh (the nodes) and
 `cargo build --release -p ticket-tool` first. Local chains only.
 Run from anywhere: python3 frames/run.py [all|direct|skandha|write]
 """
+import collections
 import datetime
 import hashlib
 import json
@@ -564,7 +565,10 @@ def summary(r):
                    "node_a_result": c["node_a"]["result"], "node_a_asked_client": c["node_a"]["asked_client"],
                    "node_a_ticket": c["node_a"]["ticket"], "included": c["included"]} for c in r["cases"]],
         "client_asked": asked,
-        "admitted_by_gossip_at_b": sum(1 for x in logs["B"] if x.get("event") == "gossip" and x.get("result") == "OK"),
+        "node_a_results": dict(sorted(collections.Counter(
+            x.get("result") for x in logs["A"] if x.get("event") == "rpc").items())),
+        "relayed_by_a": sum(1 for x in logs["A"] if x.get("event") == "relay"),
+        "admitted_by_gossip_at_b": sum(1 for x in logs["B"] if x.get("event") == "gossip" and x.get("result") == "ok"),
         "handed_off_by_b": sum(1 for x in logs["B"] if x.get("event") == "handoff"),
         "handoffs_the_client_took": sum(1 for x in logs["B"] if x.get("event") == "handoff" and x.get("agrees")),
     }
