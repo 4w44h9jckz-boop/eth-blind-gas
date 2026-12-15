@@ -14,3 +14,4 @@ to add a dated note that points to the record that supersedes it.
 | [0006](0006-kappa-signs-the-v09-userophash.md) | $\kappa$ signs EntryPoint v0.9.0's `userOpHash` raw, computed with the paymaster signature suffix in place |
 | [0007](0007-batch-coefficients.md) | Batch verification coefficients drawn from the batch by keccak256 |
 | [0008](0008-phase-1-dependencies-and-constants.md) | Phase 1's pins, blst beside Commonware, TypeScript written afresh, `verifyGas` provisional, the vectors crate |
+| [0009](0009-checkpoint-1-answers.md) | Checkpoint 1: $r$ derived from the seed by default, the TypeScript side independent, the Phase 1 pull request opened |

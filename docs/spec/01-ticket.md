@@ -119,9 +119,9 @@ link each request to its ticket. That search is $2^{256}$ evaluations of
 SHA-256, or about $2^{128}$ with Grover's algorithm, so blindness then rests on
 the secrecy of the seed and on SHA-256 as a pseudorandom function. Deriving
 $\kappa$ already put the same condition on the unlinkability of one wallet's
-spends to each other. A wallet MAY draw $r$ at random instead and keep it
-until the answer arrives. The choice is the wallet's alone, invisible to
-everyone else (`decisions/0005`).
+spends to each other. A wallet derives $r$ by default (`decisions/0009`). It
+MAY draw $r$ at random instead and keep it until the answer arrives. The
+choice is the wallet's alone, invisible to everyone else (`decisions/0005`).
 
 ## 4. The two spent rules
 

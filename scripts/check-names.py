@@ -115,7 +115,8 @@ def main(argv):
         ).stdout
         commit = None
         for line in log.split("\n"):
-            if re.fullmatch(r"[0-9a-f]{40}", line):
+            # SHA-1 or SHA-256 object names: this repository uses SHA-256.
+            if re.fullmatch(r"[0-9a-f]{40}|[0-9a-f]{64}", line):
                 commit = line
                 continue
             if hits(line):
