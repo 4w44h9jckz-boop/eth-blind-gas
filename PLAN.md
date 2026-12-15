@@ -34,6 +34,16 @@ are not on the branch `plan` are the files on `main` and its phase branches.
   without it, one duplicate made skandha cancel a whole bundle. The plan's
   premise that skandha lacked EntryPoint v0.9.0 was wrong
   (`decisions/0014`).
+- **Phase 4:** built and run on a local EIP-8141 client, ethrex with three
+  patches (`results/phase-4/` on the working branch, `decisions/0016` and
+  `0017`). Fresh senders are paid, junk and copies are refused before
+  simulation, no copy is mined. The first run showed a valid ticket refused
+  by a node: a malformed transaction under it failed simulation and A-6
+  burnt it. A-9 now checks the payer's shape first, on both routes
+  (`decisions/0018`). A well-shaped transaction that fails for gas still
+  costs its ticket, as A-6 chooses. The check uses 138,161 gas, over the
+  draft's 100,000. The run's transactions are fixtures checked offline, and
+  the note for EIP-8141's authors is a draft in `docs/notes/eip-8141.md`.
 
 The phases below are unchanged: what each delivers, when it is done and what
 would show it wrong are as first written.

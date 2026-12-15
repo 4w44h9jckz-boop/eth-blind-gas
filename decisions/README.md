@@ -21,3 +21,7 @@ to add a dated note that points to the record that supersedes it.
 | [0013](0013-phase-2-contract-choices.md) | Phase 2's contract choices: template data contracts, the payer's configuration read back, route bytes and salt, the binding's failure code, the count in both modes |
 | [0014](0014-skandha-as-found-and-patched.md) | skandha already simulates EntryPoint v0.9.0; its tracer's precompile list is too narrow; the patches live here, not on the fork |
 | [0015](0015-admission-order-and-a-stopped-key.md) | The admission checks run cheapest first; A-3 no longer refuses a stopped key, whose payer still honours its tickets |
+| [0016](0016-the-local-eip-8141-client.md) | ethrex as the local EIP-8141 client, its three patches, and the run's local settings |
+| [0017](0017-the-frames-payer-as-built.md) | The frames payer: the count in a post-op, the window in the expiry frame, `HASCLAIM` over the signature hash, slot mode only, the fresh sender's state gas |
+| [0018](0018-a-9-the-shape-before-the-ticket.md) | After the first Phase 4 run refused valid tickets: A-9 checks the payer's shape before the ticket, on both routes |
+| [0019](0019-the-frames-profile-in-skandha.md) | The frames profile in skandha: a proof envelope, A-8 and A-5 empty, the check before the client, no Rust reference yet |
