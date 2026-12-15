@@ -30,6 +30,10 @@ Changes from version 0:
 | [`07-admission.md`](07-admission.md) | What a mempool node checks before it simulates, on both routes. |
 | [`08-threats.md`](08-threats.md) | Who the adversaries are, what each property rests on, what would show each wrong, and the known limits. |
 
+Where this text says that a phase will do something, it refers to the plan:
+`PLAN.md` on the branch `plan`, which is never merged into `main`. The
+records of why each choice was made are in `decisions/` on that branch.
+
 Conventions:
 - "MUST", "SHOULD" and "MAY" are used as in RFC 2119.
 - $\Vert$ is byte concatenation, and integers are big-endian.

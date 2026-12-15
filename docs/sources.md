@@ -10,7 +10,7 @@ pieces are not vendored as they are.
 
 | Repository | Commit read | What is used | Licence |
 | --- | --- | --- | --- |
-| [kohaku-rs](https://github.com/4w44h9jckz-boop/kohaku-rs) | `master` at `e2c14ac` | `crates/frame-ticket`: threshold blind BLS on Commonware (`src/blind.rs`), the issuer committee and its shared count (`src/issuers.rs`), the frames ticket and its EIP-2537 encodings (`src/ticket.rs`), the bound ticket (`src/bound.rs`) and the paymaster bytecode (`contracts/`); `crates/ticket-read`, a private read paid with a ticket; `crates/frame-secrets`, derivation from a seed; `crates/userop-kit`, ERC-4337 operations | none declared at this commit: no licence file, and no licence field in its Cargo manifests. Nothing is copied from it; what is needed is written afresh from `docs/spec/` (`decisions/0003`) |
+| [kohaku-rs](https://github.com/4w44h9jckz-boop/kohaku-rs) | `master` at `e2c14ac` | `crates/frame-ticket`: threshold blind BLS on Commonware (`src/blind.rs`), the issuer committee and its shared count (`src/issuers.rs`), the frames ticket and its EIP-2537 encodings (`src/ticket.rs`), the bound ticket (`src/bound.rs`) and the paymaster bytecode (`contracts/`); `crates/ticket-read`, a private read paid with a ticket; `crates/frame-secrets`, derivation from a seed; `crates/userop-kit`, ERC-4337 operations | none declared at this commit: no licence file, and no licence field in its Cargo manifests. Nothing is copied from it; what is needed is written afresh from `docs/spec/` |
 | [exp-frames](https://github.com/4w44h9jckz-boop/exp-frames) | `main` at `4da238c` | experiment 36, blind tickets on the Hegota testnet (`experiments/36-blind-tickets/`, with `TicketPaymaster.yul` and its record); experiment 37, a read paid with a ticket; experiment 48, the bound ticket (`BoundTicketPaymaster.yul`); experiment 21, ERC-4337 v0.8 beside frames | Apache-2.0 |
 | [skandha](https://github.com/4w44h9jckz-boop/skandha) | `develop` at `0ebb0c1` | `packages/framepool/src/claimticket.ts`, a node's ticket check before simulation, with EIP-2537 decoding rules; the frame pool that plays the admission vectors; the ERC-4337 mempool that Phase 3 extends | MIT |
 | [exp-mempool-l2s](https://github.com/4w44h9jckz-boop/exp-mempool-l2s) | `main` at `c961f20` | `docs/spec/10-claim-gated-admission.md`, version 6, clauses CG-1 to CG-12; `conformance/vectors/claim-gated/`; the Python reference of the ticket check under `ref/python/` | Apache-2.0 |
@@ -33,7 +33,7 @@ What these runs found, and this specification carries forward:
 ## Libraries the code depends on (from Phase 1)
 
 Pinned exactly in `Cargo.toml` and `ts/ticket/package.json`, with their
-lockfiles committed (`decisions/0008`).
+lockfiles committed.
 
 | Library | Version | Used for | Licence |
 | --- | --- | --- | --- |

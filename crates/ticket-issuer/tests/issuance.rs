@@ -1,6 +1,7 @@
 //! Issuance from a key generation, and the over-issuance test of Phase 1:
 //! a buyer that sends each request to a different quorum must get no more
-//! tickets than the requests it paid for (`PLAN.md`, Phase 1).
+//! tickets than the requests it paid for (the plan's Phase 1: `PLAN.md` on
+//! the branch `plan`).
 
 use ticket_core::{G1, bls, encoding::encode_g1, message::MODE_KEY};
 use ticket_issuer::{CountingIssuer, IssueError, Issuer, PurchaseBook, dkg};

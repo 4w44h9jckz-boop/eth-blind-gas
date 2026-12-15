@@ -2,8 +2,8 @@
 //! `ticket-vectors check DIR` fails if any file in DIR differs from what
 //! would be written.
 //! `ticket-vectors uniformity N SEED` and `ticket-vectors over-issuance`
-//! run Phase 1's measurements and print JSON (`PLAN.md`, Phase 1, "Would show
-//! it wrong").
+//! run Phase 1's measurements and print JSON (the plan's Phase 1, "Would
+//! show it wrong": `PLAN.md` on the branch `plan`).
 
 use serde_json::json;
 use std::{env, fs, path::Path, process::exit};

@@ -85,7 +85,7 @@ drawn at random, between a purchase and the spend of the ticket it bought.
 
 ## 5. Alternatives considered
 
-Answers checked on chain are the default (`decisions/0003`). Phase 2 prices
+Answers checked on chain are the default. Phase 2 prices
 two alternatives beside it. In both, the purchase and its blinded request are
 still recorded on chain. So the count stays exact as long as each issuer
 answers only requests recorded there.

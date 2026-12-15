@@ -3,12 +3,13 @@
 Every measured number, one JSON file per measurement, under the phase that
 made it. Each file names the date, the commit the code was at, the command,
 the input, and the toolchain, and holds the program's output unchanged.
-A result that shows a claim of `PLAN.md` wrong is recorded as plainly as one
-that confirms it.
+A result that shows a claim of the plan wrong is recorded as plainly as one
+that confirms it. The plan is `PLAN.md` on the branch `plan`, which is never
+merged into `main`.
 
 ## Phase 1
 
-The claims and what would show them wrong are in `PLAN.md`, Phase 1, written
+The claims and what would show them wrong are in the plan's Phase 1, written
 before these runs.
 
 | File | Claim | Outcome |

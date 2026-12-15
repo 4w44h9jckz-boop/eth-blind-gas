@@ -45,16 +45,17 @@ cd ts/ticket && npm ci && npm test
 
 | Path | What it holds |
 | --- | --- |
-| [PLAN.md](PLAN.md) | The phased plan: what each phase delivers, when it is done, what would show it wrong, and the checkpoints. |
 | [docs/spec/](docs/spec/) | The specification draft: the ticket, the schemes, issuance, the escrow, the two routes, mempool admission, and the threat model. |
 | [docs/sources.md](docs/sources.md) | Where each piece was built before, at which commit, and under which licence. |
-| [decisions/](decisions/) | Short numbered records of decisions and why they were taken. |
-| [log/](log/) | Dated journal entries: what was done, what was learned, open questions. |
 | [crates/](crates/) | The Rust implementation: the ticket core, the issuer, the wallet, and the crate that writes the vectors. |
 | [ts/ticket/](ts/ticket/) | The TypeScript implementation. |
 | [vectors/](vectors/) | The JSON vectors every implementation plays. |
 | [results/](results/) | Every measured number, with its commit, command and input. |
 | [scripts/](scripts/) | The checks CI runs on every pull request. |
+
+The plan, with its phases and checkpoints, the records of each decision, and
+the dated log are on the branch [`plan`](../../tree/plan), which is never
+merged into `main`.
 
 ## Properties served
 

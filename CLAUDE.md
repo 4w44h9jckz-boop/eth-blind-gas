@@ -1,7 +1,22 @@
 # Working agreement for this repository
 
 This repository is public. Everything pushed to it, on any branch, is published
-at once. Read `PLAN.md` first, then `docs/spec/README.md`.
+at once. Read the plan first, `PLAN.md` on the branch `plan`
+(`git show origin/plan:PLAN.md`), then `docs/spec/README.md`.
+
+## Branches
+
+- **`main`, and the branches that reach it, hold design and code only:** the
+  specification, its sources, the code, the vectors, the measured results and
+  the checks. Each phase is built on a branch `phase-N` and reaches `main` by
+  one pull request, which the research owner merges.
+- **The branch `plan` holds everything else:** `PLAN.md`, `decisions/` and
+  `log/`. It is never merged into `main` and never opened as a pull request.
+  Commit to it directly, for instance from a worktree
+  (`git worktree add ../plan plan`), and run its `scripts/check-all.sh`
+  before pushing.
+- A file on the other branch is cited with the branch named, as in "`PLAN.md`
+  on the branch `plan`".
 
 ## It stands on its own
 
@@ -27,7 +42,7 @@ at once. Read `PLAN.md` first, then `docs/spec/README.md`.
 - Every number carries its source. A quoted number names the document and the
   date it was read. A measured number names the commit, the command and the
   input it came from, and has a file under `results/` once code exists.
-- **"Would show it wrong" is fixed before the work.** Each phase in `PLAN.md`
+- **"Would show it wrong" is fixed before the work.** Each phase in the plan
   states what would show its claim wrong. Do not edit it after seeing a result.
   A result that shows a claim wrong is reported as plainly as one that confirms
   it.
@@ -50,9 +65,10 @@ print it or paste it anywhere. Local chains use their own development keys.
 
 - Plan before doing. Work proceeds phase by phase; a phase starts only after
   the previous checkpoint has been approved by the research owner.
-- Every session appends an entry to `log/YYYY-MM-DD.md` with Done, Learned,
-  Open questions, Next.
-- Every non-obvious choice gets a numbered record in `decisions/`.
+- Every session appends an entry to `log/YYYY-MM-DD.md` on the branch `plan`,
+  with Done, Learned, Open questions, Next.
+- Every non-obvious choice gets a numbered record in `decisions/` on the
+  branch `plan`.
 - One pull request per phase. Its description says what the branch actually
   contains.
 - Be frugal with subagents; prefer doing the work directly.
@@ -65,8 +81,8 @@ print it or paste it anywhere. Local chains use their own development keys.
   their own. Keep identifiers that contain an underscore out of math; name them
   in backticks instead.
 - Cite a file in this repository by its path in backticks. A path that does
-  not exist yet appears only where a plan says it will be made, such as
-  `PLAN.md`'s target layout.
+  not exist yet appears only where a plan says it will be made, such as the
+  plan's target layout.
 
 ## Toolchain (from Phase 1)
 

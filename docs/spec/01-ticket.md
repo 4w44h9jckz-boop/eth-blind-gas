@@ -24,7 +24,7 @@ or another scheme than its key was registered with.
 spent from `start` until `end` $+ G$. The grace period $G$ is a constant of
 the issuer contract, the same for every key it registers, so $\chi$ fixes it
 through $I$. It lets a ticket bought just before `end` still be spent. Each
-ticket spent in the grace period sits in a smaller crowd (`decisions/0002`).
+ticket spent in the grace period sits in a smaller crowd.
 Phase 2 proposes $G$. Throughout this specification, "the key's spending
 window" means `start` to `end` $+ G$.
 
@@ -119,9 +119,9 @@ link each request to its ticket. That search is $2^{256}$ evaluations of
 SHA-256, or about $2^{128}$ with Grover's algorithm, so blindness then rests on
 the secrecy of the seed and on SHA-256 as a pseudorandom function. Deriving
 $\kappa$ already put the same condition on the unlinkability of one wallet's
-spends to each other. A wallet derives $r$ by default (`decisions/0009`). It
-MAY draw $r$ at random instead and keep it until the answer arrives. The
-choice is the wallet's alone, invisible to everyone else (`decisions/0005`).
+spends to each other. A wallet derives $r$ by default. It MAY draw $r$ at
+random instead and keep it until the answer arrives. The choice is the
+wallet's alone, invisible to everyone else.
 
 ## 4. The two spent rules
 

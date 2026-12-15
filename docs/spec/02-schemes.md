@@ -92,7 +92,7 @@ library unchanged, and the Rust implementation calls it. The namespace sits in
 the hashed bytes, and the tag is the standard one of the proof-of-possession
 suite in the IRTF CFRG's BLS signature draft
 ([draft-irtf-cfrg-bls-signature-05](https://datatracker.ietf.org/doc/draft-irtf-cfrg-bls-signature/)).
-`vectors/hash_to_g1.json` fixes it, and `decisions/0004` records why.
+`vectors/hash_to_g1.json` fixes it.
 
 **Issuing one ticket.**
 1. The buyer takes a nonzero scalar $r$, derived from its seed
@@ -154,8 +154,7 @@ $$e\Big(\sum_i c_i \sigma_i, -g_2\Big) \cdot e\Big(\sum_i c_i H(m_i), \mathrm{pk
 Otherwise it is split in halves, each checked with the same coefficients,
 down to single items. Every item is fixed before the coefficients are known,
 so a bad batch passes only if its error is cancelled by coefficients the
-submitter could not choose, with probability about $2^{-128}$ for each try
-(`decisions/0007`).
+submitter could not choose, with probability about $2^{-128}$ for each try.
 
 **Unforgeability.** Boldyreva proves it from the chosen-target computational
 Diffie-Hellman assumption, in the random oracle model. The argument puts no

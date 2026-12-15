@@ -50,7 +50,7 @@ verifier proves $(\mathrm{verifier}, \chi, H(m))$, and the payer only asks
 cost, because proof frames count toward `MAX_VERIFY_GAS`. The relevant commits
 of 2026-12-09 were partly reverted pending review. So the payer checks the
 ticket itself, as above. Phase 4 adds the claim as a second build if the text
-has settled by then (`decisions/0003`).
+has settled by then.
 
 ## 2. What EIP-8141's limits do to it
 
