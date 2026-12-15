@@ -146,8 +146,13 @@ def stop(p):
 
 def one_run(name, tree, extra_config, scripts):
     """A fresh chain, Setup, a fresh skandha; runs each (script, out) in turn."""
+    # The previous run's processes may take a few seconds to let go.
     for port in (CHAIN_PORT, PROXY_PORT, API_PORT):
-        if not port_free(port):
+        for _ in range(150):
+            if port_free(port):
+                break
+            time.sleep(0.2)
+        else:
             sys.exit(f"port {port} is in use: stop what holds it first")
     d = os.path.join(RAW, name)
     shutil.rmtree(d, ignore_errors=True)
