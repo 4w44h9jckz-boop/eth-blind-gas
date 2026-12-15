@@ -9,9 +9,15 @@ jobs:
   checks:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-        with:
-          fetch-depth: 0
+      # This repository's object names are SHA-256, which actions/checkout
+      # cannot fetch: it initialises an SHA-1 repository.
+      - name: Check out
+        working-directory: ${{ github.workspace }}
+        run: |
+          git init -q --object-format=sha256 .
+          git remote add origin "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY"
+          git fetch -q --no-tags origin "+$GITHUB_REF:refs/ci/head"
+          git checkout -q --detach refs/ci/head
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
@@ -24,7 +30,15 @@ jobs:
   rust:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      # This repository's object names are SHA-256, which actions/checkout
+      # cannot fetch: it initialises an SHA-1 repository.
+      - name: Check out
+        working-directory: ${{ github.workspace }}
+        run: |
+          git init -q --object-format=sha256 .
+          git remote add origin "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY"
+          git fetch -q --no-tags --depth=1 origin "+$GITHUB_REF:refs/ci/head"
+          git checkout -q --detach refs/ci/head
       - name: Stable Rust
         run: rustup toolchain install stable --profile minimal --component rustfmt,clippy && rustup default stable
       - name: Format
@@ -42,7 +56,15 @@ jobs:
       run:
         working-directory: ts/ticket
     steps:
-      - uses: actions/checkout@v4
+      # This repository's object names are SHA-256, which actions/checkout
+      # cannot fetch: it initialises an SHA-1 repository.
+      - name: Check out
+        working-directory: ${{ github.workspace }}
+        run: |
+          git init -q --object-format=sha256 .
+          git remote add origin "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY"
+          git fetch -q --no-tags --depth=1 origin "+$GITHUB_REF:refs/ci/head"
+          git checkout -q --detach refs/ci/head
       - uses: actions/setup-node@v4
         with:
           node-version: "22.18"
