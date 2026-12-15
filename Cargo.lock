@@ -2799,6 +2799,16 @@ dependencies = [
 ]
 
 [[package]]
+name = "ticket-tool"
+version = "0.1.0"
+dependencies = [
+ "hex",
+ "ticket-core",
+ "ticket-issuer",
+ "ticket-wallet",
+]
+
+[[package]]
 name = "ticket-vectors"
 version = "0.1.0"
 dependencies = [

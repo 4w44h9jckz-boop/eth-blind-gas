@@ -1,0 +1,18 @@
+[package]
+name = "ticket-tool"
+description = "A command-line wallet and issuer committee for tests and scripts: prints ABI-encoded results for Foundry's FFI."
+publish = false
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+rust-version.workspace = true
+
+[dependencies]
+ticket-core = { workspace = true }
+ticket-issuer = { workspace = true }
+ticket-wallet = { workspace = true }
+hex = { workspace = true }
+
+[lints]
+workspace = true

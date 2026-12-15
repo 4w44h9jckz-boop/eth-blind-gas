@@ -3,7 +3,7 @@ name: checks
 on:
   pull_request:
   push:
-    branches: [main]
+    branches: [main, "phase-*", "claude/**"]
 
 jobs:
   checks:
@@ -75,3 +75,43 @@ jobs:
         run: npm test
       - name: ts-made.json is the one the code writes
         run: npm run make-vectors && git diff --exit-code -- ../../vectors/ts-made.json
+
+  contracts:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: contracts
+    steps:
+      # This repository's object names are SHA-256, which actions/checkout
+      # cannot fetch: it initialises an SHA-1 repository.
+      - name: Check out
+        working-directory: ${{ github.workspace }}
+        run: |
+          git init -q --object-format=sha256 .
+          git remote add origin "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY"
+          git fetch -q --no-tags --depth=1 origin "+$GITHUB_REF:refs/ci/head"
+          git checkout -q --detach refs/ci/head
+      - name: Stable Rust, for the wallet and committee the tests call
+        run: rustup toolchain install stable --profile minimal && rustup default stable
+      - uses: foundry-rs/foundry-toolchain@v1
+        with:
+          version: v1.7.1
+      - name: Dependencies at their pinned tags and commits
+        run: ./fetch-deps.sh
+      - name: ticket-tool
+        run: cargo build --release --locked -p ticket-tool
+      - name: Format
+        run: forge fmt --check
+      - name: Build
+        run: forge build --sizes
+      - name: Vectors, lifecycle, attacks and invariants
+        run: forge test --no-match-contract MeasureTest
+      - name: Measurements, each call its own transaction
+        run: mkdir -p ../target/phase-2 && forge test --match-contract MeasureTest --isolate
+      - name: A key's whole life on a local Prague chain
+        run: |
+          anvil --hardfork prague --port 8546 --silent &
+          until cast block-number --rpc-url http://127.0.0.1:8546 >/dev/null 2>&1; do sleep 1; done
+          forge script script/Lifecycle.s.sol:Lifecycle --rpc-url http://127.0.0.1:8546 --broadcast --slow --gas-estimate-multiplier 300
+          cast rpc anvil_mine 6 --rpc-url http://127.0.0.1:8546
+          forge script script/Lifecycle.s.sol:Expire --rpc-url http://127.0.0.1:8546 --broadcast --slow

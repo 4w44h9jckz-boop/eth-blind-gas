@@ -5,6 +5,7 @@ members = [
     "crates/ticket-issuer",
     "crates/ticket-wallet",
     "crates/ticket-vectors",
+    "crates/ticket-tool",
 ]
 
 [workspace.package]
