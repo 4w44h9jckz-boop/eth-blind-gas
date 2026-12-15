@@ -70,7 +70,7 @@ def receipts(path):
         name = t.get("function") or ("deploy " + (t.get("contractName") or "?"))
         rows.append({
             "call": name.split("(")[0] if "(" in name else name,
-            "type": int(t["transaction"].get("type", "0x0"), 16),
+            "type": int(r["type"], 16),
             "gas_used": int(r["gasUsed"], 16),
             "status": int(r["status"], 16),
         })
@@ -131,6 +131,8 @@ def main():
 
     life = receipts(os.path.join(RAW, "anvil-lifecycle.json")) + receipts(os.path.join(RAW, "anvil-expire.json"))
     assert all(r["status"] == 1 for r in life), "a transaction failed"
+    bundles = [r["type"] for r in life if r["call"] == "handleOps"]
+    assert bundles[:2] == [4, 4], "the first spends do not carry an EIP-7702 authorization"
 
     def head(command, inp):
         return {"phase": 2, "date": date, "commit": commit, "uncommitted_changes": dirty,
@@ -209,16 +211,20 @@ def main():
     # --- h ---------------------------------------------------------------------
     h = raw("postop-overhead.json")
     write("postop-overhead.json", {
-        **head(measure_cmd, committee + "; one key-mode operation, postOp limits from the least that completes to "
-               "60,000 above it in steps of 1,000, the sender's deposit empty before each run"),
+        **head(measure_cmd, committee + "; two key-mode tickets bought, so that the payer's deposit does not cap "
+               "the credit; one key-mode operation, postOp limits from the least that completes to 60,000 above it "
+               "in steps of 1,000, the sender's deposit empty before each run"),
         "output": {
-            "claim": "the final cost is at most c + (g + h) * p, with h the paymaster's POSTOP_OVERHEAD",
+            "claim": ("the final cost is at most c + (g + h) * p, with h the paymaster's POSTOP_OVERHEAD, so that a "
+                      "ticket draws at most D from the payer, final cost and credit together"),
             "verdict": "holds" if h["bound_holds_with_h_in_contract"] else "shown wrong",
             **h,
             "notes": [
                 "h_observed is (final actualGasCost - c) / p - g: the EntryPoint's own gas around postOp, plus its "
                 "penalty on unused postOp gas, beyond the limit g",
                 "it is largest at the tightest limit, since unused postOp gas above 40,000 is charged at 10%",
+                "the test also asserts, at each limit, that the credit is D - (c + (g + h) * p) and that the final "
+                "cost plus the credit is at most D; with h set to 0 in the contract both assertions fail",
             ],
         },
     })
@@ -248,6 +254,7 @@ def main():
     })
 
     # --- parameters ----------------------------------------------------------
+    drawn = [round(100 * r["value_drawn_wei"] / (r["issued"] * r["denomination_wei"]), 1) for r in (f8, f16)]
     answer1 = receipt_answers["1"]["gas_used"]
     answer16 = receipt_answers["16"]["per_ticket"]
     gwei = 10**9
@@ -270,11 +277,13 @@ def main():
                 "cost_of_answer_alone_wei": {f"{p}_gwei": answer1 * p * gwei for p in (10, 30, 100)},
                 "proposal": "0.03 ether, above the 100 gwei cost, so refusing a buyer never costs the issuers less "
                             "than answering",
+                "proposal_above_the_100_gwei_cost": 3 * 10**16 > answer1 * 100 * gwei,
             },
             "bond": {
                 "proposal_rule": ("enough for the expiries a committee might suffer, and, with proveForgery burning "
                                   "the whole bond, at least the pot a colluding committee could take: the forgery "
-                                  "runs drew 74% and 96% of the pot before the count tripped"),
+                                  f"runs drew {drawn[0]}% and {drawn[1]}% of the value issued (D a ticket) "
+                                  "before the count tripped"),
             },
             "K": {
                 "proposal": 4,
