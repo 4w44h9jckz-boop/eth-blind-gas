@@ -1,7 +1,7 @@
 {
   "phase": 4,
   "date": "2026-12-15",
-  "commit": "e86a2e56563dd320d626b282da683c9731172231f65bb7654a95ac6882265594",
+  "commit": "1d56ed89ab0330081fc48555cf0164349df1d7ed776e986a4201dd14ab93c039",
   "uncommitted_changes": false,
   "command": "python3 frames/run.py all (after frames/setup.sh, skandha/setup.sh and cargo build --release -p ticket-tool)",
   "input": "a fresh local ethrex chain per part (dev mode, chain id 9, the client's Hegota genesis with two development accounts and a 300,000,000 gas block, validation budget 500,000 by its flag); contracts/script/Phase4.s.sol:Setup: the issuer, two keys of four-of-four committees from two registrants, one frames payer each topped up to 0.04 ether, sixteen fresh senders with 100 DEMO each and no ether, sixteen slot-mode tickets answered; frame transactions built by ticket-tool frames-tx with frame limits {\"proof\": 5000, \"expiry\": 10000, \"verify\": 10000, \"pay\": 250000, \"pay_state\": 183600, \"post_op\": 30000}",
@@ -20,8 +20,8 @@
     "skandha": "https://github.com/4w44h9jckz-boop/skandha at 0ebb0c1c0609fc487b50ebe7d8dcdb1bb8d0ef33",
     "skandha_patches": {
       "0001-tracer-allow-ERC-7562-OP-062-s-precompiles-0x01-to-0.patch": "sha256:3c7cf5d47ef922f7802940fe6a8a7206595ee582342441f590cbe0b047a4f5cd",
-      "0002-executor-eth-blind-gas-s-ERC-4337-admission-profile.patch": "sha256:fcfcec68dc949c6dc6553b31d6d6bb2a2899daf71e11284794ad4af26b02046b",
-      "0003-framepool-node-eth-blind-gas-s-frames-admission-prof.patch": "sha256:d61328d45cc215963a3a749b5bd04ad073352e4959738c467bba032952533e1c"
+      "0002-executor-eth-blind-gas-s-ERC-4337-admission-profile.patch": "sha256:cb0dee57eccaf75c7939aa2db1b9ba8e0c67a0fd3c754613c2d96912793847cd",
+      "0003-framepool-node-eth-blind-gas-s-frames-admission-prof.patch": "sha256:0ddee8849d88af265a299d98bdcf0a85e0ac64baf575945a0c1014a0ececdc9f"
     }
   },
   "part": "frame transactions sent to the client alone",
@@ -41,7 +41,7 @@
       1933544
     ],
     "deployPayer": [
-      4343907,
+      4343919,
       4343919
     ],
     "mint": [
@@ -63,26 +63,26 @@
       140202
     ],
     "buy": [
-      507292,
-      409384,
-      409384,
-      409384,
-      409384,
-      409384,
-      409384,
+      507316,
       409384,
       409396,
-      409384,
       409384,
       409396,
       409384,
       409396,
       409396,
-      409396
+      409396,
+      409372,
+      409396,
+      409396,
+      409396,
+      409396,
+      409396,
+      409384
     ],
     "answer": [
-      896693,
-      896681
+      896681,
+      896693
     ],
     "topUp": [
       73430,
@@ -99,7 +99,7 @@
       "included": true,
       "client_simulation": "valid",
       "client_simulation_at_draft_budget": "Frame transaction prefix gas budget (frames + sig cost) exceeds MAX_VERIFY_GAS",
-      "gas_used": 485943,
+      "gas_used": 485955,
       "frames": [
         {
           "status": 1,
@@ -147,7 +147,7 @@
       "included": true,
       "client_simulation": "valid",
       "client_simulation_at_draft_budget": "Frame transaction prefix gas budget (frames + sig cost) exceeds MAX_VERIFY_GAS",
-      "gas_used": 388023,
+      "gas_used": 388035,
       "frames": [
         {
           "status": 1,
@@ -339,7 +339,7 @@
       "included": true,
       "client_simulation": "valid",
       "client_simulation_at_draft_budget": "Frame transaction prefix gas budget (frames + sig cost) exceeds MAX_VERIFY_GAS",
-      "gas_used": 388035,
+      "gas_used": 388047,
       "frames": [
         {
           "status": 1,
@@ -389,17 +389,17 @@
     "post-op (payer)"
   ],
   "payers": {
-    "0xb01B1E010f4eB1e1f8272e848147c4267b9D0dD4": {
+    "0x6A8b3796dAed6dB306487773B712516e50Cf21Fa": {
       "key": 0,
       "balance_before_wei": 40000000000000000,
-      "balance_after_wei": 39123983946871447,
+      "balance_after_wei": 39123971915827927,
       "redeemed_before": 0,
       "redeemed_after": 2
     },
-    "0xa70c4dDbf4A632CFc5657E1C215D07c2bcB573C7": {
+    "0xBa3C2dA2d9cFEDCebF39C05A3fFCCf215e2118D2": {
       "key": 1,
       "balance_before_wei": 40000000000000000,
-      "balance_after_wei": 39222390508414399,
+      "balance_after_wei": 39222366460433611,
       "redeemed_before": 0,
       "redeemed_after": 2
     }

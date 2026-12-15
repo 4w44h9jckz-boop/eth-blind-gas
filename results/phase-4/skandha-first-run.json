@@ -4,7 +4,7 @@
   "commit": "1ad7523c16bc1464562a267f0d0bc28cb1d84dca92a84e220dd8e7a8d4982857",
   "uncommitted_changes": false,
   "command": "python3 frames/run.py all (after frames/setup.sh, skandha/setup.sh and cargo build --release -p ticket-tool)",
-  "part": "the first full run, through two skandha nodes, with the frames admission profile as first built: A-1 to A-8, without A-9. Kept because it shows a valid ticket refused by a node. Its write step failed on a case with no simulation; this file was written from its raw output (target/phase-4/run.json at the time) with frames/run.py's summary() at 53cb361.",
+  "part": "the first full run, through two skandha nodes, with the frames admission profile as first built: A-1 to A-8, without A-9. Kept because it shows a valid ticket refused by a node. Its write step failed on a case with no simulation; this file was written from its raw output (target/phase-4/run.json at the time) with frames/run.py's summary() at 1d56ed8.",
   "finding": "tickets 4 and 5: a transaction without the post-op frame, and one whose expiry deadline is one second past the key's until, each under a valid ticket, failed simulation at the client; A-6 then recorded the ticket at node A, which refused the real transaction for each ticket with ErrTicketUsed. Without the profile both real transactions were included. Both faults are in the transaction itself, so the profile now checks them first (A-9, ErrTicketShape) and asks no client: results/phase-4/skandha.json.",
   "without_profile": {
     "cases": [
@@ -157,7 +157,14 @@
       "A": 15,
       "B": 8
     },
-    "admitted_by_gossip_at_b": 0,
+    "node_a_results": {
+      "ErrFrameClientRefused": 6,
+      "ErrFramePaymasterBusy": 1,
+      "ErrNonceTooLow": 1,
+      "ok": 8
+    },
+    "relayed_by_a": 8,
+    "admitted_by_gossip_at_b": 8,
     "handed_off_by_b": 8,
     "handoffs_the_client_took": 8
   },
@@ -378,7 +385,17 @@
       "A": 9,
       "B": 6
     },
-    "admitted_by_gossip_at_b": 0,
+    "node_a_results": {
+      "ErrFrameClientRefused": 2,
+      "ErrFramePaymasterBusy": 1,
+      "ErrNonceTooLow": 1,
+      "ErrTicketInvalid": 2,
+      "ErrTicketUnbound": 2,
+      "ErrTicketUsed": 2,
+      "ok": 6
+    },
+    "relayed_by_a": 6,
+    "admitted_by_gossip_at_b": 6,
     "handed_off_by_b": 6,
     "handoffs_the_client_took": 6
   }

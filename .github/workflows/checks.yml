@@ -104,6 +104,8 @@ jobs:
         run: forge fmt --check
       - name: Build
         run: forge build --sizes
+      - name: The frames payer is the one its source builds, for each profile
+        run: python3 ../scripts/build-frames-payer.py --check
       - name: Vectors, lifecycle, attacks and invariants
         run: forge test --no-match-contract MeasureTest
       - name: Measurements, each call its own transaction

@@ -1,7 +1,7 @@
 {
   "phase": 4,
   "date": "2026-12-15",
-  "commit": "e86a2e56563dd320d626b282da683c9731172231f65bb7654a95ac6882265594",
+  "commit": "1d56ed89ab0330081fc48555cf0164349df1d7ed776e986a4201dd14ab93c039",
   "uncommitted_changes": false,
   "command": "python3 frames/run.py all (after frames/setup.sh, skandha/setup.sh and cargo build --release -p ticket-tool)",
   "input": "a fresh local ethrex chain per part (dev mode, chain id 9, the client's Hegota genesis with two development accounts and a 300,000,000 gas block, validation budget 500,000 by its flag); contracts/script/Phase4.s.sol:Setup: the issuer, two keys of four-of-four committees from two registrants, one frames payer each topped up to 0.04 ether, sixteen fresh senders with 100 DEMO each and no ether, sixteen slot-mode tickets answered; frame transactions built by ticket-tool frames-tx with frame limits {\"proof\": 5000, \"expiry\": 10000, \"verify\": 10000, \"pay\": 250000, \"pay_state\": 183600, \"post_op\": 30000}",
@@ -20,8 +20,8 @@
     "skandha": "https://github.com/4w44h9jckz-boop/skandha at 0ebb0c1c0609fc487b50ebe7d8dcdb1bb8d0ef33",
     "skandha_patches": {
       "0001-tracer-allow-ERC-7562-OP-062-s-precompiles-0x01-to-0.patch": "sha256:3c7cf5d47ef922f7802940fe6a8a7206595ee582342441f590cbe0b047a4f5cd",
-      "0002-executor-eth-blind-gas-s-ERC-4337-admission-profile.patch": "sha256:fcfcec68dc949c6dc6553b31d6d6bb2a2899daf71e11284794ad4af26b02046b",
-      "0003-framepool-node-eth-blind-gas-s-frames-admission-prof.patch": "sha256:d61328d45cc215963a3a749b5bd04ad073352e4959738c467bba032952533e1c"
+      "0002-executor-eth-blind-gas-s-ERC-4337-admission-profile.patch": "sha256:cb0dee57eccaf75c7939aa2db1b9ba8e0c67a0fd3c754613c2d96912793847cd",
+      "0003-framepool-node-eth-blind-gas-s-frames-admission-prof.patch": "sha256:0ddee8849d88af265a299d98bdcf0a85e0ac64baf575945a0c1014a0ececdc9f"
     }
   },
   "part": "two skandha nodes: transactions sent to node A alone over JSON-RPC; A relays what it admits to B over gossipsub; B hands what it admits to the client",
@@ -194,7 +194,14 @@
       "A": 17,
       "B": 9
     },
-    "admitted_by_gossip_at_b": 0,
+    "node_a_results": {
+      "ErrFrameClientRefused": 7,
+      "ErrFramePaymasterBusy": 1,
+      "ErrNonceTooLow": 1,
+      "ok": 9
+    },
+    "relayed_by_a": 9,
+    "admitted_by_gossip_at_b": 9,
     "handed_off_by_b": 9,
     "handoffs_the_client_took": 9
   },
@@ -208,8 +215,8 @@
         "node_a_asked_client": true,
         "node_a_ticket": {
           "verdict": "simulate",
-          "payer": "0xd04abb3b1d5d530074deaaa56130770995b5dc81",
-          "kappa": "0xffdb06d80e3a266fc7edc62111a1ad5bc7481123"
+          "payer": "0xd688068bfc145d969b4b6b182fe70ed5aedf0c16",
+          "kappa": "0x22bd75cacf2ad900a4d0c9a3706aeec18639ed15"
         },
         "included": true
       },
@@ -221,8 +228,8 @@
         "node_a_asked_client": true,
         "node_a_ticket": {
           "verdict": "simulate",
-          "payer": "0xd4bba4e22aa425f391208a65fd12289f57ce299c",
-          "kappa": "0x9592bc2ff3ad24e10bd79faf19388ece9ac27807"
+          "payer": "0x304b6687ebb2adc1d5ad8cc0d2faba9869624e53",
+          "kappa": "0xfdaeb3456067b3c9aecad1dc4b1544b170f2bbf6"
         },
         "included": true
       },
@@ -244,8 +251,8 @@
         "node_a_ticket": {
           "verdict": "refuse",
           "error": "ErrTicketUnbound",
-          "payer": "0xd04abb3b1d5d530074deaaa56130770995b5dc81",
-          "kappa": "0x6abacba6b23e2f7e59a37d80dadf301ff7d07def"
+          "payer": "0xd688068bfc145d969b4b6b182fe70ed5aedf0c16",
+          "kappa": "0x54f36473638b76347e1b3abdb7526fb3019d9dfe"
         },
         "included": false
       },
@@ -258,8 +265,8 @@
         "node_a_ticket": {
           "verdict": "refuse",
           "error": "ErrTicketInvalid",
-          "payer": "0xd04abb3b1d5d530074deaaa56130770995b5dc81",
-          "kappa": "0x6abacba6b23e2f7e59a37d80dadf301ff7d07def"
+          "payer": "0xd688068bfc145d969b4b6b182fe70ed5aedf0c16",
+          "kappa": "0x54f36473638b76347e1b3abdb7526fb3019d9dfe"
         },
         "included": false
       },
@@ -272,8 +279,8 @@
         "node_a_ticket": {
           "verdict": "refuse",
           "error": "ErrTicketUnbound",
-          "payer": "0xd04abb3b1d5d530074deaaa56130770995b5dc81",
-          "kappa": "0x6abacba6b23e2f7e59a37d80dadf301ff7d07def"
+          "payer": "0xd688068bfc145d969b4b6b182fe70ed5aedf0c16",
+          "kappa": "0x54f36473638b76347e1b3abdb7526fb3019d9dfe"
         },
         "included": false
       },
@@ -285,8 +292,8 @@
         "node_a_asked_client": true,
         "node_a_ticket": {
           "verdict": "simulate",
-          "payer": "0xd04abb3b1d5d530074deaaa56130770995b5dc81",
-          "kappa": "0x6abacba6b23e2f7e59a37d80dadf301ff7d07def"
+          "payer": "0xd688068bfc145d969b4b6b182fe70ed5aedf0c16",
+          "kappa": "0x54f36473638b76347e1b3abdb7526fb3019d9dfe"
         },
         "included": true
       },
@@ -299,8 +306,8 @@
         "node_a_ticket": {
           "verdict": "refuse",
           "error": "ErrTicketInvalid",
-          "payer": "0xd4bba4e22aa425f391208a65fd12289f57ce299c",
-          "kappa": "0xde00430fa8f556ec4263ca5f273b02f8e40cce8d"
+          "payer": "0x304b6687ebb2adc1d5ad8cc0d2faba9869624e53",
+          "kappa": "0x6f0d462f469518ba7a987dcebafa9ae91c3faa9c"
         },
         "included": false
       },
@@ -312,8 +319,8 @@
         "node_a_asked_client": true,
         "node_a_ticket": {
           "verdict": "simulate",
-          "payer": "0xd4bba4e22aa425f391208a65fd12289f57ce299c",
-          "kappa": "0xde00430fa8f556ec4263ca5f273b02f8e40cce8d"
+          "payer": "0x304b6687ebb2adc1d5ad8cc0d2faba9869624e53",
+          "kappa": "0x6f0d462f469518ba7a987dcebafa9ae91c3faa9c"
         },
         "included": true
       },
@@ -326,8 +333,8 @@
         "node_a_ticket": {
           "verdict": "refuse",
           "error": "ErrTicketShape",
-          "payer": "0xd04abb3b1d5d530074deaaa56130770995b5dc81",
-          "kappa": "0x74f102543aad37b08b2da20e14e2b319a7ae15e5"
+          "payer": "0xd688068bfc145d969b4b6b182fe70ed5aedf0c16",
+          "kappa": "0x239e88b6eb7ea0833134b1cea92e759691b1d611"
         },
         "included": false
       },
@@ -339,8 +346,8 @@
         "node_a_asked_client": true,
         "node_a_ticket": {
           "verdict": "simulate",
-          "payer": "0xd04abb3b1d5d530074deaaa56130770995b5dc81",
-          "kappa": "0x74f102543aad37b08b2da20e14e2b319a7ae15e5"
+          "payer": "0xd688068bfc145d969b4b6b182fe70ed5aedf0c16",
+          "kappa": "0x239e88b6eb7ea0833134b1cea92e759691b1d611"
         },
         "included": true
       },
@@ -353,8 +360,8 @@
         "node_a_ticket": {
           "verdict": "refuse",
           "error": "ErrTicketShape",
-          "payer": "0xd4bba4e22aa425f391208a65fd12289f57ce299c",
-          "kappa": "0x31041a47392eb62b6a0a49e0798cf5fbd3b6768e"
+          "payer": "0x304b6687ebb2adc1d5ad8cc0d2faba9869624e53",
+          "kappa": "0xafb1f1ff898b8b17e61389108688d7fa99170e3d"
         },
         "included": false
       },
@@ -366,8 +373,8 @@
         "node_a_asked_client": true,
         "node_a_ticket": {
           "verdict": "simulate",
-          "payer": "0xd4bba4e22aa425f391208a65fd12289f57ce299c",
-          "kappa": "0x31041a47392eb62b6a0a49e0798cf5fbd3b6768e"
+          "payer": "0x304b6687ebb2adc1d5ad8cc0d2faba9869624e53",
+          "kappa": "0xafb1f1ff898b8b17e61389108688d7fa99170e3d"
         },
         "included": true
       },
@@ -379,8 +386,8 @@
         "node_a_asked_client": true,
         "node_a_ticket": {
           "verdict": "simulate",
-          "payer": "0xd4bba4e22aa425f391208a65fd12289f57ce299c",
-          "kappa": "0x4322059d12814c69479ed30e9e4a6decf0c80baf"
+          "payer": "0x304b6687ebb2adc1d5ad8cc0d2faba9869624e53",
+          "kappa": "0xffb322123c600b063fc15b0d51ad5a836cf43e95"
         },
         "included": false
       },
@@ -393,8 +400,8 @@
         "node_a_ticket": {
           "verdict": "refuse",
           "error": "ErrTicketUsed",
-          "payer": "0xd4bba4e22aa425f391208a65fd12289f57ce299c",
-          "kappa": "0x4322059d12814c69479ed30e9e4a6decf0c80baf"
+          "payer": "0x304b6687ebb2adc1d5ad8cc0d2faba9869624e53",
+          "kappa": "0xffb322123c600b063fc15b0d51ad5a836cf43e95"
         },
         "included": false
       },
@@ -406,8 +413,8 @@
         "node_a_asked_client": true,
         "node_a_ticket": {
           "verdict": "simulate",
-          "payer": "0xd04abb3b1d5d530074deaaa56130770995b5dc81",
-          "kappa": "0x0f837e04613ae07efa8702832b4ad4f53756113d"
+          "payer": "0xd688068bfc145d969b4b6b182fe70ed5aedf0c16",
+          "kappa": "0xbe1be85bf954c28ec7d782be23755949af5a56a2"
         },
         "included": true
       },
@@ -419,8 +426,8 @@
         "node_a_asked_client": true,
         "node_a_ticket": {
           "verdict": "simulate",
-          "payer": "0xd04abb3b1d5d530074deaaa56130770995b5dc81",
-          "kappa": "0xcf41467df888a571863afd479bd1e60399c8ecf3"
+          "payer": "0xd688068bfc145d969b4b6b182fe70ed5aedf0c16",
+          "kappa": "0x3c4ff7359d0e32446652eed0d8727d5b0acbf39f"
         },
         "included": false
       },
@@ -432,8 +439,8 @@
         "node_a_asked_client": true,
         "node_a_ticket": {
           "verdict": "simulate",
-          "payer": "0xd04abb3b1d5d530074deaaa56130770995b5dc81",
-          "kappa": "0xcf41467df888a571863afd479bd1e60399c8ecf3"
+          "payer": "0xd688068bfc145d969b4b6b182fe70ed5aedf0c16",
+          "kappa": "0x3c4ff7359d0e32446652eed0d8727d5b0acbf39f"
         },
         "included": true
       }
@@ -442,7 +449,18 @@
       "A": 10,
       "B": 8
     },
-    "admitted_by_gossip_at_b": 0,
+    "node_a_results": {
+      "ErrFrameClientRefused": 1,
+      "ErrFramePaymasterBusy": 1,
+      "ErrNonceTooLow": 1,
+      "ErrTicketInvalid": 2,
+      "ErrTicketShape": 2,
+      "ErrTicketUnbound": 2,
+      "ErrTicketUsed": 1,
+      "ok": 8
+    },
+    "relayed_by_a": 8,
+    "admitted_by_gossip_at_b": 8,
     "handed_off_by_b": 8,
     "handoffs_the_client_took": 8
   }

@@ -130,8 +130,8 @@ sender spending one ticket on an ERC-20 transfer:
 Every frame used the same gas in every transaction of the run. The validation
 prefix, frames 0 to 4, used 138,161 gas of execution. The `pay` frame alone
 used 125,010, most of it the pairing check, 102,900 at EIP-2537's prices. A
-whole transaction used 388,023 to 388,047 gas, by the zero bytes in its
-signatures, or 485,943 when the transfer created the recipient's balance
+whole transaction used 388,035 to 388,047 gas, by the zero bytes in its
+signatures, or 485,955 when the transfer created the recipient's balance
 slot.
 
 **A fresh sender's account is paid for by the `pay` frame.** Paying

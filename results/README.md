@@ -73,3 +73,29 @@ v0.9.0, as `skandha/README.md` shows. The admission vectors,
 `cargo run -p ticket-vectors -- check vectors`) and in the patched skandha
 (`packages/executor/test/unit/services/TicketAdmission.test.ts`, run as
 `skandha/README.md` says).
+
+## Phase 4
+
+The claims and what would show them wrong are in the plan's Phase 4, written
+before these runs. `python3 frames/run.py all`, after `frames/setup.sh`,
+`skandha/setup.sh` and `cargo build --release -p ticket-tool`, made
+`phase-4/direct.json` and `phase-4/skandha.json` at the commit each names.
+Each part runs on a fresh local ethrex chain with this repository's patches
+and its validation budget raised to 500,000 by its flag (`frames/README.md`).
+`contracts/script/Phase4.s.sol` sets it up: the issuer contract, two keys
+from two registrants, each a four-of-four committee, one frames payer per
+key, and sixteen fresh senders with tickets and no ether.
+
+| File | Claim | Outcome |
+| --- | --- | --- |
+| `phase-4/direct.json` | sent to the client alone: fresh senders are paid; a ticket invalid under the format, and every copy of a bound transaction, are refused | holds. Fresh senders under both keys were included; each payer counted two redemptions and the recipient got four tokens. Of the copies, `raise_fee` and `other_sender` were refused by the client, since a proof no longer held for the copy's signature hash, and `other_kappa` by the payer. A junk ticket, a transaction without the post-op, one with a late deadline and one with too little gas in its `pay` frame were each refused by the payer, and the real transaction was then included. No copy was mined. The validation prefix used 138,161 gas, the `pay` frame 125,010 and 183,600 of state gas for the fresh sender's account; under EIP-8141's `MAX_VERIFY_GAS` of 100,000 the client refused every valid transaction |
+| `phase-4/skandha.json` | through two skandha nodes, with two issuer sets: fresh senders are paid, junk is refused before simulation, copies of a bound transaction are refused; no valid ticket is refused and no invalid one accepted | holds, with one refusal by A-6 as specified. With the profile, node A asked its client 10 times, against 17 without. The three copies (`ErrTicketUnbound` twice, `ErrTicketInvalid` once), the junk ticket (`ErrTicketInvalid`), and the transactions without the post-op or with a late deadline (`ErrTicketShape`, A-9) were refused with no simulation, and each ticket's real transaction was then admitted, relayed from A to B by gossip, handed by B to the client, and included. A well-shaped transaction with 100,000 gas in its `pay` frame was simulated and refused by the client, and A-6 then refused that ticket's real transaction with `ErrTicketUsed`; without the profile it was included. Read to the letter, that is a valid ticket refused by a node. It is the refusal A-6 chooses on purpose, the one Phase 3 counted as holding. Whether A-9 should also hold the `pay` frame's gas floor is open (`docs/spec/07-admission.md`, section 6). With or without the profile, the second of two transactions sent at once through one payer was refused with `ErrFramePaymasterBusy`, the draft's one pending transaction per non-canonical paymaster, and admitted once the first was included |
+| `phase-4/skandha-first-run.json` | the same, with the profile as first built, without A-9 | **shown wrong.** A transaction without the post-op and one with a late deadline, each under a valid ticket, failed simulation; A-6 recorded both tickets, and node A refused their real transactions with `ErrTicketUsed`. Without the profile both were included. Both faults are in the transaction itself. Added after this result: A-9, which checks the shape the payer requires before the ticket and asks no client. It was added to the ERC-4337 profile too, as the maximum cost at most $D$. Phase 3's run, repeated with it, gave the same verdict for each of its 38 operations |
+
+The transactions of the run are kept in `vectors/frames-run.json`.
+`cargo test` rebuilds each from its input and checks each ticket as the payer
+does, and skandha's frame pool replays node A's verdicts on the views it
+recorded (`skandha/README.md`). The plan's second build, in which a contract
+verifier asserts the ticket as a claim, was not made: the draft's text on
+contract verifiers had not settled (`docs/spec/05-route-frames.md`,
+section 2).

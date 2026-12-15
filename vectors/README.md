@@ -1,9 +1,12 @@
 # Vectors
 
 JSON vectors that every implementation of `docs/spec/` plays. Every byte
-string is lowercase hex with a `0x` prefix. Every file has a `version`, now 1,
-and a `description`. A case with `"error": null` must be accepted; a case with
-an error code must be refused with that code.
+string is lowercase hex with a `0x` prefix. Every file that the code writes
+has a `version` and a `description`: `admission-4337.json` is at version 2,
+the others at 1. A case with `"error": null` must be accepted; a case with
+an error code must be refused with that code. Two files are not written
+cases but a build and a record: `frames-payer.json`, the frames payer's
+bytecode, and `frames-run.json`, the transactions of Phase 4's run.
 
 ## Who writes them
 
@@ -26,6 +29,12 @@ an error code must be refused with that code.
 
   It is also the same on every run. `crates/ticket-vectors/tests/vectors.rs`
   checks that the Rust implementation accepts it.
+- `frames-payer.json` is written by `python3 scripts/build-frames-payer.py`
+  from `contracts/src/frames/TicketPayerFrames.yul`, once for each profile of
+  `crates/ticket-frames`; `--check` fails if the committed file differs.
+- `frames-run.json` is written by `python3 frames/run.py all`, from a run on
+  local chains (`frames/README.md`). It records what happened, so a new run
+  writes new keys, tickets and transactions.
 
 ## Who plays them
 
@@ -42,6 +51,11 @@ an error code must be refused with that code.
   as the file is written: `crates/ticket-vectors/src/admission.rs` holds each
   verdict, written by hand, and stops if the reference disagrees. The skandha
   patch in `skandha/` plays it against the bundler's own check.
+- `frames-run.json` is played offline by `crates/ticket-tool`'s tests, which
+  rebuild every transaction from its input and check each recorded ticket as
+  the payer does, and by skandha's frame pool, whose test rebuilds every
+  signature hash, checks every transaction's shape (A-9), and replays node
+  A's verdict on the view it recorded (`skandha/`).
 
 ## The files
 
@@ -53,7 +67,9 @@ an error code must be refused with that code.
 | `tickets.json` | the key (four issuers, quorum three) with its shares; for each ticket the seed and path, the derived $\kappa$, $r$ and $\rho$, $m$, $H(m)$, the request, each partial answer, the combined answer, $\sigma$ and `pay`; answers and partial answers to check; tickets to refuse | `pairing`, `infinity`, `not_in_subgroup` |
 | `batch.json` | batch verification under one key: the transcript coefficients and the failing items bisection finds | none |
 | `userop.json` | EntryPoint v0.9.0's `userOpHash` for operations that carry a ticket, with and without EIP-7702 init code; $\kappa$'s signature over it; signatures to refuse (`docs/spec/06-route-4337.md`, section 2) | `length`, `bad_v`, `bad_scalar`, `high_s`, `recover`, `wrong_signer` |
-| `admission-4337.json` | a node's state (the chain, the key, the payer, its pending and used tickets), an operation, and the verdict before simulation, with what the node records after it (`docs/spec/07-admission.md`) | `ErrTicketWindow`, `ErrPayerUnstaked`, `ErrTicketUsed`, `ErrTicketSpent`, `ErrTicketPending`, `ErrPayerReserved`, `ErrTicketInvalid`, `ErrTicketUnbound` |
+| `admission-4337.json` | a node's state (the chain, the key, the payer, its pending and used tickets), an operation with its maximum cost, and the verdict before simulation, with what the node records after it (`docs/spec/07-admission.md`) | `ErrTicketShape`, `ErrTicketWindow`, `ErrPayerUnstaked`, `ErrTicketUsed`, `ErrTicketSpent`, `ErrTicketPending`, `ErrPayerReserved`, `ErrTicketInvalid`, `ErrTicketUnbound` |
+| `frames-payer.json` | the frames payer's source digest, the solc it was built with, its layout, and for each profile its bytecode and template (`docs/spec/05-route-frames.md`, section 2) | none |
+| `frames-run.json` | Phase 4's frame transactions with their inputs: those sent to the client alone, with its verdicts, and those sent to skandha node A, with the view its profile read and its verdict (`docs/spec/07-admission.md`, section 2) | the frames profile's codes, as in `admission-4337.json` without `ErrTicketSpent` and `ErrPayerUnstaked` |
 | `ts-made.json` | tickets, a batch and a binding made by `ts/ticket` alone, under a key of five issuers, quorum three | none |
 
 A refusal's code names the first rule the input breaks, in the order the
