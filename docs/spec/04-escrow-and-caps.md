@@ -44,7 +44,10 @@ The breaker is to stop refilling, and sales. Stopping writes nothing to any
 payer, so it invalidates no transaction already pending. It only lets the
 payer run dry. It trips in three ways:
 - **By the count.** Each payer counts its redemptions, in both modes, in its
-  own storage during validation. `topUp` reads the counts of the key's payers,
+  own storage. The ERC-4337 payer counts during validation. The frames payer
+  cannot, since a `VERIFY` frame cannot write, so it requires a post-op frame
+  of its own as the transaction's last frame, and counts there
+  (`05-route-frames.md`, section 2). `topUp` reads the counts of the key's payers,
   and trips the breaker instead of refilling when together they exceed
   $\mathrm{issued}_\chi$. Every redemption needs a valid ticket on a distinct
   message, so more redemptions than answers shows that someone holding the
@@ -54,6 +57,9 @@ payer run dry. It trips in three ways:
   ticket issued is either redeemed or unspent. So if the tickets shown and
   the redemptions together outnumber $\mathrm{issued}_\chi$, a ticket was
   forged, and the breaker trips. The tickets shown stay unspent.
+  Only the ERC-4337 payer takes key-mode tickets, so evidence is shown there.
+  The redemptions it is weighed against are those of the key's payers on
+  both routes.
 - **By declaration.** The registrant declares the key compromised.
 
 The first two burn the whole bond. A declaration does not, and does not shield

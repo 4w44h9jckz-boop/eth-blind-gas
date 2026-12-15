@@ -1,6 +1,6 @@
 # Specification draft
 
-Version 3, Phase 3. The byte layouts of the message, $\chi$, the encodings,
+Version 4, Phase 4. The byte layouts of the message, $\chi$, the encodings,
 the hash to G1, the wallet's derivation, batch verification and the ERC-4337
 binding are fixed by the vectors in `vectors/`, which the Rust and TypeScript
 implementations agree on and the contracts in `contracts/` play. The issuer
@@ -8,9 +8,27 @@ contract and the ERC-4337 paymaster are built and measured
 (`results/phase-2/`). The ERC-4337 route runs through a bundler, skandha,
 with the admission profile in front of its simulation, and the profile's
 verdicts are fixed by `vectors/admission-4337.json` (`results/phase-3/`).
-Everything else is still a proposal.
+The frames route runs on a local EIP-8141 chain through two skandha nodes
+with the frames profile, and the run's transactions are kept as fixtures in
+`vectors/frames-run.json` (`results/phase-4/`). Everything else is still a
+proposal.
 
-Changes from version 2:
+Changes from version 3:
+- the frames route as built: the transaction's seven frames, the payer's
+  checks in order, `HASCLAIM` with `TXPARAM(0x08)` rather than a zero
+  message, the spending window enforced by the expiry frame, and the count
+  kept in a post-op frame (`05-route-frames.md`, sections 1 and 2;
+  `04-escrow-and-caps.md`, section 3; `01-ticket.md`, section 7);
+- what the frames check costs, and the state gas a fresh sender's account
+  costs the `pay` frame (`05-route-frames.md`, section 3);
+- A-9, the shape the payer requires, checked before the ticket on both
+  routes, so that a transaction refused for its shape costs no ticket
+  (`07-admission.md`, section 1);
+- the frames profile as built, with A-8 and A-5 empty on that route
+  (`07-admission.md`, section 2);
+- the note for EIP-8141's authors (`docs/notes/eip-8141.md`).
+
+Changes from version 2 to version 3:
 - A-3 refuses only outside the window: a stopped key's tickets are admitted
   while its payer can pay, and `ErrKeyUnbonded` is gone (`07-admission.md`,
   section 1);

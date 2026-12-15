@@ -201,9 +201,8 @@ $\kappa$ and $\rho$, which the signature covers.
 
 ## 7. Open in this document
 
-- How the frames route enforces the epoch window. EIP-8141 bans `TIMESTAMP`
-  during validation, except inside its canonical expiry verifier. So either
-  the payer requires the transaction to carry an expiry no later than the
-  key's `end` $+ G$, or the spending window is enforced only by nodes at
-  admission and by the escrow's count. The ERC-4337 route enforces it with
-  `validAfter` and `validUntil`.
+Nothing since Phase 4. How the frames route enforces the spending window was
+open: EIP-8141 bans `TIMESTAMP` in validation except inside its expiry
+verifier. The frames payer now requires an expiry frame whose deadline is at
+most `end` $+ G$ (`05-route-frames.md`, section 2). The ERC-4337 route
+enforces it with `validAfter` and `validUntil`.

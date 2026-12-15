@@ -15,6 +15,7 @@ pieces are not vendored as they are.
 | [skandha](https://github.com/4w44h9jckz-boop/skandha) | `develop` at `0ebb0c1` | `packages/framepool/src/claimticket.ts`, a node's ticket check before simulation, with EIP-2537 decoding rules; the frame pool that plays the admission vectors; the ERC-4337 mempool that Phase 3 extends | MIT |
 | [exp-mempool-l2s](https://github.com/4w44h9jckz-boop/exp-mempool-l2s) | `main` at `c961f20` | `docs/spec/10-claim-gated-admission.md`, version 6, clauses CG-1 to CG-12; `conformance/vectors/claim-gated/`; the Python reference of the ticket check under `ref/python/` | Apache-2.0 |
 | [exp-e2e-frames](https://github.com/4w44h9jckz-boop/exp-e2e-frames) | `main` at `cb88193` | experiment 04, ticket-paid spends through two nodes with two issuer sets; experiment 08, a committee's key reshared each epoch; experiment 12, the bound ticket against copies | Apache-2.0 |
+| [ethrex](https://github.com/lambdaclass/ethrex) | `eip-8141-proof-frames` at `a696cc0` (2026-11-26) | the execution client Phase 4 runs, with this repository's patches (`frames/README.md`); its Hegota genesis fixture, from which the run's genesis is made at run time | MIT OR Apache-2.0 |
 
 What these runs found, and this specification carries forward:
 - **The frames check costs 122,006 gas.** It fits the testnet's validation
@@ -25,7 +26,8 @@ What these runs found, and this specification carries forward:
   its test `issuers_who_count_alone_issue_more_tickets_than_were_bought`.
 - **A non-canonical paymaster sponsors one pending frame transaction at a
   time** in EIP-8141's public mempool. Source: exp-frames experiment 36, and
-  the kohaku-rs `frame-ticket` README.
+  the kohaku-rs `frame-ticket` README. Phase 4 saw it again
+  (`results/phase-4/skandha.json`).
 - **A node can check a ticket before simulation, and needs no list to
   recognise a ticket paymaster.** Source: exp-mempool-l2s's claim-gated
   proposal, and skandha's frame pool.
@@ -50,6 +52,7 @@ lockfiles committed.
 | --- | --- |
 | [EIP-8141](https://eips.ethereum.org/EIPS/eip-8141), frame transactions | the frames route |
 | [EIP-8250](https://eips.ethereum.org/EIPS/eip-8250), keyed nonces | the frames slot |
+| [EIP-8037](https://eips.ethereum.org/EIPS/eip-8037), state gas | what a fresh sender's account costs the `pay` frame, and the large deploys of Phase 4 |
 | [ERC-4337](https://eips.ethereum.org/EIPS/eip-4337), and the reference EntryPoint v0.8.0 in [eth-infinitism/account-abstraction](https://github.com/eth-infinitism/account-abstraction) | the ERC-4337 route |
 | [ERC-7562](https://eips.ethereum.org/EIPS/eip-7562), status Review: STO-031, EREP-040, EREP-050, LIM-060, `MAX_VERIFICATION_GAS` = 500,000, `MIN_UNSTAKE_DELAY` = 86,400 | staking and gas limits on the ERC-4337 route |
 | [EIP-2537](https://eips.ethereum.org/EIPS/eip-2537), Final: pairing $32600 k + 37700$ gas, `BLS12_MAP_FP_TO_G1` 5,500, `BLS12_G1ADD` 375 | the default scheme's cost on chain |

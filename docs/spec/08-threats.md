@@ -59,6 +59,6 @@ Each is written before any code, and is not edited after a result is seen.
 - The default scheme is not post-quantum for unforgeability.
 - On the frames route, the check is over EIP-8141's `MAX_VERIFY_GAS`, and a
   non-canonical payer sponsors one pending transaction at a time
-  (`05-route-frames.md`, section 2).
+  (`05-route-frames.md`, section 4).
 - Resharing a key to a new committee leaves the old shares able to sign,
   unless their holders erase them (`03-issuance.md`, section 3).

@@ -128,7 +128,9 @@ with EIP-2537's pairing check, after hashing $m$ to G1:
 At EIP-2537's prices (read 2026-12-15), the pairing check costs
 $32600 k + 37700$ gas, so 102,900 for $k = 2$. A map costs 5,500 and an
 addition 375. The whole check was measured at 122,006 gas inside a frames
-`VERIFY` frame by exp-frames experiment 36 (`docs/sources.md`). On the
+`VERIFY` frame by exp-frames experiment 36 (`docs/sources.md`). Phase 4's
+frames payer, which also checks the transaction's shape and $\kappa$'s claim,
+used 125,010 gas in its `pay` frame (`results/phase-4/direct.json`). On the
 ERC-4337 route, Phase 2 measured `verify` at 122,992 gas of execution for a
 key-mode message, of which hashing to G1 is 18,251
 (`results/phase-2/gas.json`).
