@@ -167,7 +167,7 @@ Bytes moved per ticket, up and down together, for one purchase at each set
 
 | Set | R1 | R2 | R3, modelled | R4, table | R4, PIR |
 | --- | --- | --- | --- | --- | --- |
-| `q8-k32-a12` | 4.09 MB | 3.99 MB | 27.5 MB | 381 kB | 1.53 MB |
+| `q8-k32-a12` | 4.09 MB | 3.99 MB | 27.5 MB; 17.7 MB measured | 381 kB | 1.53 MB |
 | `q8-k16-a16` | 20.0 MB | 5.64 MB | 14.1 MB | 190 kB | 2.46 MB |
 | `q10-k32-a14` | 11.5 MB | 6.54 MB | 27.8 MB | 381 kB | 2.69 MB |
 | `q10-k16-a18` | 76.8 MB | 10.3 MB | 14.2 MB | 190 kB | 4.73 MB |
@@ -182,8 +182,8 @@ downloads once per key what the key's tickets share:
 
 R1's bytes are mostly the table it sends; R2's are the hint and the
 queries, which grow as the square root of the table; R3's are YPIR's
-query, about 686 kB a record at 1 GB, whatever the table; R4's are the
-oblivious PRF's, 11.9 kB a tree. R2 moves fewer bytes than R1 at every set,
+queries, one a tree, 487 kB each as measured at `q8-k32-a12` and 686 kB in
+its paper at 1 GB; R4's are the oblivious PRF's, 11.9 kB a tree. R2 moves fewer bytes than R1 at every set,
 and R4 fewer than R2. The issuer spends 0.04 to 4.7 s a ticket on R1 and
 0.23 to 25 s on R2, since the masked table, and in R2 its hint, are made
 afresh for each ticket. R4 builds its table once per key (0.01 to 1.6 s)
@@ -203,11 +203,17 @@ none at the two other sets.
 process, every message serialized and counted, and each recovered leaf is
 checked against its leaf hash. R4's table and PIR are measured with
 keccak256 in place of the oblivious PRF; the PRF's bytes are Pool's as its
-paper states them, 11.9 kB online for a 128-bit output. R3 is not measured:
-YPIR's benchmark was built at its pinned commit, as was Pool's, but neither
-was run (`decisions/0026` on the branch `plan`), and R3's figures are those
-its paper states for its smallest database, 1 GB, larger than any table
-here.
+paper states them, 11.9 kB online for a 128-bit output. Pool's benchmark
+was built at its pinned commit but not run (`decisions/0026` on the branch
+`plan`). R3 is measured at one set, `q8-k32-a12`, by YPIR's own benchmark at
+its pinned commit, run once on a database of the table's size
+(`results/phase-7/ypir.json`): a query is 487,424 bytes up and 12,288 down,
+answered in 54 ms after an offline step of 1.03 s on the table. With R1's
+transfers that is 17.7 MB a ticket, 2.8 s of the issuer's time and 1.4 s of
+the buyer's, more bytes than R1's 4.09 MB. The offline step needs nothing
+from the buyer, but it runs for each ticket, since the table is masked
+afresh. At the other five sets R3's figures are those its paper states for
+its smallest database, 1 GB, larger than any table here.
 
 **What the issuer sees.** In R1 and R2 the buyer sends $k a$ receiver
 messages, each two strings in ML-KEM's key space of which one is uniform and
@@ -371,7 +377,8 @@ computation.
 ## 10. Open
 
 - A maliciously secure post-quantum OPRF for R4, and its cost.
-- R3 and Pool measured here, which needs their benchmarks run.
+- R3 at the five other sets, and Pool, measured here, which needs their
+  benchmarks run.
 - A statistically receiver-private transfer for R1 (section 7).
 - A verifier generated as leanSPHINCS's is, to close the gas gap recorded in
   `results/phase-7/gas.json`.

@@ -146,18 +146,23 @@ Phase 7 is an exploration: scheme `0x05`, a FORS instance whose leaves the
 buyer fetches by a private retrieval, checked by hashing alone
 (`docs/spec/10-hash-ticket.md`). The claims and what would show them wrong
 are in the plan's Phase 7, written before these runs.
-`python3 contracts/measure7.py` made every file of `phase-7/` at commit
-`d16daf9`, with no uncommitted changes, on 2026-12-16. It builds
+`python3 contracts/measure7.py` made every file of `phase-7/` but
+`ypir.json` at commit `d16daf9`, with no uncommitted changes, on 2026-12-16.
+It builds
 `crates/ticket-hash`, runs the gas measurement under
 `forge test --isolate`, spends one ticket on a fresh anvil at the Prague
 hard fork, and runs `ticket-hash measure`, `view` and `forge`. Each file
 names the toolchain and the machine: four threads of an Intel Xeon at
 2.30 GHz. The retrievals run in one process with no network.
+`phase-7/ypir.json` holds one run of YPIR's own benchmark, made on the same
+machine and date, which `python3 contracts/ypir7.py` recorded at commit
+`a7bbbdf` with no uncommitted changes; the file names the run's command.
 
 | File | Claim | Outcome |
 | --- | --- | --- |
 | `phase-7/gas.json` | the `0x05` check fits ERC-7562's `MAX_VERIFICATION_GAS` of 500,000 and the frames payer's `VERIFY` budget at some parameter set with $q \ge 2^8$ | holds at the three sets with $k = 16$: the check costs 74,588 gas at `q8-k16-a16`, 83,240 at `q10-k16-a18` and 91,752 at `q12-k16-a20`, under the frames draft's `MAX_VERIFY_GAS` of 100,000, and the least validation limits are 138,135 to 155,406. The sets with $k = 32$ cost 114,454 to 147,302 to check and 178,264 to 211,326 to validate, within 500,000 but not 100,000. `0x01`'s check is 122,992 (Phase 2). No `0x05` frames payer was built, so the frames figure is the check alone; Phase 4's payer added 15,169 gas to its check, and with as much `q12-k16-a20` would not fit. `paymasterAndData` is 5,076 to 9,972 bytes |
-| `phase-7/retrievals.json` | at some parameter set, one of R2 to R4 moves fewer bytes per ticket than R1 | holds. R2, measured end to end, moves fewer than R1 at every set: 3.99 MB against 4.09 at `q8-k32-a12`, and 19.4 MB against 303 at `q12-k16-a20`. R4 moves 190 to 381 kB by table and 1.53 to 9.74 MB by PIR; its oblivious PRF's bytes are Pool's as its paper states them, not run here. R3 is modelled from YPIR's figures at 1 GB, not run, and moves fewer than R1 at four sets. Each file records bytes up and down per ticket and per key, the issuer's and the buyer's time, the round trips and which parts are post-quantum |
+| `phase-7/retrievals.json` | at some parameter set, one of R2 to R4 moves fewer bytes per ticket than R1 | holds. R2, measured end to end, moves fewer than R1 at every set: 3.99 MB against 4.09 at `q8-k32-a12`, and 19.4 MB against 303 at `q12-k16-a20`. R4 moves 190 to 381 kB by table and 1.53 to 9.74 MB by PIR; its oblivious PRF's bytes are Pool's as its paper states them, not run here. R3 is modelled from YPIR's figures at 1 GB and, so modelled, moves fewer than R1 at four sets. Each file records bytes up and down per ticket and per key, the issuer's and the buyer's time, the round trips and which parts are post-quantum |
+| `phase-7/ypir.json` | R3's cost at one set, measured, in place of the figures modelled from YPIR's paper | at `q8-k32-a12`, R3 moves 17.7 MB a ticket: 32 YPIR+SP queries of 487,424 bytes up and 12,288 down, and R1's transfers. That is fewer than the 27.5 MB modelled, and more than R1's 4.09 MB and R2's 3.99 MB. The issuer spends 2.8 s a ticket, 1.03 of it YPIR's offline step on the freshly masked table, and the buyer 1.4 s. The other five sets were not run |
 | `phase-7/view.json` | the issuer's view of a session does not depend on the message or on the leaves chosen | not told apart: 168 tests on 5,000 R2 sessions for each of two fixed messages at $k = 4$, $a = 8$, smallest p-value 0.0018, Bonferroni-adjusted 0.30 against a threshold of 0.001. The control, PIR queries sent unmasked, was told apart (adjusted p-value 0) |
 | `phase-7/forge.json` | a buyer holding $q$ tickets of a key makes another verifying ticket from one digest query with probability at most $(q/t)^k$ | holds at $k = 2$, $a = 6$, $q = 4$: 400 buyers who chose their purchases for it made 40,000,000 queries, 156,612 of which landed and verified, against 156,250 expected at the bound; one-sided p-value 0.18 against a threshold of 0.001 |
 | `phase-7/spend.json` | one ticket, fetched by private retrieval, is spent through the ERC-4337 paymaster on anvil from a fresh EIP-7702 account | holds, with R2 in place of the plan's choice. The type-4 bundle used 442,738 gas; the payer counted one redemption and marked $\kappa$ spent, and the account held no ether. The plan asked for the retrieval with the fewest bytes a ticket, which is R4; R4's oblivious PRF was not run, so R2 fetched the ticket: 2,015,616 bytes up and 1,976,064 down |
@@ -170,6 +175,6 @@ spend with `TicketSpent`. Its payer was deployed by a stand-in for the
 issuer contract, which registers scheme `0x01` only
 (`contracts/test/utils/HashHost.sol`). The check is fixed by
 `vectors/fors.json`, which the Rust and Solidity implementations both pass.
-YPIR's and Pool's benchmarks were built at pinned commits but not run here,
-so R3 and R4's oblivious PRF are figures quoted from their papers, as each
-file says.
+Pool's benchmark was built at its pinned commit but not run here, so R4's
+oblivious PRF is a figure quoted from its paper, as each file says. YPIR's
+was run for one set only.
