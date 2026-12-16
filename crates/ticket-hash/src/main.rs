@@ -3,7 +3,7 @@
 //!
 //! ```text
 //! ticket-hash measure [NAME ...]          R1 and R2, and the paths by PIR, per set
-//! ticket-hash r4 NAME [one]               R4 end to end, with Pool's PRF run by ext/r4
+//! ticket-hash r4 NAME [per-tree]          R4 end to end, with Pool's PRF run by ext/r4
 //! ticket-hash view SESSIONS SEED [leak]   the issuer-view distinguisher
 //! ticket-hash forge TRIALS QUERIES SEED   q+1 tickets from q, at reduced parameters
 //! ticket-hash vectors                     check vectors for the contracts
@@ -15,8 +15,9 @@
 //! `NAME` is a set's name, such as `q8-k32-a12`, or `k-a-q` for any shape;
 //! `SEED` is a 32-byte hex word from which the key is derived; `R` is `r1`,
 //! `r2` or `r4`; `M` is the message in hex. `r4` needs the driver `ext/r4`,
-//! built by `ext/setup.sh` or named by `POOL_R4`; `one` runs it with one PRF
-//! key for all trees instead of one per tree.
+//! built by `ext/setup.sh` or named by `POOL_R4`. R4 uses one PRF key for all
+//! trees (`decisions/0029` on the branch `plan`); `per-tree` runs it with one
+//! key per tree instead, for comparison.
 
 use serde_json::{Value, json};
 use std::time::Instant;
@@ -208,7 +209,7 @@ fn main() {
             );
         }
         Some("r4") => {
-            let v = r4_measure(params(a(1)), args.get(2).is_some_and(|s| s == "one"));
+            let v = r4_measure(params(a(1)), args.get(2).is_none_or(|s| s != "per-tree"));
             println!("{}", serde_json::to_string_pretty(&v).unwrap());
         }
         Some("view") => {
@@ -250,15 +251,15 @@ fn main() {
             let (got, cost) = match a(3) {
                 "r1" => r1(&inst, &leaves, &m, seed).map(|(g, c, _)| (g, c)),
                 "r2" => r2(&inst, &leaves, &m, seed, layout).map(|(g, c, _)| (g, c)),
-                // R4-table, one PRF key per tree (decisions/0026 on the
-                // branch plan): the bytes are the oblivious PRF's.
+                // R4-table, one PRF key for all trees (decisions/0029 on
+                // the branch plan): the bytes are the oblivious PRF's.
                 "r4" => {
                     let r = ticket_hash::pool::r4(
                         &inst,
                         &leaves,
                         &m,
                         &pool_driver(),
-                        false,
+                        true,
                         seed,
                         layout,
                     )

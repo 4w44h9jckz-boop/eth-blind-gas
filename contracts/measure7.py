@@ -10,7 +10,7 @@
    the R4 driver, reads the receipts and the accounts' state, and stops
    anvil;
 4. runs `ticket-hash measure` (R1, R2, the paths), `ticket-hash r4` at each
-   set with one PRF key per tree and with one for all trees, `view` (and its
+   set with one PRF key for all trees and with one per tree, `view` (and its
    control) and `forge`;
 5. runs YPIR's benchmark at each set's table size (R3) and Pool's benchmark
    once (R4's PRF), through contracts/ypir7.py and contracts/pool7.py;
@@ -208,10 +208,10 @@ def main():
     else:
         measure = tool_json(["measure"], "measure.json")
     sets = {s["set"]: s for s in measure["sets"]}
-    r4_runs = {mode: {name: tool_json(["r4", name] + (["one"] if mode == "one" else []), f"r4-{name}-{mode}.json",
-                                      env=env)
+    r4_runs = {mode: {name: tool_json(["r4", name] + (["per-tree"] if mode == "per-tree" else []),
+                                      f"r4-{name}-{mode}.json", env=env)
                       for name in sets}
-               for mode in ("per-tree", "one")}
+               for mode in ("one", "per-tree")}
     ypir_reports, ypir_commands = ypir7.run_all(ypir_bin, sets, os.path.join(RAW, "ypir"))
     pool_log = os.path.join(RAW, "pool.log")
     with open(pool_log, "w") as f:
@@ -311,7 +311,7 @@ def main():
     }
     table = {}
     for name, s in sets.items():
-        run4 = r4_runs["per-tree"][name]
+        run4 = r4_runs["one"][name]
         table[name] = {
             "security_bits": s["security_bits"],
             "table_bytes": s["table_bytes"],
@@ -321,9 +321,9 @@ def main():
             "r2": {**s["r2"]["cost"], "measured": True, "layout": s["r2"]["layout"],
                    "post_quantum": "yes (OT, masks, SimplePIR)"},
             "r3_modelled": r3_modelled(s),
-            "r4_table": {**run4["table_variant"], "measured": True, "prf_keys": "one per tree",
+            "r4_table": {**run4["table_variant"], "measured": True, "prf_keys": "one for all trees",
                          "post_quantum": "yes (Pool, masks), against a semi-honest buyer only"},
-            "r4_pir": {**run4["pir_variant"]["cost"], "measured": True, "prf_keys": "one per tree",
+            "r4_pir": {**run4["pir_variant"]["cost"], "measured": True, "prf_keys": "one for all trees",
                        "layout": run4["pir_variant"]["layout"],
                        "post_quantum": "yes (Pool, masks, SimplePIR), against a semi-honest buyer only"},
             "paths": s["paths"],
@@ -354,8 +354,8 @@ def main():
             "after": after,
             "notes": [
                 "the ticket was fetched by R4 with the table downloaded (R4-table): its k masks came from Pool's "
-                "oblivious PRF, run by the R4 driver (ext/r4) inside `ticket-hash issue`, with one PRF key per "
-                "tree; the buyer unmasked its k entries and checked each against the published leaf hash",
+                "oblivious PRF, run by the R4 driver (ext/r4) inside `ticket-hash issue`, with one PRF key for "
+                "all trees (decisions/0029 on the branch plan); the buyer unmasked its k entries and checked each against the published leaf hash",
                 "retrieval_up_bytes and retrieval_down_bytes are the PRF's online request and response, counted on "
                 "the driver's socket; they exclude the PRF's preprocessing and the masked table, which a buyer "
                 "fetches once per key (results/phase-7/r4.json)",
@@ -375,14 +375,15 @@ def main():
         "every_sigma_equals_the_issuers": all(r["sigma_equals_issuers"] for v in r4_runs.values() for r in v.values()),
     }
     write("r4.json", {
-        **head(measure7 + " (runs: target/release/ticket-hash r4 SET, and r4 SET one, at each set; each runs "
-               "target/ext/bin/r4 K A INDICES OUT [one])",
+        **head(measure7 + " (runs: target/release/ticket-hash r4 SET, and r4 SET per-tree, at each set; each "
+               "runs target/ext/bin/r4 K A INDICES OUT [one])",
                "the six sets of crates/ticket-hash SETS; one key per set from the seed \"phase-7 measure\"; one "
                "purchase per run on the same fixed 106-byte message as retrievals.json; SimplePIR layouts as "
                "there"),
         "output": {
-            "what": "R4 run end to end at each set: Pool's oblivious PRF inside one purchase, with one PRF key per "
-                    "tree and with one for all trees; the issuer's table of secrets under the masks; the buyer's k "
+            "what": "R4 run end to end at each set: Pool's oblivious PRF inside one purchase, with one PRF key for "
+                    "all trees, as decisions/0029 on the branch plan chose, and with one per tree for comparison; "
+                    "the issuer's table of secrets under the masks; the buyer's k "
                     "entries by download (R4-table) and by SimplePIR (R4-PIR), unmasked and checked against the "
                     "leaf hashes",
             "serves": "PLAN.md on the branch plan, Phase 7, done when: R1 to R4 each have recorded, for each "
@@ -390,7 +391,7 @@ def main():
                       "public implementation can be pinned",
             "checks": checks,
             "sets": {name: {mode: {k: v for k, v in r4_runs[mode][name].items() if k != "set"}
-                            for mode in ("per-tree", "one")} for name in sets},
+                            for mode in ("one", "per-tree")} for name in sets},
             "notes": [
                 "the driver, ext/r4/r4.cpp, runs Pool's preprocessing and online phase as main.cpp of "
                 "tremblaythibaultl/ot-pq-oprf at 80e2e39 does, on libOTe e05696d, with both parties in one "
@@ -400,7 +401,7 @@ def main():
                 "with 256 session bits per mask, which the driver does not send",
                 "every row was checked against the PRF computed in the clear, by a test the release build keeps; "
                 "Pool's own benchmark checks with an assert that its release build removes",
-                "the preprocessing as run serves exactly this one ticket: 16 rows per tree per key, IKNP over 128 "
+                "the preprocessing as run serves exactly this one ticket: 16 rows per tree, IKNP over 128 "
                 "MR-Kyber base OTs, then KKRT; its bytes are mostly base OTs and setup, paid once per buyer and "
                 "key in a deployment that keeps them. Pool's Silent OT preprocessing for 2^16 rows is in "
                 "results/phase-7/pool.json",
@@ -410,8 +411,8 @@ def main():
                 "AES-CTR, in place of main.cpp's, which asks Blake2b for 964 bytes, more than the 64 it gives",
                 "Pool is secure against a semi-honest client only; a buyer that deviates is not covered, and "
                 "docs/spec/10-hash-ticket.md, section 5, bounds what 8-bit rows let one gain",
-                "with one PRF key for all trees the issuer cannot count evaluations per tree; section 5 argues "
-                "the bound holds all the same",
+                "with one PRF key for all trees the issuer counts k masks a purchase rather than one per tree; "
+                "docs/spec/10-hash-ticket.md, section 5, argues that the forgery bound holds all the same",
             ],
         },
     })
@@ -439,8 +440,8 @@ def main():
                 "R4 driver (results/phase-7/r4.json)",
                 "bytes per ticket exclude what a buyer downloads once per key: the leaf hashes, the same size as "
                 "the table, for every retrieval, and for R4 the public masked table or its hint",
-                "R4's figures here are with one PRF key per tree, as decisions/0026 on the branch plan chose; "
-                "r4.json has them with one key for all trees, and the PRF's preprocessing",
+                "R4's figures here are with one PRF key for all trees, as decisions/0029 on the branch plan "
+                "chose; r4.json has them with one key per tree as well, and the PRF's preprocessing",
                 "R1, R2 and R4 recover every leaf and check it against the published leaf hash; the sigma they "
                 "give equals the issuer's own",
                 "r3_modelled is R3 at the sizes YPIR's paper states for 1 GB, kept beside the measured R3",
@@ -462,7 +463,7 @@ def main():
     write("pool.json", {
         **head(measure7 + " (runs: target/ext/bin/oprf, Pool's benchmark, unchanged, once)",
                "Pool's main.cpp parameters; retrievals.json and r4.json for the sets"),
-        "output": pool7.record(pool_lines, table, r4_runs["per-tree"]),
+        "output": pool7.record(pool_lines, table, r4_runs["one"]),
     })
 
     write("view.json", {

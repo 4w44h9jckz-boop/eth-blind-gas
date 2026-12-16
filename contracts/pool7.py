@@ -74,7 +74,7 @@ def find(sections, title_part):
 
 def record(lines, rows, r4_runs):
     """The output of results/phase-7/pool.json: `rows` maps a set to its measured R1, R2 and R4-PIR costs,
-    `r4_runs` to the R4 driver's report with one PRF key per tree."""
+    `r4_runs` to the R4 driver's report with one PRF key for all trees."""
     sections, results = parse(lines)
     assert len(results) == 10
 
@@ -120,9 +120,9 @@ def record(lines, rows, r4_runs):
             "oprf_client_s_per_ticket_in_the_r4_driver": d["client_s"],
             "oprf_server_s_per_ticket_in_the_r4_driver": d["server_s"],
             "preprocessing_bytes_per_buyer_and_key": {
-                "one_prf_key_per_tree": k * preprocessing["bytes"],
                 "one_prf_key_for_all_trees": preprocessing["bytes"],
-                "tickets_one_preprocessing_covers_with_one_key": preprocessing["masks_of_128_bits_covered"] // k,
+                "tickets_one_preprocessing_covers": preprocessing["masks_of_128_bits_covered"] // k,
+                "one_prf_key_per_tree_for_comparison": k * preprocessing["bytes"],
             },
             "r4_pir_bytes_per_ticket": s["r4_pir"]["bytes_per_ticket"],
             "r1_bytes_per_ticket": s["r1"]["bytes_per_ticket"],
@@ -152,7 +152,8 @@ def record(lines, rows, r4_runs):
             "the outputs were not checked: main.cpp checks each against the PRF computed in the clear with an "
             "assert, which the Release build's -DNDEBUG removes",
             "the preprocessing serves one buyer and one PRF key, for up to 2^16 rows, 4,096 masks; with one PRF "
-            "key per tree, as decisions/0026 on the branch plan chose, a buyer needs k of them for each key",
+            "key for all trees, as decisions/0029 on the branch plan chose, a buyer needs one for each issuer "
+            "key, which covers 4,096 / k tickets; with a key per tree it would need k",
             "a row is 8 bits of output; a buyer who spends 16 - u rows on each of several inputs and guesses the "
             "other 8u bits against the leaf hashes gets more leaves than it paid for; "
             "docs/spec/10-hash-ticket.md, section 5, bounds what that costs the forgery bound",

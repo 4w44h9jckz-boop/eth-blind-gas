@@ -38,7 +38,8 @@ Each binary can also be named by an environment variable, which
 `r4 K A INDICES OUT [one]` runs one purchase for a key of `K` trees of
 `2^A` leaves: Pool's preprocessing for each PRF key, then one request and
 one response carrying the 16 rows of each of the buyer's `K` masks. With
-`one` it uses one PRF key for all trees, and otherwise one per tree. It
+`one` it uses one PRF key for all trees, the choice `ticket-hash` makes
+(`decisions/0029` on the branch `plan`), and otherwise one per tree. It
 writes the issuer's mask for every entry to `OUT`, `K * 2^A * 18` bytes,
 and prints a JSON report on stdout. `ticket-hash r4` and
 `ticket-hash issue ... r4` run it, and do the rest of the purchase in Rust
