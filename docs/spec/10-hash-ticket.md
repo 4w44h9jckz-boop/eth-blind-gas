@@ -79,7 +79,9 @@ A buyer, or any coalition of buyers and observers, ends up knowing for each
 tree $c$ a set $S_c$ of leaf secrets: those it fetched and those revealed by
 spent tickets. Every leaf it knows came from a purchase, and a purchase
 gives one leaf per tree (section 5), so $|S_c| \le q$ once the key has
-answered its $q$ purchases.
+answered its $q$ purchases. Where a retrieval caps only the total, so that
+$\sum_c |S_c| \le k q$, the bound below still holds, since then
+$\prod_c |S_c| \le q^k$ by the inequality of arithmetic and geometric means.
 
 To make a ticket on a message $m^*$ that it did not buy, with a $\kappa^*$
 and $\rho^*$ of its choice, the forger needs for every tree either
@@ -92,13 +94,14 @@ gives $k$ independent uniform indices, so it lands with probability
 $$\Pr[\text{land}] = \prod_{c=1}^{k} \frac{|S_c|}{t} \le \left(\frac{q}{t}\right)^k = 2^{-k (a - \log_2 q)}.$$
 
 The forger chooses its purchases, so it can make each $S_c$ as large as
-$q$, but no larger; and it cannot steer the indices of a fresh message
-except by trying more messages. $Q$ digest queries land with probability at
-most $Q \cdot 2^{-k (a - \log_2 q)}$, so $k (a - \log_2 q)$ is the security
-in bits against a classical search. A quantum search over messages finds a
-landing in about the square root of as many queries, as for any hash-based
-signature; FIPS 205's first category takes the same view, comparing with a
-search for an AES-128 key.
+$q$, or, where only the total is capped, trade one tree's leaves for
+another's; neither raises the product above $q^k$. It cannot steer the
+indices of a fresh message except by trying more messages. $Q$ digest
+queries land with probability at most $Q \cdot 2^{-k (a - \log_2 q)}$, so
+$k (a - \log_2 q)$ is the security in bits against a classical search. A
+quantum search over messages finds a landing in about the square root of
+as many queries, as for any hash-based signature; FIPS 205's first category
+takes the same view, comparing with a search for an AES-128 key.
 
 For 128 bits, each budget $q$ and $k \in \{16, 32\}$ take the least $a$
 with $k (a - \log_2 q) \ge 128$:
@@ -150,15 +153,16 @@ ways are compared, each measured per ticket and per key for each set
   Security 2024, ePrint 2024/270), $k$ records a ticket, measured by YPIR's
   own benchmark at each set's table size.
 - **R4, a fixed table and an oblivious PRF.** Each entry is masked once per
-  key under a PRF key of its tree, and the masked table is public: the buyer
-  downloads it once per key, or fetches its entries by SimplePIR with a hint
-  kept for the key. Its $k$ masks come from $k$ evaluations of a
-  post-quantum oblivious PRF, Pool (Davidson, Deo and Tremblay Thibault, ACM
-  CCS 2025, ePrint 2025/1816). One PRF key per tree lets the issuer count
-  evaluations per tree, one per purchase. A Pool evaluation is one row of 8
-  bits, so a mask of 128 bits, hashed to 18 bytes, takes 16 rows. Pool runs
-  inside each purchase by a driver derived from Pool's code (`ext/r4/`), and
-  the rest of the purchase in Rust (`crates/ticket-hash/src/pool.rs`).
+  key, under one PRF key for all trees whose input names the tree, the leaf
+  and the row, and the masked table is public: the buyer downloads it once
+  per key, or fetches its entries by SimplePIR with a hint kept for the key.
+  Its $k$ masks come from evaluations of a post-quantum oblivious PRF, Pool
+  (Davidson, Deo and Tremblay Thibault, ACM CCS 2025, ePrint 2025/1816). A
+  Pool evaluation is one row of 8 bits, so a mask of 128 bits, hashed to 18
+  bytes, takes 16 rows, and a purchase $16 k$ rows, which the issuer counts.
+  Pool runs inside each purchase by a driver derived from Pool's code
+  (`ext/r4/`), and the rest of the purchase in Rust
+  (`crates/ticket-hash/src/pool.rs`).
 
 The authentication paths come from the public leaf hashes: either all of
 them, downloaded once per key, or by SimplePIR on each height's nodes, a hint
@@ -167,9 +171,9 @@ downloads them checks them against the root; a buyer that fetches paths
 checks each path against the root.
 
 Bytes moved per ticket, up and down together, for one purchase at each set
-(`results/phase-7/retrievals.json`, commit `08d59db`). Every retrieval ran
+(`results/phase-7/retrievals.json`, commit `350c63a`). Every retrieval ran
 end to end: R3 by YPIR's own benchmark, R4 with Pool's oblivious PRF inside
-the purchase and one PRF key per tree.
+the purchase and one PRF key for all trees.
 
 | Set | R1 | R2 | R3 | R4, table | R4, PIR |
 | --- | --- | --- | --- | --- | --- |
@@ -177,7 +181,7 @@ the purchase and one PRF key per tree.
 | `q8-k16-a16` | 20.0 MB | 5.64 MB | 9.84 MB | 190 kB | 2.46 MB |
 | `q10-k32-a14` | 11.5 MB | 6.54 MB | 18.5 MB | 379 kB | 2.69 MB |
 | `q10-k16-a18` | 76.8 MB | 10.3 MB | 12.7 MB | 190 kB | 4.73 MB |
-| `q12-k32-a16` | 40.1 MB | 11.3 MB | 21.5 MB | 379 kB | 5.07 MB |
+| `q12-k32-a16` | 40.1 MB | 11.3 MB | 21.5 MB | 379 kB | 5.06 MB |
 | `q12-k16-a20` | 303 MB | 19.4 MB | 23.9 MB | 190 kB | 9.74 MB |
 
 Every retrieval takes one round trip a ticket. Beyond these, each buyer
@@ -185,12 +189,11 @@ downloads once per key what the key's tickets share:
 - in R1 to R3, the leaf hashes, as large as the table (2.36 to 302 MB);
 - in R4 by table, twice that, the masked table and the leaf hashes;
 - in R4 by PIR, the leaf hashes and the hint (3.47 to 310 MB);
-- in R4, also Pool's preprocessing with the issuer, for each PRF key. By
-  Pool's own benchmark (Silent OT, $2^{16}$ rows) it is 1.68 MB both ways a
-  key: with a key per tree, 26.9 MB at $k = 16$ and 53.8 MB at $k = 32$.
-  As the driver runs it, for one ticket's rows (IKNP, then KKRT), it was
-  26.3 MB at $k = 16$ and 52.5 MB at $k = 32$ with a key per tree, and 3.5
-  and 5.5 MB with one key for all trees.
+- in R4, also Pool's preprocessing with the issuer. By Pool's own
+  benchmark (Silent OT, $2^{16}$ rows) it is 1.68 MB both ways, and covers
+  128 tickets at $k = 32$ and 256 at $k = 16$. As the driver runs it, for
+  one ticket's rows only (IKNP, then KKRT), it was 3.5 MB at $k = 16$ and
+  5.5 MB at $k = 32$.
 
 R1's bytes are mostly the table it sends; R2's are the hint and the
 queries, which grow as the square root of the table; R3's are YPIR's
@@ -198,15 +201,15 @@ queries, one a tree, 487 to 1,391 kB up and 12 kB down each; R4's are the
 oblivious PRF's, 740 bytes a row and 16 rows a tree, with 64 bytes of
 framing a ticket.
 R2 moves fewer bytes than R1 at every set, R3 at four of the six, and R4
-fewer than any other at every set. The issuer spends 0.05 to 6.0 s a ticket
-on R1, 0.23 to 25 s on R2 and 2.2 to 12 s on R3, since the masked table, in
+fewer than any other at every set. The issuer spends 0.05 to 4.8 s a ticket
+on R1, 0.23 to 22 s on R2 and 2.3 to 11 s on R3, since the masked table, in
 R2 its hint and in R3 YPIR's offline step are made afresh for each ticket.
-R4 builds its table once per key, in 0.62 to 78 s, almost all of it the PRF
-computed in the clear for $16 k t$ rows, and, by PIR, its hint in 0.19 to
-21 s more. It then answers a ticket's PRF requests in 0.35 to 0.87 ms, and
-by PIR its queries in up to 0.45 s. The buyer spends at most 0.024 s on R1,
-0.11 to 2.1 s on R2, 0.70 to 1.4 s on R3, at most 2.1 ms on R4 by table and
-0.10 to 1.9 s by PIR. All on four threads of a Xeon at 2.30 GHz, in one
+R4 builds its table once per key, in 0.67 to 87 s, almost all of it the PRF
+computed in the clear for $16 k t$ rows, and, by PIR, its hint in 0.17 to
+17 s more. It then answers a ticket's PRF requests in 0.28 to 1.1 ms, and
+by PIR its queries in up to 0.44 s. The buyer spends at most 0.024 s on R1,
+0.13 to 1.9 s on R2, 0.68 to 1.4 s on R3, at most 2.5 ms on R4 by table and
+0.14 to 1.9 s by PIR. All on four threads of a Xeon at 2.30 GHz, in one
 process, with no network.
 
 Fetching the paths by PIR replaces a per-key download of the leaf hashes,
@@ -235,7 +238,7 @@ from memory past its state. The driver seeds an AES-CTR generator with a
 16-byte Blake2b instead.
 
 Pool's own benchmark was run once as well (`results/phase-7/pool.json`). A
-row took 2.4 microseconds for the client and 1.3 for the server, on average
+row took 2.2 microseconds for the client and 1.1 for the server, on average
 over 10 rows. Its preprocessing, counted on its sockets, is 811,069 bytes
 from the client and 870,973 from the server for $2^{16}$ rows, 4,096 masks,
 between one buyer and one PRF key. One preprocessing cannot serve two keys,
@@ -294,7 +297,7 @@ $\kappa$ a hash-based one-time key, which changes $m$; that is outside this
 phase.
 
 **Pool is secure against a semi-honest buyer only**, as its paper states. A
-buyer that deviates from the protocol could learn more of a tree's PRF key
+buyer that deviates from the protocol could learn more of the PRF key
 than one output, and so more leaves than it paid for. R4 with Pool is
 therefore not a construction for an open market; a maliciously secure
 post-quantum OPRF would be needed, at a cost not measured here.
@@ -303,8 +306,9 @@ post-quantum OPRF would be needed, at a cost not measured here.
 be enough. The issuer counts rows, and it cannot tell whether a buyer's 16
 rows are those of one input. A buyer can instead spend $16 - u$ rows on each
 of several leaves and guess each leaf's other $8u$ bits, checking each guess
-against the leaf hash. It then knows up to $16 q / (16 - u)$ leaves of a tree,
-for $2^{8u}$ hashes each, and a digest query lands with probability at most
+against the leaf hash. It then knows up to $16 k q / (16 - u)$ leaves in
+all, for $2^{8u}$ hashes each, and by the inequality of section 4 a digest
+query lands with probability at most
 $\left(16 q / ((16 - u) t)\right)^k$. The forger pays the larger of the
 guessing and the digest search, and chooses $u$ to make it smallest: about
 $2^{90}$ hashes at the sets with $k = 32$, at $u = 9$, and $2^{102}$ to
@@ -312,23 +316,22 @@ $2^{105}$ at those with $k = 16$, rather than $2^{128}$. These figures are
 argued here, not measured. Closing the gap needs an oblivious PRF whose one
 evaluation gives the whole mask, or rows bound to one input.
 
-**One PRF key, or one per tree.** One key per tree lets the issuer count per
-tree, but the bound of section 4 needs only the total. If a buyer knows
-$|S_c|$ leaves of tree $c$, with $\sum_c |S_c| \le k q$, then
-$\prod_c |S_c| \le q^k$, by the inequality of arithmetic and geometric means,
-so one key for all trees, with the issuer counting $k$ masks a purchase,
-keeps the bound. It needs one preprocessing a buyer instead of $k$, and one
-covers 128 tickets at $k = 32$ and 256 at $k = 16$. Both were run
-(`results/phase-7/r4.json`): for a single ticket, one key cut the
-preprocessing from 52.5 to 5.5 MB at $k = 32$ and from 26.3 to 3.5 MB at
-$k = 16$, and left the online bytes and the issuer's time as they were. The
-other figures here keep one key per tree, as `decisions/0026` on the branch
-`plan` chose.
+**One PRF key for all trees.** The issuer counts $16 k$ rows a purchase
+under the one key, not one mask a tree, so a buyer could spread its rows
+unevenly across trees. Section 4's bound needs only the total, so it holds.
+One key needs one preprocessing a buyer instead of $k$, and one
+preprocessing covers 128 tickets at $k = 32$ and 256 at $k = 16$. A key per
+tree was run as well, for comparison (`results/phase-7/r4.json`): for a
+single ticket, one key cut the preprocessing from 52.5 to 5.5 MB at
+$k = 32$ and from 26.3 to 3.5 MB at $k = 16$, and left the online bytes as
+they were; the issuer's time differed by no more than it does between
+runs. The owner chose one key (`decisions/0029`
+on the branch `plan`).
 
 ## 6. On chain
 
 On the ERC-4337 route a `0x05` ticket is checked in the paymaster's
-validation, as `0x01` is. Measured at commit `d16daf9`
+validation, as `0x01` is. Measured at commit `350c63a`
 (`results/phase-7/gas.json`; the check's execution gas under
 `forge test --isolate`, the least validation limit by bisection):
 
@@ -365,8 +368,8 @@ One ticket fetched by R4 by table, the retrieval with the fewest bytes a
 ticket at every set, was spent through `HashTicketPaymaster` and EntryPoint
 v0.9.0 on anvil, from a fresh EIP-7702 account that never held ether
 (`results/phase-7/spend.json`). Its masks came from Pool's oblivious PRF,
-run by the driver inside `ticket-hash issue` with one PRF key per tree:
-370,720 bytes up and 8,224 down. The type-4 bundle used 442,930 gas and
+run by the driver inside `ticket-hash issue` with one PRF key for all trees:
+370,720 bytes up and 8,224 down. The type-4 bundle used 443,076 gas and
 carried 8,484 bytes of calldata. After it the payer had counted one
 redemption and recorded $\kappa$ as spent, the same `pay` found no unspent
 key, and the account held no ether.
@@ -442,8 +445,6 @@ computation.
 
 - A maliciously secure post-quantum OPRF for R4 whose one evaluation gives
   a whole mask (section 5), and its cost.
-- One PRF key for all trees in R4, or one per tree: measured both ways,
-  and left to the owner (section 5).
 - R4's preprocessing kept across a buyer's tickets; the driver runs it for
   one ticket at a time.
 - Pool's random oracle, which reads past Blake2b's output (section 5): not

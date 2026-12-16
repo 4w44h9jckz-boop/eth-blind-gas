@@ -1,7 +1,7 @@
 {
   "phase": 7,
   "date": "2026-12-16",
-  "commit": "08d59dbc869fc56e6eba333210c6eab2eaa54c4b8c085409fbd3d040c2aa30e0",
+  "commit": "350c63adf7bfdd2665a4e730979f96c7d86934ace8b85468bcaa75dbf997ad91",
   "uncommitted_changes": false,
   "command": "python3 contracts/measure7.py (runs: cd contracts && forge test --match-contract HashMeasureTest --isolate)",
   "input": "one key per set from `ticket-hash key SET keccak256(\"eth-blind-gas: phase 7 gas key\")`; one key-mode ticket per set opened by the issuer (`ticket-hash sign`), since sigma is the same however the leaves were fetched; operations with verification and call gas limits of 100,000, preVerificationGas 50,000, postOp limit 80,000, maxFeePerGas 10 gwei",

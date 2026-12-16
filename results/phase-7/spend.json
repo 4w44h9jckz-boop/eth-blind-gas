@@ -1,7 +1,7 @@
 {
   "phase": 7,
   "date": "2026-12-16",
-  "commit": "08d59dbc869fc56e6eba333210c6eab2eaa54c4b8c085409fbd3d040c2aa30e0",
+  "commit": "350c63adf7bfdd2665a4e730979f96c7d86934ace8b85468bcaa75dbf997ad91",
   "uncommitted_changes": false,
   "command": "python3 contracts/measure7.py (runs: forge script script/Phase7.s.sol:Phase7 --broadcast against anvil --hardfork prague, with PHASE7_RETRIEVAL=r4)",
   "input": "set q8-k32-a12, key from keccak256(\"eth-blind-gas: phase 7 anvil key\"); the ticket's leaves fetched by R4 (`ticket-hash issue`); D = 0.01 ether, f = 0.0001 ether, payer deposit 2 ether and stake 1 ether, put by a stand-in for the issuer contract (contracts/test/utils/HashHost.sol)",
@@ -74,7 +74,7 @@
       {
         "call": "handleOps",
         "type": 4,
-        "gas_used": 442930,
+        "gas_used": 443076,
         "status": 1,
         "calldata_bytes": 8484
       }
@@ -84,11 +84,11 @@
       "paymaster_unspent_key_of_the_same_pay": "0x0000000000000000000000000000000000000000",
       "paymaster_redeemed": 1,
       "account_ether_wei": 0,
-      "account_entry_point_deposit_wei": 9391955892013728,
+      "account_entry_point_deposit_wei": 9391734590488180,
       "account_code": "0xef0100e7f1725e7734ce288f8367e1bb143e90bb3f0512"
     },
     "notes": [
-      "the ticket was fetched by R4 with the table downloaded (R4-table): its k masks came from Pool's oblivious PRF, run by the R4 driver (ext/r4) inside `ticket-hash issue`, with one PRF key per tree; the buyer unmasked its k entries and checked each against the published leaf hash",
+      "the ticket was fetched by R4 with the table downloaded (R4-table): its k masks came from Pool's oblivious PRF, run by the R4 driver (ext/r4) inside `ticket-hash issue`, with one PRF key for all trees (decisions/0029 on the branch plan); the buyer unmasked its k entries and checked each against the published leaf hash",
       "retrieval_up_bytes and retrieval_down_bytes are the PRF's online request and response, counted on the driver's socket; they exclude the PRF's preprocessing and the masked table, which a buyer fetches once per key (results/phase-7/r4.json)",
       "the payer was deployed by a stand-in that serves payerConfig and computes chi as TicketIssuer does with scheme 0x05; TicketIssuer itself registers scheme 0x01 only",
       "unspentKey returns zero for the same pay after the spend: kappa is recorded as spent"

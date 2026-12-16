@@ -1,7 +1,7 @@
 {
   "phase": 7,
   "date": "2026-12-16",
-  "commit": "08d59dbc869fc56e6eba333210c6eab2eaa54c4b8c085409fbd3d040c2aa30e0",
+  "commit": "350c63adf7bfdd2665a4e730979f96c7d86934ace8b85468bcaa75dbf997ad91",
   "uncommitted_changes": false,
   "command": "python3 contracts/measure7.py (runs: target/release/ticket-hash measure, ticket-hash r4 SET, and YPIR's benchmark at each set)",
   "input": "the six sets of crates/ticket-hash SETS; one key per set from the seed \"phase-7 measure\"; one purchase per retrieval on a fixed 106-byte message; SimplePIR layouts that minimise hint plus k queries and answers",
@@ -88,14 +88,14 @@
         "security_bits": 128.0,
         "table_bytes": 2359296,
         "sigma_bytes": 7488,
-        "build_key_s": 0.027834503,
+        "build_key_s": 0.029955952,
         "r1": {
-          "buyer_s_per_ticket": 0.018089496,
+          "buyer_s_per_ticket": 0.018915789000000002,
           "bytes_per_ticket": 4091904,
           "down_bytes_per_key": 2359296,
           "down_bytes_per_ticket": 3194880,
           "issuer_s_per_key": 0.0,
-          "issuer_s_per_ticket": 0.046967843,
+          "issuer_s_per_ticket": 0.051470204,
           "parts": [
             {
               "bytes": 897024,
@@ -120,12 +120,12 @@
           "post_quantum": "yes (OT, masks)"
         },
         "r2": {
-          "buyer_s_per_ticket": 0.111333706,
+          "buyer_s_per_ticket": 0.133179491,
           "bytes_per_ticket": 3991680,
           "down_bytes_per_key": 2359296,
           "down_bytes_per_ticket": 1976064,
           "issuer_s_per_key": 0.0,
-          "issuer_s_per_ticket": 0.224762476,
+          "issuer_s_per_ticket": 0.225342672,
           "parts": [
             {
               "bytes": 897024,
@@ -167,12 +167,12 @@
           "bytes_per_ticket": 27524608
         },
         "r4_table": {
-          "buyer_s_per_ticket": 0.002122601,
+          "buyer_s_per_ticket": 0.002493662,
           "bytes_per_ticket": 378944,
           "down_bytes_per_key": 4718592,
           "down_bytes_per_ticket": 8224,
-          "issuer_s_per_key": 0.623926584,
-          "issuer_s_per_ticket": 0.000868017,
+          "issuer_s_per_key": 0.668374522,
+          "issuer_s_per_ticket": 0.00091286,
           "parts": [
             {
               "bytes": 370720,
@@ -194,16 +194,16 @@
           "round_trips_per_ticket": 1,
           "up_bytes_per_ticket": 370720,
           "measured": true,
-          "prf_keys": "one per tree",
+          "prf_keys": "one for all trees",
           "post_quantum": "yes (Pool, masks), against a semi-honest buyer only"
         },
         "r4_pir": {
-          "buyer_s_per_ticket": 0.09552092100000001,
+          "buyer_s_per_ticket": 0.140515888,
           "bytes_per_ticket": 1532096,
           "down_bytes_per_key": 3465216,
           "down_bytes_per_ticket": 42784,
-          "issuer_s_per_key": 0.807088684,
-          "issuer_s_per_ticket": 0.007682156000000001,
+          "issuer_s_per_key": 0.836409684,
+          "issuer_s_per_ticket": 0.009179359,
           "parts": [
             {
               "bytes": 370720,
@@ -233,7 +233,7 @@
           "round_trips_per_ticket": 1,
           "up_bytes_per_ticket": 1489312,
           "measured": true,
-          "prf_keys": "one per tree",
+          "prf_keys": "one for all trees",
           "layout": {
             "cols": 8739,
             "per_col": 15,
@@ -248,12 +248,12 @@
           },
           "pir": {
             "cost": {
-              "buyer_s_per_ticket": 0.30197860100000007,
+              "buyer_s_per_ticket": 0.2931088679999999,
               "bytes_per_ticket": 3841792,
               "down_bytes_per_key": 3833856,
               "down_bytes_per_ticket": 119808,
-              "issuer_s_per_key": 0.30793499399999996,
-              "issuer_s_per_ticket": 0.019713597000000003,
+              "issuer_s_per_key": 0.3094556,
+              "issuer_s_per_ticket": 0.019408052,
               "parts": [
                 {
                   "bytes": 3721984,
@@ -282,8 +282,8 @@
           "down_bytes_per_ticket": 1228800,
           "bytes_per_ticket": 17723392,
           "down_bytes_per_key": 2359296,
-          "issuer_s_per_ticket": 2.403,
-          "buyer_s_per_ticket": 1.2981,
+          "issuer_s_per_ticket": 2.6585,
+          "buyer_s_per_ticket": 1.3949,
           "round_trips_per_ticket": 1,
           "parts": [
             {
@@ -304,9 +304,9 @@
             }
           ],
           "issuer_time_parts_s": {
-            "r1_masks_and_transfers": 0.046967843,
-            "ypir_offline_once_per_table": 0.916,
-            "ypir_online_k_queries": 1.44
+            "r1_masks_and_transfers": 0.051470204,
+            "ypir_offline_once_per_table": 0.975,
+            "ypir_online_k_queries": 1.632
           },
           "post_quantum": "yes (OT, masks, YPIR)",
           "beside": {
@@ -324,14 +324,14 @@
         "security_bits": 128.0,
         "table_bytes": 18874368,
         "sigma_bytes": 4896,
-        "build_key_s": 0.202261581,
+        "build_key_s": 0.200513178,
         "r1": {
-          "buyer_s_per_ticket": 0.011488496999999999,
+          "buyer_s_per_ticket": 0.012103797,
           "bytes_per_ticket": 20029440,
           "down_bytes_per_key": 18874368,
           "down_bytes_per_ticket": 19431424,
           "issuer_s_per_key": 0.0,
-          "issuer_s_per_ticket": 0.314717273,
+          "issuer_s_per_ticket": 0.301204144,
           "parts": [
             {
               "bytes": 598016,
@@ -356,12 +356,12 @@
           "post_quantum": "yes (OT, masks)"
         },
         "r2": {
-          "buyer_s_per_ticket": 0.487296411,
+          "buyer_s_per_ticket": 0.49460245799999997,
           "bytes_per_ticket": 5638464,
           "down_bytes_per_key": 18874368,
           "down_bytes_per_ticket": 2803456,
           "issuer_s_per_key": 0.0,
-          "issuer_s_per_ticket": 1.516247847,
+          "issuer_s_per_ticket": 1.4084761430000001,
           "parts": [
             {
               "bytes": 598016,
@@ -403,12 +403,12 @@
           "bytes_per_ticket": 14051072
         },
         "r4_table": {
-          "buyer_s_per_ticket": 0.001008451,
+          "buyer_s_per_ticket": 0.001019482,
           "bytes_per_ticket": 189504,
           "down_bytes_per_key": 37748736,
           "down_bytes_per_ticket": 4128,
-          "issuer_s_per_key": 4.8906029570000005,
-          "issuer_s_per_ticket": 0.000389846,
+          "issuer_s_per_key": 5.259084839000001,
+          "issuer_s_per_ticket": 0.000427343,
           "parts": [
             {
               "bytes": 185376,
@@ -430,16 +430,16 @@
           "round_trips_per_ticket": 1,
           "up_bytes_per_ticket": 185376,
           "measured": true,
-          "prf_keys": "one per tree",
+          "prf_keys": "one for all trees",
           "post_quantum": "yes (Pool, masks), against a semi-honest buyer only"
         },
         "r4_pir": {
-          "buyer_s_per_ticket": 0.45341712700000003,
+          "buyer_s_per_ticket": 0.505164352,
           "bytes_per_ticket": 2461056,
           "down_bytes_per_key": 21086208,
           "down_bytes_per_ticket": 38688,
-          "issuer_s_per_key": 5.958781221000001,
-          "issuer_s_per_ticket": 0.029222829999999998,
+          "issuer_s_per_key": 6.385752871000001,
+          "issuer_s_per_ticket": 0.062367085999999995,
           "parts": [
             {
               "bytes": 185376,
@@ -469,7 +469,7 @@
           "round_trips_per_ticket": 1,
           "up_bytes_per_ticket": 2422368,
           "measured": true,
-          "prf_keys": "one per tree",
+          "prf_keys": "one for all trees",
           "layout": {
             "cols": 34953,
             "per_col": 30,
@@ -484,12 +484,12 @@
           },
           "pir": {
             "cost": {
-              "buyer_s_per_ticket": 0.9825838709999999,
+              "buyer_s_per_ticket": 1.2832277479999998,
               "bytes_per_ticket": 7609984,
               "down_bytes_per_key": 7815168,
               "down_bytes_per_ticket": 122112,
-              "issuer_s_per_key": 2.126840517999999,
-              "issuer_s_per_ticket": 0.06646830999999999,
+              "issuer_s_per_key": 2.3112104980000003,
+              "issuer_s_per_ticket": 0.07432867899999998,
               "parts": [
                 {
                   "bytes": 7487872,
@@ -518,8 +518,8 @@
           "down_bytes_per_ticket": 753664,
           "bytes_per_ticket": 9838592,
           "down_bytes_per_key": 18874368,
-          "issuer_s_per_ticket": 2.2137,
-          "buyer_s_per_ticket": 0.6995,
+          "issuer_s_per_ticket": 2.3352,
+          "buyer_s_per_ticket": 0.6841,
           "round_trips_per_ticket": 1,
           "parts": [
             {
@@ -540,9 +540,9 @@
             }
           ],
           "issuer_time_parts_s": {
-            "r1_masks_and_transfers": 0.314717273,
-            "ypir_offline_once_per_table": 1.083,
-            "ypir_online_k_queries": 0.816
+            "r1_masks_and_transfers": 0.301204144,
+            "ypir_offline_once_per_table": 1.154,
+            "ypir_online_k_queries": 0.88
           },
           "post_quantum": "yes (OT, masks, YPIR)",
           "beside": {
@@ -560,14 +560,14 @@
         "security_bits": 128.0,
         "table_bytes": 9437184,
         "sigma_bytes": 8640,
-        "build_key_s": 0.094572443,
+        "build_key_s": 0.100661333,
         "r1": {
-          "buyer_s_per_ticket": 0.022292721,
+          "buyer_s_per_ticket": 0.024449382999999998,
           "bytes_per_ticket": 11458560,
           "down_bytes_per_key": 9437184,
           "down_bytes_per_ticket": 10412032,
           "issuer_s_per_key": 0.0,
-          "issuer_s_per_ticket": 0.124211401,
+          "issuer_s_per_ticket": 0.161126692,
           "parts": [
             {
               "bytes": 1046528,
@@ -592,12 +592,12 @@
           "post_quantum": "yes (OT, masks)"
         },
         "r2": {
-          "buyer_s_per_ticket": 0.203095485,
+          "buyer_s_per_ticket": 0.432705636,
           "bytes_per_ticket": 6539392,
           "down_bytes_per_key": 9437184,
           "down_bytes_per_ticket": 3255808,
           "issuer_s_per_key": 0.0,
-          "issuer_s_per_ticket": 0.654939735,
+          "issuer_s_per_ticket": 0.694482099,
           "parts": [
             {
               "bytes": 1046528,
@@ -639,12 +639,12 @@
           "bytes_per_ticket": 27813376
         },
         "r4_table": {
-          "buyer_s_per_ticket": 0.0018757939999999999,
+          "buyer_s_per_ticket": 0.002484218,
           "bytes_per_ticket": 378944,
           "down_bytes_per_key": 18874368,
           "down_bytes_per_ticket": 8224,
-          "issuer_s_per_key": 2.45394985,
-          "issuer_s_per_ticket": 0.000721063,
+          "issuer_s_per_key": 2.813101418,
+          "issuer_s_per_ticket": 0.00107133,
           "parts": [
             {
               "bytes": 370720,
@@ -666,16 +666,16 @@
           "round_trips_per_ticket": 1,
           "up_bytes_per_ticket": 370720,
           "measured": true,
-          "prf_keys": "one per tree",
+          "prf_keys": "one for all trees",
           "post_quantum": "yes (Pool, masks), against a semi-honest buyer only"
         },
         "r4_pir": {
-          "buyer_s_per_ticket": 0.240158667,
+          "buyer_s_per_ticket": 0.500074722,
           "bytes_per_ticket": 2685120,
           "down_bytes_per_key": 11649024,
           "down_bytes_per_ticket": 77344,
-          "issuer_s_per_key": 3.029569283,
-          "issuer_s_per_ticket": 0.037440178,
+          "issuer_s_per_key": 3.398792864,
+          "issuer_s_per_ticket": 0.032215088,
           "parts": [
             {
               "bytes": 370720,
@@ -705,7 +705,7 @@
           "round_trips_per_ticket": 1,
           "up_bytes_per_ticket": 2607776,
           "measured": true,
-          "prf_keys": "one per tree",
+          "prf_keys": "one for all trees",
           "layout": {
             "cols": 17477,
             "per_col": 30,
@@ -720,12 +720,12 @@
           },
           "pir": {
             "cost": {
-              "buyer_s_per_ticket": 0.6038482270000001,
+              "buyer_s_per_ticket": 0.951706538,
               "bytes_per_ticket": 7794304,
               "down_bytes_per_key": 7593984,
               "down_bytes_per_ticket": 237312,
-              "issuer_s_per_key": 1.0320656639999997,
-              "issuer_s_per_ticket": 0.054256154,
+              "issuer_s_per_key": 1.0658355269999997,
+              "issuer_s_per_ticket": 0.07036823399999999,
               "parts": [
                 {
                   "bytes": 7556992,
@@ -754,8 +754,8 @@
           "down_bytes_per_ticket": 1368064,
           "bytes_per_ticket": 18470912,
           "down_bytes_per_key": 9437184,
-          "issuer_s_per_ticket": 2.6652,
-          "buyer_s_per_ticket": 1.3023,
+          "issuer_s_per_ticket": 2.7151,
+          "buyer_s_per_ticket": 1.3044,
           "round_trips_per_ticket": 1,
           "parts": [
             {
@@ -776,9 +776,9 @@
             }
           ],
           "issuer_time_parts_s": {
-            "r1_masks_and_transfers": 0.124211401,
-            "ypir_offline_once_per_table": 0.941,
-            "ypir_online_k_queries": 1.6
+            "r1_masks_and_transfers": 0.161126692,
+            "ypir_offline_once_per_table": 0.922,
+            "ypir_online_k_queries": 1.632
           },
           "post_quantum": "yes (OT, masks, YPIR)",
           "beside": {
@@ -796,14 +796,14 @@
         "security_bits": 128.0,
         "table_bytes": 75497472,
         "sigma_bytes": 5472,
-        "build_key_s": 0.751000392,
+        "build_key_s": 0.76354996,
         "r1": {
-          "buyer_s_per_ticket": 0.012960782,
+          "buyer_s_per_ticket": 0.01258872,
           "bytes_per_ticket": 76796928,
           "down_bytes_per_key": 75497472,
           "down_bytes_per_ticket": 76124160,
           "issuer_s_per_key": 0.0,
-          "issuer_s_per_ticket": 1.084097078,
+          "issuer_s_per_ticket": 1.129790148,
           "parts": [
             {
               "bytes": 672768,
@@ -828,12 +828,12 @@
           "post_quantum": "yes (OT, masks)"
         },
         "r2": {
-          "buyer_s_per_ticket": 0.902143188,
+          "buyer_s_per_ticket": 0.898227204,
           "bytes_per_ticket": 10266240,
           "down_bytes_per_key": 75497472,
           "down_bytes_per_ticket": 5119488,
           "issuer_s_per_key": 0.0,
-          "issuer_s_per_ticket": 6.174128069,
+          "issuer_s_per_ticket": 5.350339178,
           "parts": [
             {
               "bytes": 672768,
@@ -875,12 +875,12 @@
           "bytes_per_ticket": 14195456
         },
         "r4_table": {
-          "buyer_s_per_ticket": 0.000873296,
+          "buyer_s_per_ticket": 0.001035822,
           "bytes_per_ticket": 189504,
           "down_bytes_per_key": 150994944,
           "down_bytes_per_ticket": 4128,
-          "issuer_s_per_key": 19.569963732999998,
-          "issuer_s_per_ticket": 0.000348411,
+          "issuer_s_per_key": 20.675234359,
+          "issuer_s_per_ticket": 0.000400928,
           "parts": [
             {
               "bytes": 185376,
@@ -902,16 +902,16 @@
           "round_trips_per_ticket": 1,
           "up_bytes_per_ticket": 185376,
           "measured": true,
-          "prf_keys": "one per tree",
+          "prf_keys": "one for all trees",
           "post_quantum": "yes (Pool, masks), against a semi-honest buyer only"
         },
         "r4_pir": {
-          "buyer_s_per_ticket": 0.733831525,
+          "buyer_s_per_ticket": 0.801635834,
           "bytes_per_ticket": 4732608,
           "down_bytes_per_key": 79921152,
           "down_bytes_per_ticket": 73248,
-          "issuer_s_per_key": 23.517429225999997,
-          "issuer_s_per_ticket": 0.105275904,
+          "issuer_s_per_key": 25.191257075000003,
+          "issuer_s_per_ticket": 0.099069988,
           "parts": [
             {
               "bytes": 185376,
@@ -941,7 +941,7 @@
           "round_trips_per_ticket": 1,
           "up_bytes_per_ticket": 4659360,
           "measured": true,
-          "prf_keys": "one per tree",
+          "prf_keys": "one for all trees",
           "layout": {
             "cols": 69906,
             "per_col": 60,
@@ -956,12 +956,12 @@
           },
           "pir": {
             "cost": {
-              "buyer_s_per_ticket": 3.0169453060000007,
+              "buyer_s_per_ticket": 3.052073121999999,
               "bytes_per_ticket": 15397184,
               "down_bytes_per_key": 15335424,
               "down_bytes_per_ticket": 239616,
-              "issuer_s_per_key": 8.194372509000004,
-              "issuer_s_per_ticket": 0.24805064400000004,
+              "issuer_s_per_key": 8.234662173,
+              "issuer_s_per_ticket": 0.25438683300000003,
               "parts": [
                 {
                   "bytes": 15157568,
@@ -990,8 +990,8 @@
           "down_bytes_per_ticket": 823296,
           "bytes_per_ticket": 12735488,
           "down_bytes_per_key": 75497472,
-          "issuer_s_per_ticket": 3.7661,
-          "buyer_s_per_ticket": 0.733,
+          "issuer_s_per_ticket": 4.1538,
+          "buyer_s_per_ticket": 0.7326,
           "round_trips_per_ticket": 1,
           "parts": [
             {
@@ -1012,9 +1012,9 @@
             }
           ],
           "issuer_time_parts_s": {
-            "r1_masks_and_transfers": 1.084097078,
-            "ypir_offline_once_per_table": 1.69,
-            "ypir_online_k_queries": 0.992
+            "r1_masks_and_transfers": 1.129790148,
+            "ypir_offline_once_per_table": 1.776,
+            "ypir_online_k_queries": 1.248
           },
           "post_quantum": "yes (OT, masks, YPIR)",
           "beside": {
@@ -1032,14 +1032,14 @@
         "security_bits": 128.0,
         "table_bytes": 37748736,
         "sigma_bytes": 9792,
-        "build_key_s": 0.370817422,
+        "build_key_s": 0.398716082,
         "r1": {
-          "buyer_s_per_ticket": 0.02363489,
+          "buyer_s_per_ticket": 0.022738435,
           "bytes_per_ticket": 40058880,
           "down_bytes_per_key": 37748736,
           "down_bytes_per_ticket": 38862848,
           "issuer_s_per_key": 0.0,
-          "issuer_s_per_ticket": 0.565757203,
+          "issuer_s_per_ticket": 0.603211059,
           "parts": [
             {
               "bytes": 1196032,
@@ -1064,12 +1064,12 @@
           "post_quantum": "yes (OT, masks)"
         },
         "r2": {
-          "buyer_s_per_ticket": 0.914397084,
+          "buyer_s_per_ticket": 1.053354995,
           "bytes_per_ticket": 11345792,
           "down_bytes_per_key": 37748736,
           "down_bytes_per_ticket": 5600000,
           "issuer_s_per_key": 0.0,
-          "issuer_s_per_ticket": 2.754012506,
+          "issuer_s_per_ticket": 3.178763961,
           "parts": [
             {
               "bytes": 1196032,
@@ -1111,12 +1111,12 @@
           "bytes_per_ticket": 28102144
         },
         "r4_table": {
-          "buyer_s_per_ticket": 0.001693697,
+          "buyer_s_per_ticket": 0.002180693,
           "bytes_per_ticket": 378944,
           "down_bytes_per_key": 75497472,
           "down_bytes_per_ticket": 8224,
-          "issuer_s_per_key": 9.510346409,
-          "issuer_s_per_ticket": 0.000728482,
+          "issuer_s_per_key": 9.833569134000001,
+          "issuer_s_per_ticket": 0.000986519,
           "parts": [
             {
               "bytes": 370720,
@@ -1138,16 +1138,16 @@
           "round_trips_per_ticket": 1,
           "up_bytes_per_ticket": 370720,
           "measured": true,
-          "prf_keys": "one per tree",
+          "prf_keys": "one for all trees",
           "post_quantum": "yes (Pool, masks), against a semi-honest buyer only"
         },
         "r4_pir": {
-          "buyer_s_per_ticket": 0.743766791,
+          "buyer_s_per_ticket": 0.814731932,
           "bytes_per_ticket": 5064640,
           "down_bytes_per_key": 42098688,
           "down_bytes_per_ticket": 144160,
-          "issuer_s_per_key": 11.405439927,
-          "issuer_s_per_ticket": 0.095311849,
+          "issuer_s_per_key": 12.023577977000002,
+          "issuer_s_per_ticket": 0.109311267,
           "parts": [
             {
               "bytes": 370720,
@@ -1177,7 +1177,7 @@
           "round_trips_per_ticket": 1,
           "up_bytes_per_ticket": 4920480,
           "measured": true,
-          "prf_keys": "one per tree",
+          "prf_keys": "one for all trees",
           "layout": {
             "cols": 35545,
             "per_col": 59,
@@ -1192,12 +1192,12 @@
           },
           "pir": {
             "cost": {
-              "buyer_s_per_ticket": 2.7317996179999997,
+              "buyer_s_per_ticket": 2.5372063330000008,
               "bytes_per_ticket": 15772544,
               "down_bytes_per_key": 15040512,
               "down_bytes_per_ticket": 470016,
-              "issuer_s_per_key": 4.116509487999999,
-              "issuer_s_per_ticket": 0.260997416,
+              "issuer_s_per_key": 4.717348196,
+              "issuer_s_per_ticket": 0.28273744799999995,
               "parts": [
                 {
                   "bytes": 15302528,
@@ -1226,8 +1226,8 @@
           "down_bytes_per_ticket": 1507328,
           "bytes_per_ticket": 21512192,
           "down_bytes_per_key": 37748736,
-          "issuer_s_per_ticket": 3.5558,
-          "buyer_s_per_ticket": 1.3676,
+          "issuer_s_per_ticket": 3.9252,
+          "buyer_s_per_ticket": 1.4307,
           "round_trips_per_ticket": 1,
           "parts": [
             {
@@ -1248,9 +1248,9 @@
             }
           ],
           "issuer_time_parts_s": {
-            "r1_masks_and_transfers": 0.565757203,
-            "ypir_offline_once_per_table": 1.262,
-            "ypir_online_k_queries": 1.728
+            "r1_masks_and_transfers": 0.603211059,
+            "ypir_offline_once_per_table": 1.338,
+            "ypir_online_k_queries": 1.984
           },
           "post_quantum": "yes (OT, masks, YPIR)",
           "beside": {
@@ -1268,14 +1268,14 @@
         "security_bits": 128.0,
         "table_bytes": 301989888,
         "sigma_bytes": 6048,
-        "build_key_s": 4.940918085,
+        "build_key_s": 3.50314377,
         "r1": {
-          "buyer_s_per_ticket": 0.014562339,
+          "buyer_s_per_ticket": 0.016461977000000003,
           "bytes_per_ticket": 303433728,
           "down_bytes_per_key": 301989888,
           "down_bytes_per_ticket": 302686208,
           "issuer_s_per_key": 0.0,
-          "issuer_s_per_ticket": 6.019861183,
+          "issuer_s_per_ticket": 4.799050458,
           "parts": [
             {
               "bytes": 747520,
@@ -1300,12 +1300,12 @@
           "post_quantum": "yes (OT, masks)"
         },
         "r2": {
-          "buyer_s_per_ticket": 2.066042502,
+          "buyer_s_per_ticket": 1.8899762169999998,
           "bytes_per_ticket": 19398976,
           "down_bytes_per_key": 301989888,
           "down_bytes_per_ticket": 9232640,
           "issuer_s_per_key": 0.0,
-          "issuer_s_per_ticket": 24.959766804,
+          "issuer_s_per_ticket": 22.033288302,
           "parts": [
             {
               "bytes": 747520,
@@ -1347,12 +1347,12 @@
           "bytes_per_ticket": 14339840
         },
         "r4_table": {
-          "buyer_s_per_ticket": 0.000892624,
+          "buyer_s_per_ticket": 0.000755867,
           "bytes_per_ticket": 189504,
           "down_bytes_per_key": 603979776,
           "down_bytes_per_ticket": 4128,
-          "issuer_s_per_key": 78.01571629600001,
-          "issuer_s_per_ticket": 0.000387072,
+          "issuer_s_per_key": 86.99452799000001,
+          "issuer_s_per_ticket": 0.000282804,
           "parts": [
             {
               "bytes": 185376,
@@ -1374,16 +1374,16 @@
           "round_trips_per_ticket": 1,
           "up_bytes_per_ticket": 185376,
           "measured": true,
-          "prf_keys": "one per tree",
+          "prf_keys": "one for all trees",
           "post_quantum": "yes (Pool, masks), against a semi-honest buyer only"
         },
         "r4_pir": {
-          "buyer_s_per_ticket": 1.8990707889999998,
+          "buyer_s_per_ticket": 1.8929547450000002,
           "bytes_per_ticket": 9739648,
           "down_bytes_per_key": 310394880,
           "down_bytes_per_ticket": 135456,
-          "issuer_s_per_key": 99.01401731200001,
-          "issuer_s_per_ticket": 0.450378998,
+          "issuer_s_per_key": 104.33440650400001,
+          "issuer_s_per_ticket": 0.44278283100000004,
           "parts": [
             {
               "bytes": 185376,
@@ -1413,7 +1413,7 @@
           "round_trips_per_ticket": 1,
           "up_bytes_per_ticket": 9604192,
           "measured": true,
-          "prf_keys": "one per tree",
+          "prf_keys": "one for all trees",
           "layout": {
             "cols": 147169,
             "per_col": 114,
@@ -1428,12 +1428,12 @@
           },
           "pir": {
             "cost": {
-              "buyer_s_per_ticket": 5.924732836000002,
+              "buyer_s_per_ticket": 6.394573915,
               "bytes_per_ticket": 31668736,
               "down_bytes_per_key": 29712384,
               "down_bytes_per_ticket": 464256,
-              "issuer_s_per_key": 32.532223853,
-              "issuer_s_per_ticket": 1.0315283380000004,
+              "issuer_s_per_key": 32.213062806,
+              "issuer_s_per_ticket": 0.923680347,
               "parts": [
                 {
                   "bytes": 31204480,
@@ -1462,8 +1462,8 @@
           "down_bytes_per_ticket": 892928,
           "bytes_per_ticket": 23889920,
           "down_bytes_per_key": 301989888,
-          "issuer_s_per_ticket": 12.3819,
-          "buyer_s_per_ticket": 0.9746,
+          "issuer_s_per_ticket": 11.2601,
+          "buyer_s_per_ticket": 0.9765,
           "round_trips_per_ticket": 1,
           "parts": [
             {
@@ -1484,9 +1484,9 @@
             }
           ],
           "issuer_time_parts_s": {
-            "r1_masks_and_transfers": 6.019861183,
-            "ypir_offline_once_per_table": 4.346,
-            "ypir_online_k_queries": 2.016
+            "r1_masks_and_transfers": 4.799050458,
+            "ypir_offline_once_per_table": 4.317,
+            "ypir_online_k_queries": 2.144
           },
           "post_quantum": "yes (OT, masks, YPIR)",
           "beside": {
@@ -1534,7 +1534,7 @@
     "notes": [
       "every retrieval was run end to end at every set: R1 and R2 here, R3 by YPIR's own benchmark with R1's transfers measured here (results/phase-7/ypir.json), R4 with Pool's PRF run by the R4 driver (results/phase-7/r4.json)",
       "bytes per ticket exclude what a buyer downloads once per key: the leaf hashes, the same size as the table, for every retrieval, and for R4 the public masked table or its hint",
-      "R4's figures here are with one PRF key per tree, as decisions/0026 on the branch plan chose; r4.json has them with one key for all trees, and the PRF's preprocessing",
+      "R4's figures here are with one PRF key for all trees, as decisions/0029 on the branch plan chose; r4.json has them with one key per tree as well, and the PRF's preprocessing",
       "R1, R2 and R4 recover every leaf and check it against the published leaf hash; the sigma they give equals the issuer's own",
       "r3_modelled is R3 at the sizes YPIR's paper states for 1 GB, kept beside the measured R3",
       "Pool is secure against a semi-honest client only: a buyer that deviates could learn more of the PRF key than one output per evaluation, and so more leaves than it paid for",

@@ -1,7 +1,7 @@
 {
   "phase": 7,
   "date": "2026-12-16",
-  "commit": "08d59dbc869fc56e6eba333210c6eab2eaa54c4b8c085409fbd3d040c2aa30e0",
+  "commit": "350c63adf7bfdd2665a4e730979f96c7d86934ace8b85468bcaa75dbf997ad91",
   "uncommitted_changes": false,
   "command": "python3 contracts/measure7.py (runs: target/release/ticket-hash forge 400 100000 1)",
   "input": "k = 2, a = 6, q = 4: 400 buyers, each with a fresh key, q purchases by R1 whose indices are distinct in every tree, then 100,000 fresh random messages each",

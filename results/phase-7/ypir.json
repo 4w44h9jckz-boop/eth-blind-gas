@@ -1,7 +1,7 @@
 {
   "phase": 7,
   "date": "2026-12-16",
-  "commit": "08d59dbc869fc56e6eba333210c6eab2eaa54c4b8c085409fbd3d040c2aa30e0",
+  "commit": "350c63adf7bfdd2665a4e730979f96c7d86934ace8b85468bcaa75dbf997ad91",
   "uncommitted_changes": false,
   "command": "python3 contracts/measure7.py (runs, for each set: target/ext/bin/ypir-run RECORDS 28672 1 3 --is-simplepir REPORT)",
   "input": "the six sets: their table sizes, and R1's transfers as measured in retrievals.json",
@@ -47,8 +47,8 @@
         "down_bytes_per_ticket": 1228800,
         "bytes_per_ticket": 17723392,
         "down_bytes_per_key": 2359296,
-        "issuer_s_per_ticket": 2.403,
-        "buyer_s_per_ticket": 1.2981,
+        "issuer_s_per_ticket": 2.6585,
+        "buyer_s_per_ticket": 1.3949,
         "round_trips_per_ticket": 1,
         "parts": [
           {
@@ -69,9 +69,9 @@
           }
         ],
         "issuer_time_parts_s": {
-          "r1_masks_and_transfers": 0.046967843,
-          "ypir_offline_once_per_table": 0.916,
-          "ypir_online_k_queries": 1.44
+          "r1_masks_and_transfers": 0.051470204,
+          "ypir_offline_once_per_table": 0.975,
+          "ypir_online_k_queries": 1.632
         },
         "post_quantum": "yes (OT, masks, YPIR)",
         "beside": {
@@ -87,9 +87,9 @@
           "offline": {
             "uploadBytes": 0,
             "downloadBytes": 0,
-            "serverTimeMs": 916,
+            "serverTimeMs": 975,
             "clientTimeMs": 0,
-            "simplepirPrepTimeMs": 149,
+            "simplepirPrepTimeMs": 173,
             "simplepirHintBytes": 0,
             "doublepirHintBytes": 0
           },
@@ -100,19 +100,19 @@
             "doublepirQueryBytes": 0,
             "simplepirRespBytes": 0,
             "doublepirRespBytes": 0,
-            "serverTimeMs": 45,
-            "clientQueryGenTimeMs": 40,
+            "serverTimeMs": 51,
+            "clientQueryGenTimeMs": 43,
             "clientDecodeTimeMs": 0,
             "firstPassTimeMs": 1,
             "secondPassTimeMs": 0,
-            "ringPackingTimeMs": 43,
+            "ringPackingTimeMs": 49,
             "sqrtNBytes": 0,
             "allServerTimesMs": [
-              45,
-              45,
-              45
+              51,
+              49,
+              52
             ],
-            "stdDevServerTimeMs": 0.0
+            "stdDevServerTimeMs": 1.247219128924647
           }
         }
       },
@@ -124,8 +124,8 @@
         "down_bytes_per_ticket": 753664,
         "bytes_per_ticket": 9838592,
         "down_bytes_per_key": 18874368,
-        "issuer_s_per_ticket": 2.2137,
-        "buyer_s_per_ticket": 0.6995,
+        "issuer_s_per_ticket": 2.3352,
+        "buyer_s_per_ticket": 0.6841,
         "round_trips_per_ticket": 1,
         "parts": [
           {
@@ -146,9 +146,9 @@
           }
         ],
         "issuer_time_parts_s": {
-          "r1_masks_and_transfers": 0.314717273,
-          "ypir_offline_once_per_table": 1.083,
-          "ypir_online_k_queries": 0.816
+          "r1_masks_and_transfers": 0.301204144,
+          "ypir_offline_once_per_table": 1.154,
+          "ypir_online_k_queries": 0.88
         },
         "post_quantum": "yes (OT, masks, YPIR)",
         "beside": {
@@ -164,9 +164,9 @@
           "offline": {
             "uploadBytes": 0,
             "downloadBytes": 0,
-            "serverTimeMs": 1083,
+            "serverTimeMs": 1154,
             "clientTimeMs": 0,
-            "simplepirPrepTimeMs": 308,
+            "simplepirPrepTimeMs": 345,
             "simplepirHintBytes": 0,
             "doublepirHintBytes": 0
           },
@@ -177,19 +177,19 @@
             "doublepirQueryBytes": 0,
             "simplepirRespBytes": 0,
             "doublepirRespBytes": 0,
-            "serverTimeMs": 51,
-            "clientQueryGenTimeMs": 43,
+            "serverTimeMs": 55,
+            "clientQueryGenTimeMs": 42,
             "clientDecodeTimeMs": 0,
-            "firstPassTimeMs": 4,
+            "firstPassTimeMs": 5,
             "secondPassTimeMs": 0,
-            "ringPackingTimeMs": 44,
+            "ringPackingTimeMs": 47,
             "sqrtNBytes": 0,
             "allServerTimesMs": [
-              50,
-              51,
-              52
+              53,
+              57,
+              54
             ],
-            "stdDevServerTimeMs": 0.816496580927726
+            "stdDevServerTimeMs": 1.699673171197595
           }
         }
       },
@@ -201,8 +201,8 @@
         "down_bytes_per_ticket": 1368064,
         "bytes_per_ticket": 18470912,
         "down_bytes_per_key": 9437184,
-        "issuer_s_per_ticket": 2.6652,
-        "buyer_s_per_ticket": 1.3023,
+        "issuer_s_per_ticket": 2.7151,
+        "buyer_s_per_ticket": 1.3044,
         "round_trips_per_ticket": 1,
         "parts": [
           {
@@ -223,9 +223,9 @@
           }
         ],
         "issuer_time_parts_s": {
-          "r1_masks_and_transfers": 0.124211401,
-          "ypir_offline_once_per_table": 0.941,
-          "ypir_online_k_queries": 1.6
+          "r1_masks_and_transfers": 0.161126692,
+          "ypir_offline_once_per_table": 0.922,
+          "ypir_online_k_queries": 1.632
         },
         "post_quantum": "yes (OT, masks, YPIR)",
         "beside": {
@@ -241,9 +241,9 @@
           "offline": {
             "uploadBytes": 0,
             "downloadBytes": 0,
-            "serverTimeMs": 941,
+            "serverTimeMs": 922,
             "clientTimeMs": 0,
-            "simplepirPrepTimeMs": 203,
+            "simplepirPrepTimeMs": 214,
             "simplepirHintBytes": 0,
             "doublepirHintBytes": 0
           },
@@ -254,19 +254,19 @@
             "doublepirQueryBytes": 0,
             "simplepirRespBytes": 0,
             "doublepirRespBytes": 0,
-            "serverTimeMs": 50,
+            "serverTimeMs": 51,
             "clientQueryGenTimeMs": 40,
             "clientDecodeTimeMs": 0,
             "firstPassTimeMs": 3,
             "secondPassTimeMs": 0,
-            "ringPackingTimeMs": 45,
+            "ringPackingTimeMs": 49,
             "sqrtNBytes": 0,
             "allServerTimesMs": [
-              48,
-              54,
+              53,
+              51,
               49
             ],
-            "stdDevServerTimeMs": 2.6246692913372702
+            "stdDevServerTimeMs": 1.632993161855452
           }
         }
       },
@@ -278,8 +278,8 @@
         "down_bytes_per_ticket": 823296,
         "bytes_per_ticket": 12735488,
         "down_bytes_per_key": 75497472,
-        "issuer_s_per_ticket": 3.7661,
-        "buyer_s_per_ticket": 0.733,
+        "issuer_s_per_ticket": 4.1538,
+        "buyer_s_per_ticket": 0.7326,
         "round_trips_per_ticket": 1,
         "parts": [
           {
@@ -300,9 +300,9 @@
           }
         ],
         "issuer_time_parts_s": {
-          "r1_masks_and_transfers": 1.084097078,
-          "ypir_offline_once_per_table": 1.69,
-          "ypir_online_k_queries": 0.992
+          "r1_masks_and_transfers": 1.129790148,
+          "ypir_offline_once_per_table": 1.776,
+          "ypir_online_k_queries": 1.248
         },
         "post_quantum": "yes (OT, masks, YPIR)",
         "beside": {
@@ -318,9 +318,9 @@
           "offline": {
             "uploadBytes": 0,
             "downloadBytes": 0,
-            "serverTimeMs": 1690,
+            "serverTimeMs": 1776,
             "clientTimeMs": 0,
-            "simplepirPrepTimeMs": 922,
+            "simplepirPrepTimeMs": 998,
             "simplepirHintBytes": 0,
             "doublepirHintBytes": 0
           },
@@ -331,19 +331,19 @@
             "doublepirQueryBytes": 0,
             "simplepirRespBytes": 0,
             "doublepirRespBytes": 0,
-            "serverTimeMs": 62,
+            "serverTimeMs": 78,
             "clientQueryGenTimeMs": 45,
             "clientDecodeTimeMs": 0,
-            "firstPassTimeMs": 19,
+            "firstPassTimeMs": 24,
             "secondPassTimeMs": 0,
-            "ringPackingTimeMs": 42,
+            "ringPackingTimeMs": 50,
             "sqrtNBytes": 0,
             "allServerTimesMs": [
-              63,
-              58,
-              65
+              76,
+              82,
+              76
             ],
-            "stdDevServerTimeMs": 2.943920288775949
+            "stdDevServerTimeMs": 2.8284271247461903
           }
         }
       },
@@ -355,8 +355,8 @@
         "down_bytes_per_ticket": 1507328,
         "bytes_per_ticket": 21512192,
         "down_bytes_per_key": 37748736,
-        "issuer_s_per_ticket": 3.5558,
-        "buyer_s_per_ticket": 1.3676,
+        "issuer_s_per_ticket": 3.9252,
+        "buyer_s_per_ticket": 1.4307,
         "round_trips_per_ticket": 1,
         "parts": [
           {
@@ -377,9 +377,9 @@
           }
         ],
         "issuer_time_parts_s": {
-          "r1_masks_and_transfers": 0.565757203,
-          "ypir_offline_once_per_table": 1.262,
-          "ypir_online_k_queries": 1.728
+          "r1_masks_and_transfers": 0.603211059,
+          "ypir_offline_once_per_table": 1.338,
+          "ypir_online_k_queries": 1.984
         },
         "post_quantum": "yes (OT, masks, YPIR)",
         "beside": {
@@ -395,9 +395,9 @@
           "offline": {
             "uploadBytes": 0,
             "downloadBytes": 0,
-            "serverTimeMs": 1262,
+            "serverTimeMs": 1338,
             "clientTimeMs": 0,
-            "simplepirPrepTimeMs": 512,
+            "simplepirPrepTimeMs": 530,
             "simplepirHintBytes": 0,
             "doublepirHintBytes": 0
           },
@@ -408,19 +408,19 @@
             "doublepirQueryBytes": 0,
             "simplepirRespBytes": 0,
             "doublepirRespBytes": 0,
-            "serverTimeMs": 54,
-            "clientQueryGenTimeMs": 42,
+            "serverTimeMs": 62,
+            "clientQueryGenTimeMs": 44,
             "clientDecodeTimeMs": 0,
-            "firstPassTimeMs": 9,
+            "firstPassTimeMs": 15,
             "secondPassTimeMs": 0,
-            "ringPackingTimeMs": 45,
+            "ringPackingTimeMs": 48,
             "sqrtNBytes": 0,
             "allServerTimesMs": [
-              55,
-              52,
-              54
+              64,
+              62,
+              60
             ],
-            "stdDevServerTimeMs": 1.247219128924647
+            "stdDevServerTimeMs": 1.632993161855452
           }
         }
       },
@@ -432,8 +432,8 @@
         "down_bytes_per_ticket": 892928,
         "bytes_per_ticket": 23889920,
         "down_bytes_per_key": 301989888,
-        "issuer_s_per_ticket": 12.3819,
-        "buyer_s_per_ticket": 0.9746,
+        "issuer_s_per_ticket": 11.2601,
+        "buyer_s_per_ticket": 0.9765,
         "round_trips_per_ticket": 1,
         "parts": [
           {
@@ -454,9 +454,9 @@
           }
         ],
         "issuer_time_parts_s": {
-          "r1_masks_and_transfers": 6.019861183,
-          "ypir_offline_once_per_table": 4.346,
-          "ypir_online_k_queries": 2.016
+          "r1_masks_and_transfers": 4.799050458,
+          "ypir_offline_once_per_table": 4.317,
+          "ypir_online_k_queries": 2.144
         },
         "post_quantum": "yes (OT, masks, YPIR)",
         "beside": {
@@ -472,9 +472,9 @@
           "offline": {
             "uploadBytes": 0,
             "downloadBytes": 0,
-            "serverTimeMs": 4346,
+            "serverTimeMs": 4317,
             "clientTimeMs": 0,
-            "simplepirPrepTimeMs": 3524,
+            "simplepirPrepTimeMs": 3512,
             "simplepirHintBytes": 0,
             "doublepirHintBytes": 0
           },
@@ -485,19 +485,19 @@
             "doublepirQueryBytes": 0,
             "simplepirRespBytes": 0,
             "doublepirRespBytes": 0,
-            "serverTimeMs": 126,
+            "serverTimeMs": 134,
             "clientQueryGenTimeMs": 60,
             "clientDecodeTimeMs": 0,
-            "firstPassTimeMs": 84,
+            "firstPassTimeMs": 83,
             "secondPassTimeMs": 0,
-            "ringPackingTimeMs": 42,
+            "ringPackingTimeMs": 47,
             "sqrtNBytes": 0,
             "allServerTimesMs": [
-              127,
-              127,
-              125
+              131,
+              137,
+              135
             ],
-            "stdDevServerTimeMs": 0.9428090415820634
+            "stdDevServerTimeMs": 2.494438257849294
           }
         }
       }
