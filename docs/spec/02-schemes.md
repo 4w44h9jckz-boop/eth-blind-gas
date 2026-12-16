@@ -26,8 +26,8 @@ cannot be checked publicly cannot be listed.
 ## 2. The conditions for a scheme to be listed
 
 A wallet lists a scheme only if all of the following hold:
-1. **Blind against a malicious issuer.** The buyer can check everything its
-   blindness depends on itself: the key's validity, and the answer's
+1. **Blind against a malicious issuer.** The buyer can itself check
+   everything its blindness depends on: the key's validity, and the answer's
    correctness. It does not have to trust that the issuers chose an honest
    key.
 2. **Perfectly or statistically blind.** Not computationally blind. A
@@ -112,9 +112,9 @@ of G1 when $r$ is uniform. A request says nothing about the $m$ inside it,
 whatever the issuers compute, and blindness is perfect. When $r$ is derived
 from the wallet's seed, blindness rests in addition on the seed's secrecy
 (`01-ticket.md`, section 3.1). Phase 1 tested requests for two fixed messages
-and could not tell them apart (`results/phase-1/uniformity.json`). The buyer's checks in steps 3 and 4 also
-need $\mathrm{pk}$ to be in G2's prime-order subgroup. `checkKey` and the
-wallet both check that.
+and could not tell them apart (`results/phase-1/uniformity.json`). The
+buyer's checks in steps 3 and 4 also need $\mathrm{pk}$ to be in G2's
+prime-order subgroup. `checkKey` and the wallet both check that.
 
 **Verifying.** `verify` checks
 
@@ -200,12 +200,12 @@ in Phase 1.
 
 ### 4.4 `0x05`: a ticket checked by hashing alone
 
-A key is one FORS instance of $k$ trees of $2^a$ leaf secrets, registered
-as its root, and a ticket is the $k$ leaves that its message's digest
-selects, with their paths. The buyer fetches the leaves by a private
+A key is one FORS instance of $k$ trees of $t = 2^a$ leaf secrets,
+registered as its root, and a ticket is the $k$ leaves that its message's
+digest selects, with their paths. The buyer fetches the leaves by a private
 retrieval, so the issuer learns neither the message nor the leaves, and the
 payer checks the ticket by hashing alone. A key answers at most $q$
-purchases, and a forger holding them lands with probability at most
+purchases, and a forger holding them succeeds with probability at most
 $(q/t)^k$ per digest query. `10-hash-ticket.md` specifies it, argues the
 bound, and records what Phase 7 measured.
 

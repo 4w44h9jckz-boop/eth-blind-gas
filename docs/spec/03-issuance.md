@@ -10,7 +10,7 @@ which every issuer reads.
 
 | Call | Who | What it does |
 | --- | --- | --- |
-| `register(scheme, pk, start, end, D, f, B, b)` | the issuers' registrant | runs `checkKey`, applies the overlap rule of `01-ticket.md`, takes the bond as the call's value, and records the key under $\chi$. It refuses unless $0 <$ `start` $<$ `end`, $D$, $B$ and $b$ are not zero, and the bond is at least $b$ |
+| `register(scheme, pk, start, end, D, f, B, b)` | the issuers' registrant | runs `checkKey`, applies the overlap rule of `01-ticket.md`, section 1, takes the bond as the call's value, and records the key under $\chi$. It refuses unless $0 <$ `start` $<$ `end`, $D$, $B$ and $b$ are not zero, and the bond is at least $b$ |
 | `deployPayer(chi, route)` | anyone | deploys the key's payer for a route with `CREATE2`, using the route's template as init code and a salt made from $\chi$ and the route, so its address follows from $\chi$ (`07-admission.md`, A-1). On the ERC-4337 route, the call's value becomes the payer's EntryPoint stake |
 | `buy(chi, req)` | anyone | takes exactly $D + f$, runs `checkRequest`, refuses outside `start` to `end`, once the key is stopped, or once its bond is below $b$, and records the hash of the request with its buyer and block. It names no route, because the route is inside $m$ |
 | `answer(chi, ids, reqs, resps)` | anyone, usually one issuer for the committee | takes the requests again and checks each against its recorded hash; checks the answers to the open ones in one weighted pairing check, halving down to the bad ones; for each correct answer it moves $D$ to the key's escrow and $f$ to its fees, and logs the answer. A request whose answer is wrong stays open |
@@ -34,14 +34,14 @@ The issuers' log is the contract. A blinded request carries nothing that
 lets an issuer match it to another. An issuer that counts only its own
 answers cannot tell a quorum it joined from one it did not. A buyer that sends
 each request to a different quorum would collect more tickets than it paid
-for. `kohaku-frame-ticket` shows this happening (`docs/sources.md`). Here,
-each answer settles one paid request recorded on chain, so a buyer gets
-exactly one ticket per purchase, whoever answered. Phase 1 ran both rules on
-shares from Commonware's key generation, with each request sent to another
-quorum of $t$ among $n$ issuers. Issuers that counted their own answers gave
-$n / t$ times the tickets paid for, in each of four runs. Issuers that
-answered only recorded requests, each once, gave exactly the tickets paid for
-(`results/phase-1/over-issuance.json`).
+for. kohaku-rs's `frame-ticket` crate shows this happening
+(`docs/sources.md`). Here, each answer settles one paid request recorded on
+chain, so a buyer gets exactly one ticket per purchase, whoever answered.
+Phase 1 ran both rules on shares from Commonware's key generation, with each
+request sent to a different quorum of $t$ among $n$ issuers. Issuers that
+counted their own answers gave $n / t$ times the tickets paid for, in each of
+four runs. Issuers that answered only recorded requests, each once, gave
+exactly the tickets paid for (`results/phase-1/over-issuance.json`).
 
 The answer is checked before the money moves. With the default scheme,
 `checkAnswer` is the pairing check $e(S, g_2) = e(B, \mathrm{pk})$. A batch of
@@ -54,8 +54,8 @@ A request left unanswered for more than $B$ blocks can be expired by anyone.
 The buyer gets back $D + f$ exactly. The key's bond loses $b$. A key whose
 bond falls below $b$ sells no more.
 
-- The bond is burned, not paid to the buyer. If the buyer were paid, a
-  buyer could profit from keeping the issuers offline.
+- The bond is burned, not paid to the buyer. If it were paid to the buyer,
+  a buyer could profit from keeping the issuers offline.
 - A refusal to issue is public and costs the issuers. With the default
   scheme, any well-formed request can be answered. An expiry means the
   issuers were down or chose not to answer that buyer, and either costs them
@@ -68,8 +68,8 @@ bond falls below $b$ sells no more.
   answers: on a local Prague chain an answer alone used 279,367 gas, and a
   batch of 16 used 53,421 a ticket (`results/phase-2/gas.json`, receipts,
   which move by tens of gas between runs with the random requests in their
-  calldata). At 100 gwei, an answer alone costs 0.0279 ether, so $b$ above that makes
-  refusing a buyer cost the issuers more than answering.
+  calldata). At 100 gwei, an answer alone costs 0.0279 ether, so $b$ above
+  that makes refusing a buyer cost the issuers more than answering.
 - $B$ is set by batching and outages, not by speed. Phase 5 ran a
   committee's daemon against a chain with a block a second. It answered each
   purchase within 1 to 3 blocks, and a request waited at most about 3 seconds
@@ -77,9 +77,9 @@ bond falls below $b$ sells no more.
   daemon's own wait to fill a batch (`results/phase-5/committee.json`). A
   committee that is up answers far inside $B$ = 300 blocks. A long $B$ gives
   time to fill a batch, which lowers the cost per ticket: the daemon's batch
-  of 16 used 53,414 gas a ticket, and its batches of 2 from 145,983. It also
-  gives time to ride out an outage without burning $b$.
-  Phase 5 keeps the proposal.
+  of 16 used 53,414 gas a ticket, and its batches of 2 at least 145,983. It
+  also gives time to ride out an outage without burning $b$. Phase 5 keeps
+  the proposal.
 - The bond comes back if nothing went wrong. `withdrawBond` returns what
   is left of it to the registrant once `end` $+ G$ and a hold of seven days
   have passed and no request under the key is open. A shown forgery burns all
@@ -93,7 +93,7 @@ bond falls below $b$ sells no more.
 - **Key generation.** The issuers run a distributed key generation for each
   key, so no one ever holds $x$ whole. This repository uses Commonware's
   (`commonware-cryptography`'s `dkg` module, its `feldman_desmedt`
-  protocol), as `kohaku-frame-ticket` does, with a quorum of
+  protocol), as kohaku-rs's `frame-ticket` crate does, with a quorum of
   $n - \lfloor (n-1)/3 \rfloor$ of $n$ members
   (`crates/ticket-issuer/src/dkg.rs`).
 - **Answering.** Each issuer watches the contract's purchases and answers the
@@ -105,8 +105,9 @@ bond falls below $b$ sells no more.
 - **Handing the key on.** A committee can reshare $x$ to a new committee
   without changing $\mathrm{pk}$, so the payers and every node's check stay the
   same. With linear secret sharing, an old quorum that kept its shares can
-  still sign after the handoff. Ephemerality then rests on the old members
-  erasing their shares, which nothing enforces. Section 3.3 measures both.
+  still sign after the handoff. Ending the old committee's power then rests
+  on its members erasing their shares, which nothing enforces. Section 3.3
+  measures both.
 - **Who registers.** The registrant is an account the committee controls
   jointly, such as a threshold or multisig account. It receives fees and
   posts nothing secret.
@@ -131,7 +132,7 @@ answers for. Then:
 5. it posts the answers in one call to `answer` once it holds `batch_max` of
    them, or once the oldest has waited `batch_wait`, and records the receipt.
 
-It logs each step as one JSON line, and never the poster's key. Here the
+It logs each step as one JSON line, and never logs the poster's key. Here the
 members run in one process, one thread each; a deployment puts each on its
 own machine, and only the partials and their signatures cross between them.
 The same daemon answers the same key on two chains at once: Phase 5 ran it on
@@ -211,12 +212,12 @@ drawn at random, between a purchase and the spend of the ticket it bought.
 
 ## 5. Alternatives considered
 
-Answers checked on chain are the default. Phase 2 prices
-two alternatives beside it (`results/phase-2/alternatives.json`). Checked on
-chain, an answer alone costs 287,598 gas of execution, and 57,700 a ticket in
-a batch of 16. In both, the purchase and its blinded request are
-still recorded on chain. The count stays exact as long as each issuer
-answers only requests recorded there.
+Answers checked on chain are the default. Phase 2 prices two alternatives
+beside it (`results/phase-2/alternatives.json`). Checked on chain, an answer
+alone costs 287,598 gas of execution, and 57,700 a ticket in a batch of 16.
+In both alternatives, the purchase and its blinded request are still
+recorded on chain. The count stays exact as long as each issuer answers only
+requests recorded there.
 - **Answers off chain.** The issuers send the answer to the buyer directly.
   This was the arrangement in the first frames experiments
   (`docs/sources.md`). It saves the pairing check. But the contract cannot

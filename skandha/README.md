@@ -5,25 +5,25 @@ the MIT licence, and Phase 4 runs the frames route through its frame pool,
 both from the public fork
 https://github.com/4w44h9jckz-boop/skandha at commit
 `0ebb0c1c0609fc487b50ebe7d8dcdb1bb8d0ef33` (branch `develop`, read
-2026-12-15). Its changes live here as patches, not on the fork.
+2026-12-15). The changes made to it live here as patches, not on the fork.
 
 ## What skandha does at that commit
 
-- EntryPoint v0.9.0 is already supported. The EntryPoint code that
-  skandha names v0.8 is v0.9.0: the runtime of `EntryPointSimulations`
-  compiled from eth-infinitism/account-abstraction at tag `v0.9.0`
-  (commit `b36a1ed52ae00da6f8a4c8d50181e2877e4fa410`, solc 0.8.28, Cancun,
-  via IR, 1,000,000 runs, as that repository builds it), with its metadata
+- EntryPoint v0.9.0 is already supported: the EntryPoint code that skandha
+  names v0.8 is v0.9.0. The runtime of `EntryPointSimulations`, compiled
+  from eth-infinitism/account-abstraction at tag `v0.9.0` (commit
+  `b36a1ed52ae00da6f8a4c8d50181e2877e4fa410`, solc 0.8.28, Cancun, via IR,
+  1,000,000 runs, as that repository builds it) and with its metadata
   removed, appears byte for byte in skandha's artifact. The artifact also
   holds v0.9.0's paymaster-signature magic `0x22e325a297439656` and
   `getCurrentUserOpHash()`, which v0.8 lacks. No patch for v0.9 is needed.
-- Its JavaScript tracer allows only the precompiles 0x01 to 0x09. A
+- Its JavaScript tracer allows only the precompiles 0x01 to 0x09, so a
   paymaster that calls EIP-2537's BLS12-381 precompiles is refused as
   accessing an undeployed address. ERC-7562's rule OP-062 allows the core
   precompiles 0x01 to 0x11, and P256VERIFY at 0x100 (ethereum/ERCs,
-  `ERCS/erc-7562.md` at commit
-  `7708190e`, read 2026-12-15). skandha's configuration key `precompiles`
-  adds addresses to the list without a code change.
+  `ERCS/erc-7562.md` at commit `7708190e`, read 2026-12-15). skandha's
+  configuration key `precompiles` adds addresses to the list without a code
+  change.
 
 ## The patches
 
@@ -37,8 +37,8 @@ The profile in patch 0002 is a second implementation of the reference in
 `crates/ticket-admission`. It reads the payer's `CHI()` and `spent(kappa)`,
 the issuer contract's `INIT_CODE_HASH_4337()`, `keyOf(chi)` and `pkOf(chi)`,
 the EntryPoint's `getDepositInfo(payer)` and the latest block's timestamp. It
-takes the pending operations under each payer from skandha's mempool, and it
-keeps the tickets whose operation failed simulation in memory until their
+takes the pending operations under each payer from skandha's mempool, and
+keeps in memory the tickets whose operation failed simulation until their
 key's window ends. Its errors carry the profile's code in `data.error`, under
 the JSON-RPC codes skandha already uses: `-32503` for `ErrTicketWindow`,
 `-32505` for `ErrPayerUnstaked`, `-32508` for `ErrPayerReserved`, and
@@ -48,8 +48,8 @@ The frames profile in patch 0003 has no Rust reference yet. It reads the
 payer's code, which must be the template followed by the key's terms, the
 issuer contract's `INIT_CODE_HASH_FRAMES()` and `keyOf(chi)`, the payer's
 balance and the head's timestamp, and verifies the proof frame of $\kappa$
-itself. It takes the pending tickets from the frame pool, and keeps the
-tickets whose transaction the client refused in memory until their key's
+itself. It takes the pending tickets from the frame pool, and keeps in
+memory the tickets whose transaction the client refused until their key's
 window ends. A refusal is the frame pool's error with the profile's code as
 its message, such as `ErrTicketShape`.
 
@@ -73,8 +73,8 @@ plays the admission vectors against the patched profile.
 cd target/skandha/patched/packages/framepool && npx vitest --run test/unit/ebgframes.test.ts
 ```
 
-plays Phase 4's recorded transactions against the frames profile, once
-`vectors/frames-run.json` exists when `skandha/setup.sh` runs.
+plays Phase 4's recorded transactions against the frames profile. It needs
+`vectors/frames-run.json` to exist when `skandha/setup.sh` runs.
 
 ```bash
 python3 skandha/run.py

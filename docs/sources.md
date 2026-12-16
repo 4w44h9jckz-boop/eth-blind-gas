@@ -2,9 +2,9 @@
 
 This document lists where each piece of this design has been built or
 specified before, in public. Each entry gives the repository, the commit read
-on 2026-12-15, the paths, and the licence. Phases 1 to 5 port from these and
-rewrite each piece to this repository's format (`docs/spec/01-ticket.md`). The
-pieces are not vendored as they are.
+on 2026-12-15, the paths, and the licence. Phases 1 to 5 port from these
+sources, rewriting each piece to this repository's format
+(`docs/spec/01-ticket.md`); no piece is vendored as it is.
 
 ## Public repositories
 
@@ -36,8 +36,8 @@ What these runs found, and this specification carries forward:
   matched the node's; checking the ticket took about 1.1 milliseconds, more
   than the PIR answer on a small table. Source: exp-frames experiment 37's
   README, read 2026-12-15.
-- **A reshare keeps the key, and a committee that kept its shares still
-  signs.** Source: exp-e2e-frames experiment 08. Phase 5 measures both here
+- A reshare keeps the key, and a committee that kept its shares still
+  signs. Source: exp-e2e-frames experiment 08. Phase 5 measures both here
   (`docs/spec/03-issuance.md`, section 3.3).
 
 ## Libraries the code depends on (from Phase 1)
@@ -62,7 +62,7 @@ lockfiles committed.
 | [EIP-8141](https://eips.ethereum.org/EIPS/eip-8141), frame transactions | the frames route |
 | [EIP-8250](https://eips.ethereum.org/EIPS/eip-8250), keyed nonces | the frames slot |
 | [EIP-8037](https://eips.ethereum.org/EIPS/eip-8037), state gas | what a fresh sender's account costs the `pay` frame, and the large deploys of Phase 4 |
-| [ERC-4337](https://eips.ethereum.org/EIPS/eip-4337), and the reference EntryPoint v0.8.0 in [eth-infinitism/account-abstraction](https://github.com/eth-infinitism/account-abstraction) | the ERC-4337 route |
+| [ERC-4337](https://eips.ethereum.org/EIPS/eip-4337), and the reference EntryPoint v0.9.0 in [eth-infinitism/account-abstraction](https://github.com/eth-infinitism/account-abstraction) at tag `v0.9.0`, commit `b36a1ed` | the ERC-4337 route |
 | [ERC-7562](https://eips.ethereum.org/EIPS/eip-7562), status Review: STO-031, EREP-040, EREP-050, LIM-060, `MAX_VERIFICATION_GAS` = 500,000, `MIN_UNSTAKE_DELAY` = 86,400 | staking and gas limits on the ERC-4337 route |
 | [EIP-2537](https://eips.ethereum.org/EIPS/eip-2537), Final: pairing $32600 k + 37700$ gas, `BLS12_MAP_FP_TO_G1` 5,500, `BLS12_G1ADD` 375 | the default scheme's cost on chain |
 | [EIP-7600](https://eips.ethereum.org/EIPS/eip-7600), Pectra: includes EIP-2537 and EIP-7702 | which chains can run the ERC-4337 route today |
@@ -118,7 +118,7 @@ read, is `docs/notes/pq-blind-signatures.md`.
 
 | Source | Used for |
 | --- | --- |
-| [FIPS 205](https://csrc.nist.gov/pubs/fips/205/final), SLH-DSA, 2024 | FORS (section 8), the compressed address, and the first security category |
+| [FIPS 205](https://csrc.nist.gov/pubs/fips/205/final), SLH-DSA, 2024 | FORS (its section 8), the compressed address, and the first security category |
 | [EIP-8288](https://eips.ethereum.org/EIPS/eip-8288), Draft, `ethereum/EIPs` at `141441e` | `LEANSPHINCS_VERIFICATION_GAS` = 3,000 for its own fixed parameters, which a `0x05` key does not share |
 | [EIP-7623](https://eips.ethereum.org/EIPS/eip-7623), and [EIP-2028](https://eips.ethereum.org/EIPS/eip-2028) | the calldata gas of a `0x05` ticket |
 

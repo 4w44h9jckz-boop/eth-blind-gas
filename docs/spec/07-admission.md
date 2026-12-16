@@ -21,10 +21,10 @@ $\mathrm{keccak256}(\chi \Vert \mathrm{route})$, with the route one byte:
 key on a route, since a payer reads its configuration back from the issuer
 contract as it is built (`06-route-4337.md`, section 1), and the issuer
 contract publishes its hash for each route. A node computes a key's payer
-address from $\chi$ alone. It reads the issuer contract once per key, and caches the
-result, to learn the key's scheme, window, $D$, bond and pot. A payer that is
-not at its computed address is not a ticket payer, and these rules do not
-apply to it.
+address from $\chi$ alone. It reads the issuer contract once per key, and
+caches the result, to learn the key's scheme, window, $D$, bond and pot. A
+payer that is not at its computed address is not a ticket payer, and these
+rules do not apply to it.
 
 **A-2. Verify the ticket, then the binding, then simulate.** The node rebuilds
 $m$ as the payer would and runs the scheme's `verify`, then checks that
@@ -63,12 +63,11 @@ record for $\kappa$, one storage read, and refuses a spent ticket with
 
 **A-6. One validation per ticket.** If simulation fails after A-2 passed,
 the node records the payer and $\kappa$ until the key's spending window
-ends, and refuses the ticket again with `ErrTicketUsed`. This is what makes a
-junk
-validation cost a ticket. Every ticket is backed by $D$ paid into a pot no
-issuer can withdraw (`04-escrow-and-caps.md`). A junk ticket costs
-$D + f$ even to someone who is both issuer and sender, and cannot be minted
-for nothing.
+ends, and refuses the ticket again with `ErrTicketUsed`. This is what makes
+a junk validation cost a ticket. Every ticket is backed by $D$ paid into a
+pot no issuer can withdraw (`04-escrow-and-caps.md`, section 1). A junk
+ticket costs $D + f$ even to someone who is both issuer and sender, and
+cannot be minted for nothing.
 
 **A-7. Reserve against the payer.** The node reserves $D$ of the payer's
 balance or deposit for each pending transaction it pays for. It refuses one
@@ -101,9 +100,9 @@ chain would have included (`results/phase-4/skandha-first-run.json`).
 fails gives the error: A-1, A-9, A-3, A-8, A-6, A-5, A-4, A-7, then A-2. A-1
 reads the payer and the issuer contract, which a node caches; A-9 reads the
 transaction; A-3, A-8, A-6 and A-4 compare numbers it holds; A-5 is one
-storage read; A-2's pairing check costs the most. A junk ticket under a used $\kappa$ is refused with
-`ErrTicketUsed`, not `ErrTicketInvalid`, and two nodes give the same error
-for the same transaction.
+storage read; A-2's pairing check costs the most. A junk ticket under a used
+$\kappa$ is refused with `ErrTicketUsed`, not `ErrTicketInvalid`, and two
+nodes give the same error for the same transaction.
 
 ## 2. The frames profile
 
@@ -141,7 +140,8 @@ transaction (`05-route-frames.md`, section 4), which is tighter than A-7.
 
 Phase 4 built this profile in skandha's frame pool
 (`skandha/patches/0003-framepool-node-eth-blind-gas-s-frames-admission-prof.patch`)
-and ran two nodes on a local EIP-8141 chain (`results/phase-4/skandha.json`).
+and ran two nodes on a local EIP-8141 chain
+(`results/phase-4/skandha.json`).
 
 ## 3. The ERC-4337 profile
 
@@ -189,13 +189,13 @@ Each profile ships with JSON vectors. A vector is a starting state, a
 transaction and the verdict with its error. Every node implementation and the
 reference must play the vectors identically. The ERC-4337 vectors are
 `vectors/admission-4337.json`: the reference, `crates/ticket-admission`, and
-skandha's profile both play them. The frames ones are the transactions of
-Phase 4's run, `vectors/frames-run.json`: each carries the view node A's
-profile read and the verdict it gave, and skandha's frame pool plays them
-again offline (`packages/framepool/test/unit/ebgframes.test.ts` in patch
-0003). There is no frames reference in Rust yet. `crates/ticket-tool`'s tests
-rebuild each transaction of the run from its input and check its ticket as
-the payer does.
+skandha's profile both play them. The frames vectors are the transactions
+of Phase 4's run, `vectors/frames-run.json`: each carries the view that node
+A's profile read and the verdict it gave, and skandha's frame pool plays
+them again offline (`packages/framepool/test/unit/ebgframes.test.ts` in
+patch 0003). There is no frames reference in Rust yet. `crates/ticket-tool`'s
+tests rebuild each transaction of the run from its input and check its
+ticket as the payer does.
 
 ## 5. Errors
 

@@ -3,7 +3,7 @@
 ## 1. Solvency is a public count
 
 For each key, the issuer contract counts what has been issued and what has
-been redeemed, and holds the escrow:
+been redeemed, and holds the key's escrow, its pot:
 
 $$\mathrm{pot}_\chi \ge (\mathrm{issued}_\chi - \mathrm{redeemed}_\chi) \cdot D$$
 
@@ -25,8 +25,8 @@ A payer holds at most $K$ tickets' worth, $K \cdot D$:
 to $K \cdot D$, at most once per block per payer.
 
 $K$ bounds three things:
-- **How fast a forger takes.** Someone holding a forged or leaked key can
-  drain at most $K \cdot D$ from each payer per block, since refills come at
+- **How fast a forger takes.** Someone who can forge tickets, with a leaked
+  key or otherwise, can drain at most $K \cdot D$ from each payer per block, since refills come at
   most once a block. It does not bound the total, which is the pot
   (section 3).
 - **How many redemptions a payer funds at once.** This includes the pending
@@ -40,18 +40,18 @@ block (`results/phase-2/parameters.json`).
 
 ## 3. The circuit breaker
 
-The breaker is to stop refilling, and sales. Stopping writes nothing to any
-payer, so it invalidates no transaction already pending. It only lets the
-payer run dry. It trips in three ways:
+Tripping the breaker stops refills and sales. Stopping writes nothing to
+any payer, so it invalidates no transaction already pending. It only lets
+the payer run dry. The breaker trips in three ways:
 - **By the count.** Each payer counts its redemptions, in both modes, in its
   own storage. The ERC-4337 payer counts during validation. The frames payer
   cannot, since a `VERIFY` frame cannot write, so it requires a post-op frame
   of its own as the transaction's last frame, and counts there
-  (`05-route-frames.md`, section 2). `topUp` reads the counts of the key's payers,
-  and trips the breaker instead of refilling when together they exceed
-  $\mathrm{issued}_\chi$. Every redemption needs a valid ticket on a distinct
-  message, so more redemptions than answers shows that someone holding the
-  key signed tickets nobody bought.
+  (`05-route-frames.md`, section 2). `topUp` reads the counts of the key's
+  payers, and trips the breaker instead of refilling when together they
+  exceed $\mathrm{issued}_\chi$. Every redemption needs a valid ticket on a
+  distinct message, so more redemptions than answers show that someone
+  holding the key signed tickets nobody bought.
 - **By evidence.** `proveForgery(payer, pays)` takes key-mode tickets that
   verify at the payer and are unspent there, with distinct $\kappa$s. Every
   ticket issued is either redeemed or unspent. If the tickets shown and
@@ -132,16 +132,17 @@ planned.
 
 ## 6. One pot for both routes
 
-A key has one pot, and `topUp` refills either of its payers from it. A ticket names its payer inside $m$, which is blinded at
-purchase, so a purchase does not reveal its route. A pot per route would make
-the buyer name its route when buying, and so split the key's crowd by route.
+A key has one pot, and `topUp` refills either of its payers from it. A
+ticket names its payer inside $m$, which is blinded at purchase, so a
+purchase does not reveal its route. A pot per route would make the buyer
+name its route when buying, and so split the key's crowd by route.
 
 A forgery on either route draws on the one pot. $K \cdot D$ per payer bounds
 how fast it takes, and the circuit breaker stops refills for the whole key.
 
 ## 7. Open in this document
 
-- $K$ per route for a busy key, once Phase 3 and Phase 4 measure spends per
-  block.
+- $K$ per route for a busy key. It needs spends per block measured under
+  real load, which the local runs of Phases 3 and 4 do not give.
 - Whether a shown forgery moves the bond to the holders it stranded
   (section 3).

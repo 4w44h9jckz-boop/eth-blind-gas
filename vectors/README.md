@@ -1,12 +1,12 @@
 # Vectors
 
 JSON vectors that every implementation of `docs/spec/` plays. Every byte
-string is lowercase hex with a `0x` prefix. Every file that the code writes
-has a `version` and a `description`: `admission-4337.json` is at version 2,
+string is lowercase hex with a `0x` prefix. Every file of cases has a
+`version` and a `description`: `admission-4337.json` is at version 2,
 the others at 1. A case with `"error": null` must be accepted; a case with
-an error code must be refused with that code. Two files are not written
-cases but a build and records: `frames-payer.json`, the frames payer's
-bytecode, `frames-run.json`, the transactions of Phase 4's run, and
+an error code must be refused with that code. Three files are not written
+cases but a build and two records: `frames-payer.json`, the frames payer's
+bytecode; `frames-run.json`, the transactions of Phase 4's run; and
 `phase5-run.json`, the tickets and evidence of Phase 5's run.
 
 ## Who writes them
@@ -14,12 +14,13 @@ bytecode, `frames-run.json`, the transactions of Phase 4's run, and
 - `fors.json`, the checks of scheme `0x05` (`docs/spec/10-hash-ticket.md`),
   is written by `crates/ticket-hash`, whose test fails if the committed file
   differs; `contracts/test/HashTicket.t.sol` plays it against
-  `ForsVerifier.sol`:
+  `contracts/src/ForsVerifier.sol`:
 
   ```bash
   cargo run --release -p ticket-hash -- vectors > vectors/fors.json
   ```
-- Every other file except `ts-made.json` is written by `crates/ticket-vectors`:
+- Every other file of cases, except `ts-made.json`, is written by
+  `crates/ticket-vectors`:
 
   ```bash
   cargo run --release -p ticket-vectors -- write vectors
@@ -88,6 +89,7 @@ bytecode, `frames-run.json`, the transactions of Phase 4's run, and
 | `frames-run.json` | Phase 4's frame transactions with their inputs: those sent to the client alone, with its verdicts, and those sent to skandha node A, with the view its profile read and its verdict (`docs/spec/07-admission.md`, section 2) | the frames profile's codes, as in `admission-4337.json` without `ErrTicketSpent` and `ErrPayerUnstaked` |
 | `phase5-run.json` | Phase 5's public key and the three committees' histories; every ticket spent, with its route, committee, payer, `pay`, slot and transaction; the blamed partial answers, with their committee's history; the read tickets with their server (`docs/spec/03-issuance.md`, section 3; `docs/spec/09-reads.md`) | none |
 | `ts-made.json` | tickets, a batch and a binding made by `ts/ticket` alone, under a key of five issuers, quorum three | none |
+| `fors.json` | scheme `0x05` at two small sets and at `q8-k32-a12` and `q8-k16-a16`: $pk$, $m$ and $\sigma$, and whether the check accepts; the refused cases flip a leaf's bit or the last sibling's, or give a valid $\sigma$ for another message (`docs/spec/10-hash-ticket.md`) | none: a refused case has `"valid": false` |
 
 A refusal's code names the first rule the input breaks, in the order the
 table lists the codes. For points, that order is the one of

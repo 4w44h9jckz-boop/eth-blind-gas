@@ -99,10 +99,10 @@ failed user call does not undo the count. It used 14,726 gas in the run
 
 This route has no evidence path. The payer takes slot-mode tickets only,
 and the EVM cannot read whether a slot's nonce has been consumed. Its
-`unspentKey` answers zero, and `proveForgery` cannot be shown at a frames
-payer. The count still covers it, since `topUp` adds the redemptions of a
-key's payers on both routes. Evidence can still be shown at the key's
-ERC-4337 payer, which takes key-mode tickets.
+`unspentKey` answers zero, so `proveForgery` cannot take evidence at a
+frames payer. The count still covers the route, since `topUp` adds the
+redemptions of a key's payers on both routes. Evidence can still be shown at
+the key's ERC-4337 payer, which takes key-mode tickets.
 
 EIP-8141 now lets a contract verifier assert its own claims in a proof frame,
 in a pure context. The ticket check could become such a claim: a ticket
@@ -130,16 +130,16 @@ sender spending one ticket on an ERC-20 transfer:
 Every frame used the same gas in every transaction of the run. The validation
 prefix, frames 0 to 4, used 138,161 gas of execution. The `pay` frame alone
 used 125,010, most of it the pairing check, 102,900 at EIP-2537's prices. A
-whole transaction used 388,035 to 388,047 gas, by the zero bytes in its
-signatures, or 485,955 when the transfer created the recipient's balance
-slot.
+whole transaction used 388,035 to 388,047 gas, depending on the zero bytes
+in its signatures, or 485,955 when the transfer created the recipient's
+balance slot.
 
-A fresh sender's account is paid for by the `pay` frame. Paying
-increments the sender's nonce, and for a fresh sender that creates the
-account. The draft charges that creation to the state gas of the frame that
-approves payment. The client prices it as EIP-8037 does: 120 bytes at 1,530
-gas a byte, 183,600 gas. The `pay` frame's state limit must be at least
-that. Without it the frame reverted with no data, and the client refused the
+A fresh sender's account is paid for by the `pay` frame. Paying increments
+the sender's nonce, and for a fresh sender that creates the account. The
+draft charges that creation to the state gas of the frame that approves
+payment. The client prices it as EIP-8037 does: 120 bytes at 1,530 gas a
+byte, 183,600 gas. The `pay` frame's state limit must be at least that.
+Without it the frame reverted with no data, and the client refused the
 transaction. The wallet sets it (`Limits::pay_state` in
 `crates/ticket-frames`).
 
@@ -157,7 +157,7 @@ Its mempool policy "removes staking and reputation entirely".
   the client refused every valid transaction of the run: "prefix gas budget
   exceeds MAX_VERIFY_GAS" (`client_simulation_at_draft_budget` in
   `results/phase-4/direct.json`). The run raised the budget to 500,000 by the
-  client's flag. Under the EIP's own value no conforming public mempool
+  client's flag. Under the EIP's own value, no conforming public mempool
   carries a ticket-paid frame transaction. The state gas, 183,600, fits
   `MAX_VERIFY_STATE_GAS`.
 - A non-canonical paymaster sponsors one pending transaction at a time.

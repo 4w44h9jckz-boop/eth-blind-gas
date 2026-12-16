@@ -8,8 +8,8 @@ paid with a ticket of this repository's format, bought under the same key as
 gas tickets. A read purchase is a ticket purchase, and reads and gas share
 one crowd.
 
-exp-frames experiment 37 built this first, with its own read-ticket message
-under a namespace of its own (`docs/sources.md`). This document keeps its
+exp-frames experiment 37 built this first, with a read-ticket message and a
+namespace of its own (`docs/sources.md`). This document keeps its
 shape and changes the ticket: a read ticket is a ticket of `01-ticket.md`.
 `crates/ticket-read` implements it.
 
@@ -39,10 +39,10 @@ $$m = \mathtt{0x01} \Vert \chi \Vert S \Vert \mathtt{0x01} \Vert \kappa \Vert \r
   but $P$, which the issuers never see, separates them.
 - $\kappa$ signs the read:
   `keccak256("ETH_BLIND_GAS_READ_V1" || S || keccak256(query))`, with $S$ as
-  20 bytes, in the 65-byte form of `01-ticket.md`, section 5, with its refusal codes.
-  Whoever intercepts a read on its way cannot spend its ticket on a query of
-  their own first.
-- The reader sends `pay` = mode $\Vert\ \kappa \Vert \rho \Vert \sigma$,
+  20 bytes, in the 65-byte form of `01-ticket.md`, section 5, with its
+  refusal codes. Whoever intercepts a read on its way cannot spend its ticket
+  on a query of their own first.
+- The reader sends `pay` = $\mathrm{mode} \Vert \kappa \Vert \rho \Vert \sigma$,
   181 bytes as on the gas routes, $\kappa$'s signature, and the query.
 
 ## 2. What the server checks, in order
@@ -60,8 +60,8 @@ first check that fails.
 
 Then it records $\kappa$ as spent and answers. A forged ticket fails step 5,
 and so do a ticket for another server and a key-mode gas ticket, since each
-names another $P$. A refusal costs the server at most one
-pairing check, and no PIR work. The server records only $\kappa$.
+names another $P$. A refusal costs the server at most one pairing check, and
+no PIR work. The server records only $\kappa$.
 
 The server built here does not check the key's spending window. A server
 SHOULD refuse a ticket outside `start` to `end` $+ G$, as a payer does.
@@ -121,13 +121,14 @@ What tells read tickets apart, and where:
 - At the spend, a ticket names its server or its payer. That is seen only
   by the one that checks it.
 - On chain, read tickets add to $\mathrm{issued}_\chi$ and never to any
-  payer's redemptions. Hence $\mathrm{issued}_\chi$ minus the redemptions counts
-  unspent gas tickets and read tickets together, and does not tell them apart.
+  payer's redemptions. Hence $\mathrm{issued}_\chi$ minus the redemptions
+  counts unspent gas tickets and read tickets together, and does not tell
+  them apart.
 
 Phase 5 measured that the purchases do not split the crowd: the read
 tickets' purchases had the same shape as the gas tickets', and 20,000
-requests of each kind were not told apart by Phase 1's statistical tests (`results/phase-5/read.json`,
-`results/phase-5/read-crowd.json`).
+requests of each kind were not told apart by Phase 1's statistical tests
+(`results/phase-5/read.json`, `results/phase-5/read-crowd.json`).
 
 ## 5. Paying the server: open
 

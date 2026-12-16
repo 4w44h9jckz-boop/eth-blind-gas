@@ -9,7 +9,7 @@ fixes:
 - the epoch window, `start` and `end`, as Unix seconds;
 - $D$ and $f$, in wei.
 
-Its identifier is
+The key's identifier is
 
 $$\chi = \mathrm{keccak256}(\mathrm{chainId} \Vert I \Vert \mathrm{scheme} \Vert \mathrm{keccak256}(\mathrm{pk}) \Vert \mathrm{start} \Vert \mathrm{end} \Vert D \Vert f)$$
 
@@ -24,19 +24,19 @@ or another scheme than its key was registered with.
 spent from `start` until `end` $+ G$. The grace period $G$ is a constant of
 the issuer contract, the same for every key it registers, so $\chi$ fixes it
 through $I$. It lets a ticket bought just before `end` still be spent. Each
-ticket spent in the grace period sits in a smaller crowd.
-Phase 2 sets $G$ to one day (`results/phase-2/parameters.json`): long enough
-for a ticket bought just before `end` to be answered within $B$ blocks and
-then spent after the wallet's random delay, and short against a window of
-weeks. Throughout this specification, "the key's spending window" means
-`start` to `end` $+ G$. A registration requires $0 <$ `start` $<$ `end`.
+ticket spent in the grace period sits in a smaller crowd. Phase 2 sets $G$ to
+one day (`results/phase-2/parameters.json`): long enough for a ticket bought
+just before `end` to be answered within $B$ blocks and then spent after the
+wallet's random delay, and short compared with a window of weeks.
+Throughout this specification, "the key's spending window" means `start` to
+`end` $+ G$. A registration requires $0 <$ `start` $<$ `end`.
 
 **One key per scheme, denomination and epoch window.** Each further key under
 the same terms splits the crowd. The issuer contract refuses a registration
-from the same registrant whose window overlaps one of that registrant's keys
-with the same scheme and $D$. A wallet SHOULD refuse to buy under a key that
-has such an overlap with another registrant's key, and SHOULD prefer the key
-with more tickets issued.
+whose window overlaps that of another key from the same registrant with the
+same scheme and $D$. A wallet SHOULD refuse to buy under a key that has such
+an overlap with another registrant's key, and SHOULD prefer the key with more
+tickets issued.
 
 ## 2. The message
 
@@ -73,21 +73,22 @@ message that names it, and the issuers sign without seeing it. So:
 - No one can copy the ticket. A copy of the transaction with any covered
   field changed is not paid for: a higher priority fee, other call data,
   another sender or another payer.
-- The issuers cannot link it. They never see $\kappa$. It is used once,
-  and SHOULD be derived from the wallet's seed under a path of its own, so a
-  wallet restored from its seed can still spend its unspent tickets.
+- The issuers cannot link it. They never see $\kappa$. $\kappa$ is used
+  once, and SHOULD be derived from the wallet's seed under a path of its own,
+  so a wallet restored from its seed can still spend its unspent tickets.
 
 What $\kappa$ signs depends on the route:
 - **Frames.** $\kappa$ signs the transaction's canonical signature hash, in a
-  `PROOF` frame. Its claim is EIP-8141's secp256k1 verifier, $\kappa$ as the
-  key, and a zero message, which stands for the canonical signature hash. The
-  protocol verifies every proof frame before any other frame runs. The payer
-  checks the claim with `HASCLAIM` (`05-route-frames.md`).
+  `PROOF` frame. Its claim names EIP-8141's secp256k1 verifier, $\kappa$ as
+  the key, and a zero message, which stands for the canonical signature
+  hash. The protocol verifies every proof frame before any other frame runs.
+  The payer checks the claim with `HASCLAIM` (`05-route-frames.md`,
+  section 2).
 - **ERC-4337.** $\kappa$ signs `userOpHash`, and its signature goes in
   EntryPoint v0.9's `paymasterSignature`, which `userOpHash` leaves out. So
   the binding covers every field of the `UserOperation`, the ticket included,
   and not the account's signature (`06-route-4337.md`, section 2). EntryPoint
-  v0.8 has no such field. A digest of the route's own is its fallback
+  v0.8 has no such field; there the fallback is a digest of the route's own
   (`06-route-4337.md`, section 2.1).
 
 ### 3.1 Deriving a ticket's secrets from the seed (version 1)
@@ -97,9 +98,9 @@ from a 32-byte seed and the ticket's path:
 
 $$\mathrm{path} = \mathrm{seed} \Vert \chi \Vert P \Vert \mathrm{mode} \Vert \mathrm{index}$$
 
-93 bytes, with `index` a counter of 8 bytes that the wallet keeps per $\chi$,
-payer and mode. With RFC 9380's `expand_message_xmd` on SHA-256 and its
-`hash_to_field` with $L = 48$ bytes:
+The path is 93 bytes, with `index` an 8-byte counter that the wallet keeps
+per $\chi$, payer and mode. With RFC 9380's `expand_message_xmd` on SHA-256
+and its `hash_to_field` with $L = 48$ bytes:
 - $\kappa$'s secret key is `hash_to_field` of the path into the integers
   modulo secp256k1's group order $n$, under the tag
   `ETH_BLIND_GAS_WALLET_V1_KAPPA`, written as 32 bytes;
@@ -121,7 +122,7 @@ its 256-bit seed. An issuer that searched every seed could recompute them and
 link each request to its ticket. That search is $2^{256}$ evaluations of
 SHA-256, or about $2^{128}$ with Grover's algorithm, so blindness then rests on
 the secrecy of the seed and on SHA-256 as a pseudorandom function. Deriving
-$\kappa$ already put the same condition on the unlinkability of one wallet's
+$\kappa$ already puts the same condition on the unlinkability of one wallet's
 spends to each other. A wallet derives $r$ by default. It MAY draw $r$ at
 random instead and keep it until the answer arrives. The choice is the
 wallet's alone, invisible to everyone else.
@@ -137,8 +138,8 @@ sender and EntryPoint nonce. If EIP-8250's keyed nonces are adopted, the frames
 slot gains the nonce keys. EIP-8141 currently reserves them, and requires the
 list to be empty.
 
-A slot is consumed once by the protocol, so the ticket is too. The payer reads
-and writes no storage. The cost is that the buyer must know the sender and its
+A slot is consumed once by the protocol, so the ticket is too. The payer
+keeps no spent record. The cost is that the buyer must know the sender and its
 nonce when it buys, so it buys after the funds arrive, close in time to the
 spend.
 
@@ -170,15 +171,15 @@ $$\mathrm{pay} = \mathrm{mode} \Vert \kappa \Vert \rho \Vert \sigma$$
   (`bad_v`), if $r$ or $s$ is zero or not below $n$ (`bad_scalar`), if
   $s > n / 2$ (`high_s`), if no key recovers (`recover`), or if the key
   recovered is not $\kappa$ (`wrong_signer`). A signer produces the low-$s$
-  form with RFC 6979's deterministic nonce. It is carried:
-  - on the ERC-4337 route, as 65 bytes, `r || s || v`, in EntryPoint v0.9's
-    `paymasterSignature`. In the v0.8 fallback it is appended to `pay`;
+  form with RFC 6979's deterministic nonce. The signature is carried:
+  - on the ERC-4337 route, in EntryPoint v0.9's `paymasterSignature`, or, in
+    the v0.8 fallback, appended to `pay`;
   - on the frames route, as a proof frame.
 
 The payer rebuilds $m$ from its own $\chi$, its own address, the carried mode,
 $\kappa$ and $\rho$, and, in slot mode, from the transaction's own sender and
-nonce. Nothing in $m$ is taken on trust from the carried bytes except
-$\kappa$ and $\rho$, which the signature covers.
+nonce. Nothing in $m$ is taken on trust from the carried bytes except the
+mode, $\kappa$ and $\rho$, which the ticket covers.
 
 ## 6. Encodings
 
@@ -201,8 +202,8 @@ $\kappa$ and $\rho$, which the signature covers.
 
 ## 7. Open in this document
 
-Nothing since Phase 4. How the frames route enforces the spending window was
-open: EIP-8141 bans `TIMESTAMP` in validation except inside its expiry
-verifier. The frames payer now requires an expiry frame whose deadline is at
-most `end` $+ G$ (`05-route-frames.md`, section 2). The ERC-4337 route
-enforces it with `validAfter` and `validUntil`.
+Nothing is open since Phase 4. How the frames route enforces the spending
+window was open: EIP-8141 bans `TIMESTAMP` in validation except inside its
+expiry verifier. The frames payer now requires an expiry frame whose deadline
+is at most `end` $+ G$ (`05-route-frames.md`, section 2). The ERC-4337 route
+enforces the window with `validAfter` and `validUntil`.

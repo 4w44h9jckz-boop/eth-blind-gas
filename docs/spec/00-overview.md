@@ -5,8 +5,8 @@
 A sender that holds no ether cannot pay for its own gas. The usual fixes link
 it to someone. Funding the address from another account puts that link on
 chain. A sponsoring paymaster that checks a signature or an API key learns who
-asked. A relayer learns who sent what. For a fresh address whose point is not
-to be linked, such as an ERC-5564 stealth address that has just received a
+asked. A relayer learns who sent what. For a fresh address whose purpose is
+to stay unlinked, such as an ERC-5564 stealth address that has just received a
 token, each fix gives away the link the address exists to avoid.
 
 A blind ticket separates paying from spending. The wallet pays for tickets in
@@ -42,7 +42,7 @@ Other public work sits close by:
   contracts as it treats the canonical paymaster.
 
 `docs/sources.md` lists them. `05-route-frames.md` and `06-route-4337.md` say
-where each meets this design.
+where the last three meet this design.
 
 ## The actors
 
@@ -54,7 +54,7 @@ where each meets this design.
 | issuer contract | one per chain: the key registry, the purchase records, the checked answers, the escrow, the bond, and the refills of the payers |
 | payer | one per key and route: a frames ticket paymaster or an ERC-4337 ticket paymaster, which checks a ticket and pays at most $D$ for the transaction carrying it |
 | mempool node | checks a ticket before it simulates the transaction that carries it, and holds at most one pending transaction per ticket |
-| read server | answers a private read of account state for a ticket of the same key that names it, instead of a payer (`09-reads.md`) |
+| read server | answers a private read of account state in exchange for a ticket under the same key whose payer field names the server instead of a payer (`09-reads.md`) |
 
 ## A ticket's life
 
@@ -82,7 +82,7 @@ where each meets this design.
    block and up to a cap of $K$ tickets' worth (`04-escrow-and-caps.md`). The
    issuers withdraw their fees, and their bond once the window and a hold
    have passed, unless a forgery was shown, which burns it. Nobody withdraws
-   escrow.
+   the escrow.
 
 ## What is fixed and what is left open
 
@@ -108,7 +108,7 @@ must agree on and leaves the encryption scheme open.
 Threshold blind BLS is the default and the only scheme Phase 1 builds.
 Blind Schnorr is specified as the second entry, for chains or wallets that
 want verification by `ecrecover` alone. It allows only one open request per
-key at a time (`02-schemes.md`, section 4).
+key at a time (`02-schemes.md`, section 4.2).
 
 ## What the design does not do
 
@@ -119,13 +119,15 @@ key at a time (`02-schemes.md`, section 4).
   tickets issued under it and spent in its window. One key per denomination
   and epoch keeps that set from splitting further. The set is only as large
   as the market under that key.
-- It does not hide what the transaction does. It only hides who paid for
-  it.
+- It does not hide what the transaction does, only who paid for it.
 - BLS is not post-quantum. Blindness is perfect, so past purchases stay
   unlinkable against a quantum adversary. Unforgeability is not: a quantum
   forger could mint tickets. The escrow and the caps bound that loss to one
   key's pot, and a key lives for one epoch window. The successor is a
-  zero-knowledge ticket, and the scheme interface leaves room for it.
+  zero-knowledge ticket, and the scheme interface leaves room for it. Phase
+  7 explored a ticket checked by hashing alone, scheme `0x05`
+  (`10-hash-ticket.md`); its blindness is computational, so it is not
+  listed.
 - The issuers are a new party to trust, for liveness and for the money:
   $t$ colluding issuers can mint tickets, bounded as above. They cannot link a
   ticket to its buyer, however many collude, because blindness is perfect.

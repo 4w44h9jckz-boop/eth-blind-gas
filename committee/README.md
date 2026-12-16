@@ -11,6 +11,7 @@ The key comes from a key generation among four members, and is then reshared
 to five and to seven (`crates/ticket-issuer/src/dkg.rs`). Each committee is
 named by its history, a list of steps `N:ROUND:SEED`: `4:1:71`, then
 `4:1:71/5:2:72`, then `4:1:71/5:2:72/7:3:73`. For each committee in turn:
+
 1. the issuer daemon, `ticket-issuerd`, starts for that committee and watches
    both chains (`docs/spec/03-issuance.md`, section 3.1);
 2. the wallet buys slot-mode tickets on both routes, which the daemon
@@ -19,6 +20,7 @@ named by its history, a list of steps `N:ROUND:SEED`: `4:1:71`, then
    route.
 
 The run also covers:
+
 - **Blame.** One member of the second committee answers wrongly every time.
   The daemon blames it with signed evidence, and its batches still go through
   (`docs/spec/03-issuance.md`, section 3.2).
@@ -28,22 +30,22 @@ The run also covers:
   public key, with a bond of exactly $b$, is watched by no committee: once its
   one purchase expires, its bond is gone and a further purchase reverts with
   `KeyUnbonded`.
-- **Old shares.** After the last reshare, the tickets each committee issued
-  and that were held back are spent on both routes. Then the first committee
-  is started again, answers a new purchase on each chain, and both tickets
-  are spent.
+- **Old shares.** After the last reshare, the tickets that each committee
+  issued and that were held back are spent on both routes. Then the first
+  committee is started again and answers a new purchase on each chain, and
+  both tickets are spent.
 - **A burst.** The third committee answers sixteen purchases bought at once,
   in one batch.
 - **The read.** Read tickets naming the read server, and one naming another
-  server, are bought and answered like any other. `ticket-read serve`
+  server, are bought and answered like any other ticket. `ticket-read serve`
   serves a private read of the chain's accounts, and the run sends it a
   valid read, a replay, a forged ticket, a signature over another query, the
   ticket for another server, and a gas ticket
   (`docs/spec/09-reads.md`).
 
-The run uses $B$ = 20 blocks, so that an expiry fits into it at a block a
-second, and $D$ = 0.01 ether, $f$ = 0.0001 ether, $b$ = 0.05 ether, a bond
-of 1 ether, and $K$ = 4. These are the run's, not the proposals of
+The run uses $B$ = 20 blocks, so that an expiry fits into the run at a block
+a second; $D$ = 0.01 ether; $f$ = 0.0001 ether; $b$ = 0.05 ether; a bond of
+1 ether; and $K$ = 4. These values are the run's own, not the proposals of
 `docs/spec/03-issuance.md`.
 
 ## Running it
@@ -60,8 +62,8 @@ cargo build --release -p ticket-tool -p ticket-issuer -p ticket-read -p ticket-v
 python3 committee/run.py all
 ```
 
-It takes a few minutes. `run` alone writes `target/phase-5/`, the daemon's
-and the read server's logs among it; `write` alone turns that into
+It takes a few minutes. `run` alone writes `target/phase-5/`, including the
+daemon's and the read server's logs; `write` alone turns that into
 `results/phase-5/` and `vectors/phase5-run.json`, and adds the resharing
 measurements and the crowd test from `ticket-vectors`. `all` does both.
 `results/README.md` says what each file shows, and

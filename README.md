@@ -23,7 +23,7 @@ chain through the EIP-2537 precompiles.
 
 ## Status
 
-Phases 1 to 6 are complete. Both routes are built and run on local chains,
+Phases 1 to 7 are complete. Both routes are built and run on local chains,
 with a committee that hands its key on, and reads paid with tickets.
 
 - Phase 1: the ticket format, built twice, in Rust on Commonware and in
@@ -38,11 +38,20 @@ with a committee that hands its key on, and reads paid with tickets.
 - Phase 5: a committee's daemon answering one key on both routes through two
   reshares, blame for a wrong answer, expiry and the bond's burn, and a
   private read paid with a ticket of the same key.
+- Phase 6: the write-up, [`docs/write-up.md`](docs/write-up.md), with notes
+  for the authors of EIP-8141 and ERC-7562 in [`docs/notes/`](docs/notes/).
+- Phase 7, an exploration: scheme `0x05`, a ticket the payer checks by
+  hashing alone. A key is one FORS instance, and the buyer fetches the
+  leaves its message selects by a private retrieval; four retrievals are
+  compared end to end, and a ticket fetched by the cheapest is spent on the
+  ERC-4337 route ([`docs/spec/10-hash-ticket.md`](docs/spec/10-hash-ticket.md)).
+  It is not a scheme wallets would list: its blindness is computational, and
+  the issuer's answers cannot be checked in public. A survey of blind
+  post-quantum signatures is in
+  [`docs/notes/pq-blind-signatures.md`](docs/notes/pq-blind-signatures.md).
 
-Phase 6 is the write-up, [`docs/write-up.md`](docs/write-up.md), with notes
-for the authors of EIP-8141 and ERC-7562 in [`docs/notes/`](docs/notes/). Nothing
-has been deployed to a public network; that is the research owner's call. What
-each phase measured, and what showed a claim wrong, is in
+Nothing has been deployed to a public network; that is the research owner's
+call. What each phase measured, and what showed a claim wrong, is in
 [`results/README.md`](results/README.md). Parts of the mechanism were built
 and run before in the public repositories listed in
 [`docs/sources.md`](docs/sources.md). This repository rebuilds them under
@@ -62,17 +71,30 @@ cd ts/ticket && npm ci && npm test
 cd contracts && ./fetch-deps.sh && forge test --no-match-contract MeasureTest
 ```
 
+Phase 7's measurements also run external code, YPIR and Pool, which
+[`ext/setup.sh`](ext/setup.sh) builds at pinned commits
+([`ext/README.md`](ext/README.md)):
+
+```bash
+ext/setup.sh
+```
+
+```bash
+python3 contracts/measure7.py
+```
+
 ## Layout
 
 | Path | What it holds |
 | --- | --- |
-| [docs/spec/](docs/spec/) | The specification draft: the ticket, the schemes, issuance, the escrow, the two routes, mempool admission, the threat model, and paid reads. |
+| [docs/spec/](docs/spec/) | The specification draft: the ticket, the schemes, issuance, the escrow, the two routes, mempool admission, the threat model, paid reads, and the ticket checked by hashing alone. |
 | [docs/write-up.md](docs/write-up.md) | What was built, what was measured, what was shown wrong, and what is open. |
-| [docs/notes/](docs/notes/) | Notes for the authors of EIP-8141 and ERC-7562, the standards the routes run on. |
+| [docs/notes/](docs/notes/) | Notes for the authors of EIP-8141 and ERC-7562, the standards the routes run on, and a survey of blind post-quantum signatures. |
 | [docs/sources.md](docs/sources.md) | Where each piece was built before, at which commit, and under which licence. |
-| [crates/](crates/) | The Rust implementation: the ticket core, the issuer and its daemon, the wallet, frame transactions, the admission reference, the read server, the tool the scripts call, and the crate that writes the vectors. |
+| [crates/](crates/) | The Rust implementation: the ticket core, the issuer and its daemon, the wallet, frame transactions, the admission reference, the read server, the hash-based ticket and its retrievals, the tool the scripts call, and the crate that writes the vectors. |
 | [ts/ticket/](ts/ticket/) | The TypeScript implementation. |
-| [contracts/](contracts/) | The issuer contract, the ERC-4337 paymaster and the frames payer, with Foundry tests and the setup scripts of each phase. |
+| [contracts/](contracts/) | The issuer contract, the ERC-4337 paymasters for both schemes and the frames payer, with Foundry tests and the setup and measurement scripts of each phase. |
+| [ext/](ext/) | The build of the external code Phase 7 runs, and the driver that runs Pool's oblivious PRF inside a purchase. |
 | [skandha/](skandha/) | The patches to the bundler skandha, and the Phase 3 run. |
 | [frames/](frames/) | The patches to the EIP-8141 client, and the Phase 4 run. |
 | [committee/](committee/) | The Phase 5 run: three committees under one key on both routes, expiry, and the read. |

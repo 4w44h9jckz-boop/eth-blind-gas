@@ -1,12 +1,14 @@
 # Blind gas tickets for Ethereum: what was built, measured and left open
 
 This write-up covers Phases 1 to 5, as of 2026-12-16; Phase 6 is this
-document and the two notes in `docs/notes/`. Nothing has been deployed to a
-public network. Every number below names the file under `results/` that
-holds it, and each of those files names the commit, command and input it
-came from. The specification is `docs/spec/`, version 5. Phase 7, an
-exploration made afterwards, is not covered here: a ticket checked by
-hashing alone, in `docs/spec/10-hash-ticket.md` and `results/phase-7/`.
+document, the two notes for standards authors, `docs/notes/eip-8141.md`
+and `docs/notes/erc-7562.md`, and one scan of the frames payer's code
+(`results/phase-6/`). Nothing has been deployed to a public network.
+Every number below names the file under `results/` that holds it, and each
+of those files names the commit, command and input it came from. The
+specification is `docs/spec/`, version 5. Phase 7, an exploration made
+afterwards, is not covered here: a ticket checked by hashing alone, in
+`docs/spec/10-hash-ticket.md` and `results/phase-7/`.
 
 ## 1. The problem
 
@@ -14,10 +16,10 @@ A fresh account that holds no ether cannot pay for its first transaction.
 The usual ways round this link it to someone: another account funds it, or
 a paymaster sponsors it and sees whom it sponsors. Either defeats the point
 of a stealth address, or of a withdrawal from a privacy pool to a new
-account. A blind gas ticket is prepaid payment for that first transaction
-that cannot be linked to its purchase. A wallet buys tickets in the
-background, and a committee of issuers signs them blindly. Later a fresh
-sender spends one, and no one, the issuers included, can tell which
+account. A blind gas ticket is a prepaid payment for that first
+transaction, and it cannot be linked to its purchase. A wallet buys tickets
+in the background, and a committee of issuers signs them blindly. Later a
+fresh sender spends one, and no one, the issuers included, can tell which
 purchase paid for it (`docs/spec/00-overview.md`).
 
 ## 2. The design
@@ -79,7 +81,7 @@ account state, so reads and gas share one crowd (`docs/spec/09-reads.md`).
 | the bundler skandha, patched for the precompile list and both admission profiles | `skandha/` |
 | the EIP-8141 client ethrex, patched to the draft | `frames/` |
 | the read server, with SimplePIR | `crates/ticket-read` |
-| the runs of each phase | `contracts/measure.py`, `skandha/run.py`, `frames/run.py`, `committee/run.py` |
+| the runs of each phase | `contracts/measure.py`, `skandha/run.py`, `frames/run.py`, `committee/run.py`, `scripts/scan-setcodefrom.py` |
 
 Everything was written in this repository. The public repositories it draws
 on are listed in `docs/sources.md`, and none is vendored.
@@ -102,17 +104,17 @@ answered only recorded purchases, buyers got exactly one each
 The ERC-4337 paymaster's validation needs 186,329 gas in key mode and
 164,033 in slot mode, under ERC-7562's 500,000. Checking the ticket accounts
 for 122,992 of it (`results/phase-2/gas.json`). An answer checked on chain
-costs 279,367 gas alone, and 53,421 a ticket in a batch of 16. A key's whole
-life ran in 51 transactions, and two fresh EIP-7702 accounts that had never
-held ether spent tickets (`results/phase-2/lifecycle.json`).
+costs 279,367 gas alone, and 53,421 per ticket in a batch of 16. A key's
+whole life ran in 51 transactions, and two fresh EIP-7702 accounts that had
+never held ether spent tickets (`results/phase-2/lifecycle.json`).
 
 ### Phase 3: through a bundler
 
 Unpatched, skandha refused the staked paymaster, and not because of the
-ticket: its tracer allowed precompiles 0x01 to 0x09, and the pairing check
-is 0x10. With the list ERC-7562 already specifies, the stealth first spend
-was included in a type-4 bundle, and the account's next operation was paid
-from its credit (`results/phase-3/first-spend.json`). Without the admission
+ticket: its tracer allowed precompiles 0x01 to 0x09, and the hash to the
+curve calls 0x10, EIP-2537's map to G1. With the list ERC-7562 already
+specifies, the stealth first spend was included in a type-4 bundle, and the
+account's next operation was paid from its credit (`results/phase-3/first-spend.json`). Without the admission
 profile, a duplicate under one ticket made skandha cancel a whole bundle,
 other users' operations included. With it, every duplicate was refused
 before simulation (`results/phase-3/attacks.json`).
@@ -128,11 +130,11 @@ paymaster (`results/phase-4/direct.json`, `results/phase-4/skandha.json`).
 
 ### Phase 5: the committee and reads
 
-Three committees of 4, 5 and 7, sharing one key that was reshared twice,
-issued tickets that were spent on both routes, 14 spends in all. A member
-that answered wrongly was blamed with signed evidence, and its committee's
-batches still went through. Expiry refunded the buyer exactly and burned
-$b$, and a key bonded with exactly $b$ could sell no more
+Three committees of 4, 5 and 7 members, sharing one key that was reshared
+twice, issued tickets that were spent on both routes, 14 spends in all. A
+member that answered wrongly was blamed with signed evidence, and its
+committee's batches still went through. Expiry refunded the buyer exactly
+and burned $b$, and a key bonded with exactly $b$ could sell no more
 (`results/phase-5/`). Reshares from 4 up to 31 members kept the key. From 16
 to 31 members, a member's work was 84.4 ms and the members exchanged
 1,130,016 bytes, measured in one process (`results/phase-5/reshare.json`). A
@@ -206,7 +208,7 @@ For ERC-7562 (`docs/notes/erc-7562.md`):
 
 In the design, each listed at the end of its document in `docs/spec/`:
 - how a read server is paid (`docs/spec/09-reads.md`, section 5);
-- what a blamed issuer loses;
+- what a blamed member loses;
 - whether the pot is capped at the bond;
 - whether a shown forgery moves the bond to the holders it stranded;
 - key mode on frames;
@@ -218,4 +220,4 @@ In the design, each listed at the end of its document in `docs/spec/`:
   the Hegota testnet once it is up. Neither has been done.
 - Whether and where to post the two notes.
 - Merging the phases into `main`. Phase 1's pull request is open; Phases 2
-  to 6 are on the working branch.
+  to 7 are on the working branch.

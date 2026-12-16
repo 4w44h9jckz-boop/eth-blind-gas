@@ -11,15 +11,15 @@ verdicts are fixed by `vectors/admission-4337.json` (`results/phase-3/`).
 The frames route runs on a local EIP-8141 chain through two skandha nodes
 with the frames profile, and the run's transactions are kept as fixtures in
 `vectors/frames-run.json` (`results/phase-4/`). A committee's daemon answers
-one key on both routes through two reshares, and a read server takes tickets
-of the same key; the run's tickets and evidence are kept in
+for one key on both routes across two reshares, and a read server takes
+tickets under the same key; the run's tickets and evidence are kept in
 `vectors/phase5-run.json` (`results/phase-5/`). Phase 7 explored a ticket
 checked by hashing alone, scheme `0x05`: its check is fixed by
 `vectors/fors.json` and measured on the ERC-4337 route with the private
 retrievals that issue it (`results/phase-7/`), and it is not listable.
 Everything else is still a proposal.
 
-Changes from version 5:
+Changes from version 5 to version 6:
 - scheme `0x05`, a FORS instance whose leaves the buyer fetches by a private
   retrieval: the key, the digest, the check, the bound, four retrievals
   compared, and why it is not listable (`10-hash-ticket.md`;
@@ -80,7 +80,8 @@ Changes from version 1 to version 2:
 - the issuer contract's calls as built, with the requests passed again to
   `answer` (`03-issuance.md`, section 1);
 - the proposals $B$ = 300 blocks, $b$ = 0.03 ether, $K$ = 4 and $G$ = one day
-  (`03-issuance.md`, section 2; `01-ticket.md`, section 1);
+  (`03-issuance.md`, section 2; `04-escrow-and-caps.md`, section 2;
+  `01-ticket.md`, section 1);
 - the paymaster's validation as built: the binding's signature-failure code,
   the count of redemptions in both modes, and `validAfter` = `start` $- 1$
   (`06-route-4337.md`, section 1);
@@ -102,16 +103,16 @@ Changes from version 0 to version 1:
 
 | Document | What it specifies |
 | --- | --- |
-| [`00-overview.md`](00-overview.md) | The actors, a ticket's life, what is fixed and what is left open, and what the design does not do. |
-| [`01-ticket.md`](01-ticket.md) | The message a ticket signs, the one-time key it names, the two spent rules, and the encodings. |
-| [`02-schemes.md`](02-schemes.md) | The scheme interface, the conditions a scheme must meet to be listed, threshold blind BLS as the default, blind Schnorr as the second entry, and the entries reserved or explored. |
-| [`03-issuance.md`](03-issuance.md) | The issuer contract: key registration, purchase, checked answers, expiry, the bond, and the committee behind a key. |
-| [`04-escrow-and-caps.md`](04-escrow-and-caps.md) | Solvency by a public count, payers capped and refilled from escrow, fees, the circuit breaker, tickets never spent, and one pot for both routes. |
-| [`05-route-frames.md`](05-route-frames.md) | The EIP-8141 route: the ticket paymaster in `VERIFY`, and what EIP-8141's limits do to it. |
-| [`06-route-4337.md`](06-route-4337.md) | The ERC-4337 route: the paymaster on EntryPoint v0.9, the credit of what is left, staking under ERC-7562, and the stealth EIP-7702 first spend. |
-| [`07-admission.md`](07-admission.md) | What a mempool node checks before it simulates, on both routes. |
+| [`00-overview.md`](00-overview.md) | The problem and the public work near it, the actors, a ticket's life, what is fixed and what is left open, and what the design does not do. |
+| [`01-ticket.md`](01-ticket.md) | The key a ticket is issued under and its identifier $\chi$, the message a ticket signs, the one-time key it names and the wallet's derivation of a ticket's secrets, the two spent rules, what a transaction carries, and the encodings. |
+| [`02-schemes.md`](02-schemes.md) | The scheme interface, the conditions a scheme must meet to be listed, who holds which list, threshold blind BLS as the default, blind Schnorr as the second entry, and the entries reserved or explored. |
+| [`03-issuance.md`](03-issuance.md) | The issuer contract: key registration, purchase, checked answers, expiry and the bond; the committee behind a key, its daemon, blame with evidence and resharing; what issuance reveals, and the alternatives considered. |
+| [`04-escrow-and-caps.md`](04-escrow-and-caps.md) | Solvency by a public count, payers capped and refilled from escrow, the circuit breaker, what one ticket pays, tickets never spent, and one pot for both routes. |
+| [`05-route-frames.md`](05-route-frames.md) | The EIP-8141 route: the transaction's seven frames, the ticket paymaster in `VERIFY`, what it costs, and what EIP-8141's limits do to it. |
+| [`06-route-4337.md`](06-route-4337.md) | The ERC-4337 route: the paymaster on EntryPoint v0.9 and its binding to `userOpHash`, staking under ERC-7562, the credit of what is left of $D$, duplicates in the mempool, and the stealth EIP-7702 first spend. |
+| [`07-admission.md`](07-admission.md) | What a mempool node checks before it simulates, on both routes: the rules, the frames and ERC-4337 profiles as built, their vectors, and their errors. |
 | [`08-threats.md`](08-threats.md) | Who the adversaries are, what each property rests on, what would show each wrong, and the known limits. |
-| [`09-reads.md`](09-reads.md) | A private read paid with a ticket: the read ticket, the server's checks, the PIR scheme, the crowd it shares with gas tickets, and how the server is paid. |
+| [`09-reads.md`](09-reads.md) | A private read paid with a ticket: the read ticket, the server's checks, the PIR scheme, the crowd it shares with gas tickets, the open question of how the server is paid, and what Phase 5 measured. |
 | [`10-hash-ticket.md`](10-hash-ticket.md) | Scheme `0x05`, explored in Phase 7: a FORS instance whose leaves the buyer fetches by a private retrieval, checked by hashing alone; its bound, the retrievals compared, and what it lacks to be listed. |
 
 Where this text says that a phase will do something, it refers to the plan:

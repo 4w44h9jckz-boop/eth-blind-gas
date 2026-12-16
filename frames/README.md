@@ -4,14 +4,15 @@ Phase 4 runs the frames route on ethrex, an execution client under the MIT
 and Apache-2.0 licences: https://github.com/lambdaclass/ethrex, branch
 `eip-8141-proof-frames` at commit
 `a696cc0dca8c5d0378ccb1ef85ff4c62005f7ef5` (2026-11-26, read 2026-12-15). It
-is the one public client found that runs proof frames. Its changes live here
-as patches; nothing is pushed to it.
+is the only public client found that runs proof frames. The changes made to
+it live here as patches; nothing is pushed to it.
 
 ## Where the client differs from the draft
 
 The draft is EIP-8141 as read on 2026-12-15, last changed 2026-12-11
 (`docs/spec/05-route-frames.md`). At the commit above the client differs
 from it in these ways:
+
 - `PROOF` is mode 4, not 3. In the client, 3 is EIP-7906's `ASSERT`.
 - `SECP256K1_VERIFIER` is 0x12, not the draft's provisional 0x81a1.
 - A transaction is named by the keccak256 of its bytes, not by the
@@ -32,8 +33,8 @@ two builds differ only in the verifier's address.
 
 The client also prices state as EIP-8037 does, at 1,530 gas a byte. Deploying
 the issuer contract then costs about 31 million gas, more than the 25 million
-of the client's Hegota genesis block. The run raises the block's gas limit
-to 300 million (`BLOCK_GAS_LIMIT` in `frames/run.py`). Forge's own gas
+gas limit of the client's Hegota genesis block. The run raises the block's gas
+limit to 300 million (`BLOCK_GAS_LIMIT` in `frames/run.py`). Forge's own gas
 estimate does not know EIP-8037, so the setup takes the client's estimate
 instead (`--skip-simulation`).
 
@@ -42,7 +43,7 @@ instead (`--skip-simulation`).
 | Patch | What it changes |
 | --- | --- |
 | `patches/0001-levm-HASCLAIM-and-the-default-code-as-EIP-8141-s-dra.patch` | `0xb4` becomes `HASCLAIM(verifier, key, msg)` at 3 gas, and the default code approves on the claim `(SECP256K1_VERIFIER, resolved target, signature hash)` with empty data, as the draft has them |
-| `patches/0002-rpc-ethrex_simulateFrameTransaction.patch` | `debug_`-namespace RPC `ethrex_simulateFrameTransaction(raw, block, {maxVerifyGas}?)`: the client's verdict on a transaction's validation prefix at its head, without inserting it. skandha's frame pool asks it, and the run asks it under the draft's own budget of 100,000 |
+| `patches/0002-rpc-ethrex_simulateFrameTransaction.patch` | an RPC method in the `debug_` namespace, `ethrex_simulateFrameTransaction(raw, block, {maxVerifyGas}?)`: the client's verdict on a transaction's validation prefix at its head, without inserting the transaction. skandha's frame pool calls it, and the run calls it under the draft's own budget of 100,000 |
 | `patches/0003-levm-name-the-validation-prefix-frame-that-reverted-.patch` | a prefix refused because a frame reverted names that frame's index, and its revert data if any |
 
 ## Running it

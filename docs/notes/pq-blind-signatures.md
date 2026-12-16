@@ -6,10 +6,10 @@ as derived; none was measured here. This repository's own post-quantum
 scheme and its measurements are in `docs/spec/10-hash-ticket.md` and
 `results/phase-7/`.
 
-Read between 2026-12-15 and 2026-12-16. Setting: a buyer pays an issuer on
-chain, obtains a ticket blindly, and later a smart contract (EVM) or a mempool
-node verifies the ticket. The scheme in use is threshold blind BLS (Boldyreva,
-PKC 2003), which is not post-quantum (PQ).
+The sources were read between 2026-12-15 and 2026-12-16. The setting: a buyer
+pays an issuer on chain and obtains a ticket blindly, and later a smart
+contract (EVM) or a mempool node verifies the ticket. The scheme in use is
+threshold blind BLS (Boldyreva, PKC 2003), which is not post-quantum (PQ).
 
 ## 0. How this was read
 
@@ -19,7 +19,8 @@ PKC 2003), which is not post-quantum (PQ).
   with `pdftotext -layout`. Each entry gives the ePrint number; the venue is
   given only where the paper itself, or a citing paper, states it.
 - Every figure names its paper and table or section. Figures marked
-  "derived" are my arithmetic on quoted figures and are not measurements.
+  "derived" are arithmetic done here on quoted figures; they are not
+  measurements.
 - Text extraction drops superscripts. Exponents such as $2^{32}$ or $2^{50}$
   were restored from context; where that is uncertain it is said.
 - EIPs were read from `ethereum/EIPs` at commit
@@ -37,18 +38,17 @@ PKC 2003), which is not post-quantum (PQ).
 What is practical today for this setting, and what is not.
 
 1. **No PQ blind signature has an EVM verifier at a cost near the BLS path.**
-   The BLS check measured in this repository costs 122,006 gas
-   (`docs/sources.md`, frames check). The two PQ schemes whose final
-   signature is a plain lattice signature, with no proof inside, are the
-   NTRU-GPV scheme of Blazy, Mallordy and Wen (ePrint 2026/1690; 4.70 KB,
-   Table 2) and BRaccoon (ePrint 2026/1084; a Raccoon signature of 31.78 KB,
-   abstract and Table 1). Neither fits the draft precompiles as written:
-   EIP-8052 is fixed to Falcon-512, and EIP-7885 requires the ring
-   $\mathbb{Z}_q[X]/(X^n+1)$ with $n$ a power of two and $q$ a prime,
-   $q \equiv 1 \bmod 2n$, while 2026/1690 uses $x^n - x^{n/2} + 1$ with
-   $n = 1296$. Both are 2026 papers with parameter scripts only, and the
-   security of 2026/1690 rests on two assumptions about its building blocks
-   that BRaccoon Table 1 lists as non-standard.
+   The BLS frames check costs 122,006 gas (`docs/sources.md`, the frames
+   check). The two PQ schemes whose final signature is a plain lattice
+   signature, with no proof inside, are the NTRU-GPV scheme of Blazy, Mallordy
+   and Wen (ePrint 2026/1690; 4.70 KB, Table 2) and BRaccoon (ePrint
+   2026/1084; a Raccoon signature of 31.78 KB, abstract and Table 1). Neither
+   fits the draft precompiles as written: EIP-8052 is fixed to Falcon-512, and
+   EIP-7885 requires the ring $\mathbb{Z}_q[X]/(X^n+1)$ with $n$ a power of
+   two and $q$ a prime, $q \equiv 1 \bmod 2n$, while 2026/1690 uses
+   $x^n - x^{n/2} + 1$ with $n = 1296$. Both are 2026 papers with parameter
+   scripts only, and the security of 2026/1690 rests on two assumptions about
+   its building blocks that BRaccoon Table 1 lists as non-standard.
 2. **The mature route is Fischlin's (CRYPTO 2006).** The issuer signs a
    commitment, and the ticket is a non-interactive proof of knowledge of that
    signature. It is two-move, so concurrent security comes for free. It is
@@ -162,8 +162,8 @@ the paper gives no figure.
     (abstract), and they discuss a repair.
 - **BlindOR** (ePrint 2021/1385) and **BLAZE+** are broken in polynomial time
   by the pROS attack of Katsumata, Lai and Reichle (ePrint 2023/1603;
-  PKC 2024 according to the bibliography of ePrint 2025/1566).
-- **KLR26** (ePrint 2025/1886, CRYPTO 2026 per the bibliography of ePrint
+  PKC 2024 per the bibliography of ePrint 2025/1566).
+- **KLR26** (ePrint 2025/1886; CRYPTO 2026 per the bibliography of ePrint
   2026/1084). The ePrint version read gives a discrete-log instantiation.
   BRaccoon Table 1 reports a lattice instantiation with four moves, a
   signature of about 350 KB, communication of about 9000 KB and a
@@ -288,11 +288,11 @@ and no proof.
   - Uses ZK-LaBRADOR with SHA3.
   - Parameter scripts: `https://github.com/Heltorfx/BRaccoon-Parameters`,
     HEAD `8bee4a86cb9a948f3eea9a84b409cfe2aa7fac1e`; licence not checked.
-- **Boneh and Kim, "A universal blinder"** (ePrint 2026/574): one-round
-  blind signatures from FHE for any signature scheme. The output format is
-  identical to the base scheme, so a blind ML-DSA, Falcon or SLH-DSA
-  signature would verify with an unmodified verifier. BRaccoon notes that it
-  is not concretely instantiated, and I found no instantiation.
+- **Boneh and Kim, "A universal blinder"** (ePrint 2026/574): one-round blind
+  signatures from FHE for any signature scheme. The output format is identical
+  to the base scheme, so a blind ML-DSA, Falcon or SLH-DSA signature would
+  verify with an unmodified verifier. BRaccoon notes that it is not concretely
+  instantiated, and this survey found no instantiation.
 
 ### 3.4 Unmodified ML-DSA or Dilithium as the issuer
 
@@ -402,7 +402,7 @@ and no proof.
     action.
   - Its security covers only polylogarithmically many concurrent sessions,
     and it is broken concurrently:
-    - Do, Hanzlik and Paracucchi, M&M'S (ePrint 2023/1588; EUROCRYPT 2024):
+    - Do, Hanzlik and Paracucchi, M&M'S (ePrint 2023/1588, EUROCRYPT 2024):
       forgery after 128 concurrent sessions, or 8 with the optimised attack.
     - Katsumata, Lai and Reichle, pROS (ePrint 2023/1603): a polynomial-time
       break. 4-concurrent CSI-Otter falls in about $2^{34}$ hash evaluations.
@@ -508,31 +508,30 @@ and no proof.
   - Appendix estimate: SPHINCS+-sha2-128f verification takes 13,117 SHA-256
     calls (signing 112,937). The relation holds about 13,500 SHA-256 calls,
     giving about 250 KB with Ligero++.
-- **Why the hash must be inside the proof:** Katz, Schroder and
-  Yerukhimovich (TCC 2011) show there are no black-box blind signatures from
-  one-way functions, one-way permutations or random oracles. This holds even
-  for 1-bit messages and honest-but-curious security. Every hash-based blind
-  signature therefore proves statements about the hash circuit.
+- **Why the hash must be inside the proof:** Katz, Schroder and Yerukhimovich
+  (KSY11, TCC 2011) show there are no black-box blind signatures from one-way
+  functions, one-way permutations or random oracles. This holds even for 1-bit
+  messages and honest-but-curious security. Every hash-based blind signature
+  therefore proves statements about the hash circuit.
 - **Fit with Ethereum's hash-based tooling:** a STARK is a hash-based proof,
   so a Fischlin ticket with a hash-based issuer signature and a STARK proof
   rests on hash functions alone. EIP-8288 already defines leanSPHINCS and
-  leanSTARK as protocol objects (Section 11). Herranz-Louiso and Ciampi et al.
-  give the security argument; no paper measures this instantiation.
-
-- **This repository's scheme `0x05`** (`docs/spec/10-hash-ticket.md`)
-  takes another way round that result. It gives up unbounded signing: a
-  key is one FORS instance that answers at most $q$ purchases, and the buyer
-  fetches its $k$ leaves by oblivious transfer or private retrieval. Its
-  blindness rests on public-key assumptions (ML-KEM, LWE), not on hashing
-  alone, so the impossibility above does not apply, and no proof about the
-  hash circuit is needed. The ticket is a plain FORS signature, checked by
-  hashing. Its costs are measured in `results/phase-7/`.
+  leanSTARK as protocol objects (see Section 11). Herranz-Louiso and Ciampi et
+  al. give the security argument; no paper measures this instantiation.
+- **This repository's scheme `0x05`** (`docs/spec/10-hash-ticket.md`) takes
+  another way round the black-box impossibility above. It gives up unbounded
+  signing: a key is one FORS instance that answers at most $q$ purchases, and
+  the buyer fetches its $k$ leaves by oblivious transfer or private retrieval.
+  Its blindness rests on public-key assumptions (ML-KEM, LWE), not on hashing
+  alone, so that result does not apply, and no proof about the hash circuit is
+  needed. The ticket is a plain FORS signature, checked by hashing. Its costs
+  are measured in `results/phase-7/`.
 
 ## 8. Threshold hash-based signatures
 
-For each scheme below: what the committee
-computes at key generation and per signature, rounds and communication, and
-whether blind issuance can be added. "Blind" means the signer learns neither
+For each scheme below, this section gives what the committee computes at
+key generation and per signature, the rounds and communication, and whether
+blind issuance can be added. "Blind" means the signer learns neither
 the message nor the leaf.
 
 ### 8.1 PRAWNS (Boneh, Buenz, D., Litchev, Nazirkhanova; ePrint 2026/2142)
@@ -568,7 +567,7 @@ The authors are listed on the mirror as given here.
     $O_\lambda(n \log n)$ per share (Section 4).
   - Hash-based construction: $O_\lambda(\binom{n-1}{t-1})$ per share
     (Section 5).
-  - The paper gives no byte counts per signature in what I read. Each signer
+  - The parts read here give no byte counts per signature. Each signer
     sends $\ell$ PRF shares.
 - **Can it be blind as it stands? No.**
   - Signers must know $P(m)$ to choose the PRF inputs, and the context is
@@ -580,14 +579,14 @@ The authors are listed on the mirror as given here.
     context; a zero-knowledge proof that the hidden positions form a valid
     WOTS encoding with its checksum; and some way to hide the leaf index.
     The last conflicts with every honest signer refusing a second message on
-    the same key. I found no paper that does this.
+    the same key. This survey found no paper that does this.
 - **Combined with Fischlin: yes, in principle.**
   - The committee signs a commitment, which reveals nothing.
   - The leaf index and the WOTS/XMSS signature stay in the witness of the
     redemption proof.
   - The trusted dealer, the $t > (n+f)/2$ rule, and a key that can sign
     only as many tickets as it has one-time keys all remain.
-  - This composition is my reading; neither paper states it.
+  - This composition is this survey's reading; neither paper states it.
 
 ### 8.2 Threshold XMSS and SPHINCS+ via FHE (Cheon, Choi, Joo, Kim; ePrint 2026/2360)
 
@@ -621,7 +620,7 @@ Version 2026-11-11.
     $2^{73}$ bytes for SPHINCS+ (exponent restored).
   - Adomnicai: threshold LeanSig with Poseidon2 on MP-SPDZ.
   - Khaburzaniya et al.: aggregating one-time signatures into a STARK
-    (Section 1, Table 5). I did not read the first two.
+    (Section 1, Table 5). The first two were not read here.
 - **Can it be blind?**
   - As it stands, no: the message enters in the clear.
   - FHE does allow a blind variant in the manner of Boneh and Kim (ePrint
@@ -634,7 +633,8 @@ Version 2026-11-11.
     figures above.
   - For XMSS the leaf index is stateful and visible in the signature, so
     sessions link unless the signature is hidden inside a Fischlin proof.
-  - As a Fischlin issuer it works as in 8.1, without a trusted dealer.
+  - As a Fischlin issuer it works as in Section 8.1, without a trusted
+    dealer.
 
 ### 8.3 Black-box impossibility (Kondi, Kumar; ePrint 2026/2194)
 
@@ -717,11 +717,11 @@ Version 2026-11-11.
 
 ## 10. Impossibility results, lower bounds and concurrent attacks
 
-- **Katz, Schroder, Yerukhimovich** (TCC 2011): no black-box blind signatures
-  from one-way functions, one-way permutations or random oracles. The paper
-  also cites Fischlin and Schroder (EUROCRYPT 2010): no black-box three-move
-  blind signatures with signature-derivation checks from non-interactive
-  problems. I read that result only through this citation.
+- **Katz, Schroder, Yerukhimovich** (KSY11, TCC 2011): the black-box
+  impossibility stated in Section 7. The paper also cites Fischlin and
+  Schroder (EUROCRYPT 2010): no black-box three-move blind signatures with
+  signature-derivation checks from non-interactive problems. That result was
+  read only through this citation.
 - **ROS** (Benhamouda, Lepoint, Loss, Orru, Raykova; ePrint 2020/945): a
   polynomial-time attack when $\ell > \log p$ sessions run concurrently.
 - **Dimensional eROSion** (Joux, Loss, Santato; ePrint 2025/306): works
@@ -729,13 +729,14 @@ Version 2026-11-11.
   in seconds with 192 sessions (abstract).
 - **pROS and M&M'S** (ePrint 2023/1603, 2023/1588): parallel ROS breaks
   Schnorr-type schemes with repetition. Victims include CSI-Otter, BLAZE+
-  and BlindOR (Section 4 and 3.1).
+  and BlindOR (Sections 3.1 and 4).
 - **LEASH** (Wang, Xiang; ePrint 2026/2898): LaBRADOR's parameter selection
   can fail completeness. The paper gives an explicit binary R1CS with 448
   variables, and also finds inaccuracies in the extraction bounds. Schemes
   whose sizes rest on LaBRADOR estimates should be re-checked: BLNS23,
   BRaccoon and the transcript estimate of BMW26.
-- **Threshold hash-based bounds:** Kondi-Kumar and Kumar (Section 8).
+- **Threshold hash-based bounds:** Kondi-Kumar and Kumar (Sections 8.3 and
+  8.4).
 - **One-more assumptions under repair:** AKSY22's revised Definition 4.1
   (distinct targets) and the attacks on lattice NIBS (Section 3.6).
 - **For this project:** prefer two-move schemes, which are immune to the
@@ -762,7 +763,7 @@ All read from `ethereum/EIPs` at commit
 | EIP-8141 | Frame transactions | Draft | `MAX_VERIFY_GAS` = 100,000 for the validation prefix in the public mempool. |
 
 ERC-7562's `MAX_VERIFICATION_GAS` = 500,000 is taken from `docs/sources.md`;
-I did not re-read it.
+this survey did not re-read the ERC.
 
 ### 11.2 Calldata is the first obstacle
 
@@ -814,7 +815,7 @@ Only BMW26 and PoMFRIT come near that figure before verification.
   and checks a hash and a norm (Fig. 3). With $k = 12$ and
   $\ell \in \{14, 16, 22\}$ over $n = 256$ that is $12 \times 15$ to
   $12 \times 23$ ring products (Section 5.4), with a 66-bit $q_{sig}$.
-- I did not check whether $q_{sig}$ is a prime with
+- This survey did not check whether $q_{sig}$ is a prime with
   $q \equiv 1 \bmod 512$, which EIP-7885 requires.
 - If it is, the NTT and vector calls come to tens of thousands of gas at the
   EIP-7885 rates (estimate). The public matrix $A$, 180 to 276 polynomials,
