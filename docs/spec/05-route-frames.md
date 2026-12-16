@@ -29,7 +29,7 @@ A zero message in a proof frame stands for the transaction's signature hash.
 Proof frames come before every other frame and are verified first. The
 signature hash covers the nonce, the sender, every frame's mode, flags,
 target, limits, value and data except the proofs themselves, and the fees.
-So both proofs sign the whole transaction.
+Both proofs sign the whole transaction.
 
 The sender has no code, so EIP-8141's default code runs its `only_verify`
 frame. The default code approves execution when the transaction proves the
@@ -70,15 +70,15 @@ and then approves payment. Its address follows from $\chi$
 (`07-admission.md`, A-1). It reads its key, $\chi$, $D$ and `end` $+ G$ from
 the end of its own code, where it wrote them as it was built. It reads no
 storage and no balance, and calls only precompiles: SHA-256, MODEXP, and
-EIP-2537's G1 addition, pairing and map to G1. So it meets the public
+EIP-2537's G1 addition, pairing and map to G1. It meets the public
 mempool's rules for a `VERIFY` frame, under which `SLOAD` may read only the
 sender's storage, and `SSTORE`, `BALANCE`, `SELFBALANCE`, `TIMESTAMP` and
 `NUMBER` are banned.
 
-**The spent mark is the nonce.** Paying consumes the sender's nonce, so a
+The spent mark is the nonce. Paying consumes the sender's nonce, so a
 slot is spent once, and so is the ticket that names it.
 
-**The spending window is the expiry frame.** `TIMESTAMP` is banned in
+The spending window is the expiry frame. `TIMESTAMP` is banned in
 validation except in EIP-8141's expiry verifier, which reverts unless the
 block's timestamp is at most the deadline in its data. The payer requires that
 frame with a deadline no later than `end` $+ G$, so no block after the window
@@ -86,8 +86,8 @@ includes a transaction it pays for. No ticket exists before `start`, since
 `buy` refuses before it (`03-issuance.md`), so the payer does not check the
 window's beginning.
 
-**The count is a post-op.** A `VERIFY` frame runs as a static call and cannot
-write. So the redemption count that the circuit breaker reads
+The count is a post-op. A `VERIFY` frame runs as a static call and cannot
+write. The redemption count that the circuit breaker reads
 (`04-escrow-and-caps.md`, section 3) is kept by a frame of the execution
 body. Step 4 makes every transaction the payer pays for end with its post-op.
 The post-op adds one to `redeemed` and logs the redemption. It counts only
@@ -97,8 +97,8 @@ it. The post-op has its own gas and is not batched with any other frame, so a
 failed user call does not undo the count. It used 14,726 gas in the run
 (`results/phase-4/direct.json`), under the 30,000 it requires.
 
-**No evidence route here.** The payer takes slot-mode tickets only, and the
-EVM cannot read whether a slot's nonce has been consumed. So its
+This route has no evidence path. The payer takes slot-mode tickets only,
+and the EVM cannot read whether a slot's nonce has been consumed. Its
 `unspentKey` answers zero, and `proveForgery` cannot be shown at a frames
 payer. The count still covers it, since `topUp` adds the redemptions of a
 key's payers on both routes. Evidence can still be shown at the key's
@@ -110,7 +110,7 @@ verifier proves $(\mathrm{verifier}, \chi, H(m))$, and the payer only asks
 `HASCLAIM`. This would separate checking from paying. It would not lower the
 cost, because proof frames count toward `MAX_VERIFY_GAS`. The commits of
 2026-12-09 that added it were partly reverted pending review, and the text of
-2026-12-11 had not settled it. So Phase 4 built only the payer that checks
+2026-12-11 had not settled it. Phase 4 built only the payer that checks
 the ticket itself.
 
 ## 3. What it costs
@@ -134,11 +134,11 @@ whole transaction used 388,035 to 388,047 gas, by the zero bytes in its
 signatures, or 485,955 when the transfer created the recipient's balance
 slot.
 
-**A fresh sender's account is paid for by the `pay` frame.** Paying
+A fresh sender's account is paid for by the `pay` frame. Paying
 increments the sender's nonce, and for a fresh sender that creates the
 account. The draft charges that creation to the state gas of the frame that
 approves payment. The client prices it as EIP-8037 does: 120 bytes at 1,530
-gas a byte, 183,600 gas. So the `pay` frame's state limit must be at least
+gas a byte, 183,600 gas. The `pay` frame's state limit must be at least
 that. Without it the frame reverted with no data, and the client refused the
 transaction. The wallet sets it (`Limits::pay_state` in
 `crates/ticket-frames`).
@@ -152,15 +152,15 @@ The current draft's mempool constants are:
 
 Its mempool policy "removes staking and reputation entirely".
 
-- **The check exceeds `MAX_VERIFY_GAS`.** The prefix used 138,161 gas and the
+- The check exceeds `MAX_VERIFY_GAS`. The prefix used 138,161 gas and the
   `pay` frame alone 125,010 (section 3). Under the draft's budget of 100,000
   the client refused every valid transaction of the run: "prefix gas budget
   exceeds MAX_VERIFY_GAS" (`client_simulation_at_draft_budget` in
   `results/phase-4/direct.json`). The run raised the budget to 500,000 by the
-  client's flag. So under the EIP's own value no conforming public mempool
+  client's flag. Under the EIP's own value no conforming public mempool
   carries a ticket-paid frame transaction. The state gas, 183,600, fits
   `MAX_VERIFY_STATE_GAS`.
-- **A non-canonical paymaster sponsors one pending transaction at a time.**
+- A non-canonical paymaster sponsors one pending transaction at a time.
   In the run, skandha's frame pool refused the second of two transactions
   sent at once through one payer with `ErrFramePaymasterBusy`, and accepted
   it once the first was included (`results/phase-4/skandha.json`). The

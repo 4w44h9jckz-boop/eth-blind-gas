@@ -3,9 +3,9 @@
 Blind gas tickets for Ethereum: prepaid, unlinkable payment for the gas of a
 sender that holds no ether, on two routes.
 
-- **Frames.** An EIP-8141 frame transaction whose payer is a ticket paymaster
+- Frames: an EIP-8141 frame transaction whose payer is a ticket paymaster
   that checks the ticket in its `VERIFY` frame.
-- **ERC-4337.** A `UserOperation` whose paymaster checks the ticket in
+- ERC-4337: a `UserOperation` whose paymaster checks the ticket in
   `validatePaymasterUserOp`, on EntryPoint v0.9, including a fresh EIP-7702
   account such as an ERC-5564 stealth address.
 
@@ -23,8 +23,9 @@ chain through the EIP-2537 precompiles.
 
 ## Status
 
-**Phase 6 of 6, the write-up: both routes built and run on local chains,
-with a committee that hands its key on, and reads paid with tickets.**
+Phases 1 to 6 are complete. Both routes are built and run on local chains,
+with a committee that hands its key on, and reads paid with tickets.
+
 - Phase 1: the ticket format, built twice, in Rust on Commonware and in
   TypeScript on `@noble/curves`, both playing the same vectors.
 - Phase 2: the issuer contract and the ERC-4337 paymaster, measured on a
@@ -39,13 +40,13 @@ with a committee that hands its key on, and reads paid with tickets.**
   private read paid with a ticket of the same key.
 
 Phase 6 is the write-up, [`docs/write-up.md`](docs/write-up.md), with notes
-for the authors of EIP-8141 and ERC-7562 in [`docs/notes/`](docs/notes/). No
-public deployment has been made; each is the research owner's decision. What
+for the authors of EIP-8141 and ERC-7562 in [`docs/notes/`](docs/notes/). Nothing
+has been deployed to a public network; that is the research owner's call. What
 each phase measured, and what showed a claim wrong, is in
-[`results/README.md`](results/README.md). The mechanism has been built
-and run before, in parts, in the public repositories listed in
-[`docs/sources.md`](docs/sources.md); this repository brings it together
-under one ticket format for both routes, and rebuilds it here.
+[`results/README.md`](results/README.md). Parts of the mechanism were built
+and run before in the public repositories listed in
+[`docs/sources.md`](docs/sources.md). This repository rebuilds them under
+one ticket format for both routes.
 
 To run the checks:
 
@@ -61,7 +62,7 @@ cd ts/ticket && npm ci && npm test
 cd contracts && ./fetch-deps.sh && forge test --no-match-contract MeasureTest
 ```
 
-## How to navigate
+## Layout
 
 | Path | What it holds |
 | --- | --- |
@@ -84,9 +85,9 @@ The plan, with its phases and checkpoints, the records of each decision, and
 the dated log are on the branch [`plan`](../../tree/plan), which is never
 merged into `main`.
 
-## Properties served
+## Properties
 
-Separately, never summed:
+Each is argued on its own:
 
 - **Privacy**: a fresh sender pays without being linked to whoever paid.
 - **Censorship resistance**: a refusal to issue is public and costs the

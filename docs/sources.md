@@ -18,20 +18,20 @@ pieces are not vendored as they are.
 | [ethrex](https://github.com/lambdaclass/ethrex) | `eip-8141-proof-frames` at `a696cc0` (2026-11-26) | the execution client Phase 4 runs, with this repository's patches (`frames/README.md`); its Hegota genesis fixture, from which the run's genesis is made at run time | MIT OR Apache-2.0 |
 
 What these runs found, and this specification carries forward:
-- **The frames check costs 122,006 gas.** It fits the testnet's validation
+- The frames check costs 122,006 gas. It fits the testnet's validation
   budget, not EIP-8141's `MAX_VERIFY_GAS`. Source: exp-frames experiment 36,
   and the kohaku-rs `frame-ticket` README.
-- **Issuers that count alone over-issue.** With 4 issuers, a quorum of 3 and 3
+- Issuers that count alone over-issue. With 4 issuers, a quorum of 3 and 3
   tickets bought, a buyer collects 4. Source: kohaku-rs `src/issuers.rs`, and
   its test `issuers_who_count_alone_issue_more_tickets_than_were_bought`.
-- **A non-canonical paymaster sponsors one pending frame transaction at a
-  time** in EIP-8141's public mempool. Source: exp-frames experiment 36, and
+- A non-canonical paymaster sponsors one pending frame transaction at a
+  time in EIP-8141's public mempool. Source: exp-frames experiment 36, and
   the kohaku-rs `frame-ticket` README. Phase 4 saw it again
   (`results/phase-4/skandha.json`).
-- **A node can check a ticket before simulation, and needs no list to
-  recognise a ticket paymaster.** Source: exp-mempool-l2s's claim-gated
+- A node can check a ticket before simulation, and needs no list to
+  recognise a ticket paymaster. Source: exp-mempool-l2s's claim-gated
   proposal, and skandha's frame pool.
-- **A read server can answer a private read having seen only a ticket.**
+- A read server can answer a private read having seen only a ticket.
   Three reads of testnet accounts each spent one ticket, and each answer
   matched the node's; checking the ticket took about 1.1 milliseconds, more
   than the PIR answer on a small table. Source: exp-frames experiment 37's

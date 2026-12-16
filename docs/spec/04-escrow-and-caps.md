@@ -54,7 +54,7 @@ payer run dry. It trips in three ways:
   key signed tickets nobody bought.
 - **By evidence.** `proveForgery(payer, pays)` takes key-mode tickets that
   verify at the payer and are unspent there, with distinct $\kappa$s. Every
-  ticket issued is either redeemed or unspent. So if the tickets shown and
+  ticket issued is either redeemed or unspent. If the tickets shown and
   the redemptions together outnumber $\mathrm{issued}_\chi$, a ticket was
   forged, and the breaker trips. The tickets shown stay unspent.
   Only the ERC-4337 payer takes key-mode tickets, so evidence is shown there.
@@ -75,7 +75,7 @@ so they are not counted. The count of redemptions passes the count issued
 only once the pot is empty. With $K$ = 4 and $D$ = 0.01 ether, a forger
 spending from fresh accounts and refilling once a block drew 92.5% of the
 value issued under a key with 8 tickets bought, and 96.3% with 16, before the
-count tripped. So what a forger can take is the pot, at $K \cdot D$ per payer
+count tripped. What a forger can take is the pot, at $K \cdot D$ per payer
 per block.
 
 **What the evidence adds.** When the pot runs dry under a forgery, honest
@@ -108,7 +108,7 @@ A ticket pays at most $D$ for the transaction that carries it:
   $D$. What is unused goes back to the payer, as for any payer.
 - **ERC-4337.** The paymaster requires `maxCost` at most $D$, and in `postOp`
   credits what is left of $D$ to the sender's own EntryPoint deposit, less a
-  bound on the final cost (`06-route-4337.md`, section 4). So a large $D$
+  bound on the final cost (`06-route-4337.md`, section 4). A large $D$
   costs the user only capital, not gas. The fresh account then pays for its
   later operations itself, with no ticket. The final cost and the credit
   together are at most $D$, measured over 61 `postOp` gas limits

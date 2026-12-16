@@ -18,7 +18,7 @@ named by its history, a list of steps `N:ROUND:SEED`: `4:1:71`, then
 3. the daemon stops, the payers are refilled, and one ticket is spent on each
    route.
 
-Besides:
+The run also covers:
 - **Blame.** One member of the second committee answers wrongly every time.
   The daemon blames it with signed evidence, and its batches still go through
   (`docs/spec/03-issuance.md`, section 3.2).

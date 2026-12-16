@@ -2,9 +2,9 @@
 
 Tickets are bought and answered through one issuer contract per chain. The
 issuers sign off chain, and the contract checks each answer before it takes
-the buyer's money. So a purchase is a fair exchange, and the purchases
-recorded on chain are the one count of what each buyer is owed, which every
-issuer reads.
+the buyer's money. A purchase is therefore a fair exchange, and the
+purchases recorded on chain are the only record of what each buyer is owed,
+which every issuer reads.
 
 ## 1. The issuer contract
 
@@ -30,7 +30,7 @@ is a G1 point, 128 bytes in EIP-2537's encoding, so storing it would take four
 storage slots per purchase. The answering call carries the requests again in
 its calldata instead, and the contract checks them against the hashes.
 
-**The issuers' log is the contract.** A blinded request carries nothing that
+The issuers' log is the contract. A blinded request carries nothing that
 lets an issuer match it to another. An issuer that counts only its own
 answers cannot tell a quorum it joined from one it did not. A buyer that sends
 each request to a different quorum would collect more tickets than it paid
@@ -43,7 +43,7 @@ $n / t$ times the tickets paid for, in each of four runs. Issuers that
 answered only recorded requests, each once, gave exactly the tickets paid for
 (`results/phase-1/over-issuance.json`).
 
-**The answer is checked before the money moves.** With the default scheme,
+The answer is checked before the money moves. With the default scheme,
 `checkAnswer` is the pairing check $e(S, g_2) = e(B, \mathrm{pk})$. A batch of
 answers is checked in one pairing check, under coefficients the contract
 derives by hashing the whole batch (`02-schemes.md`, section 4.1).
@@ -54,15 +54,15 @@ A request left unanswered for more than $B$ blocks can be expired by anyone.
 The buyer gets back $D + f$ exactly. The key's bond loses $b$. A key whose
 bond falls below $b$ sells no more.
 
-- **The bond is burned, not paid to the buyer.** If the buyer were paid, a
+- The bond is burned, not paid to the buyer. If the buyer were paid, a
   buyer could profit from keeping the issuers offline.
-- **A refusal to issue is public and costs the issuers.** With the default
-  scheme, any well-formed request can be answered. So an expiry means the
+- A refusal to issue is public and costs the issuers. With the default
+  scheme, any well-formed request can be answered. An expiry means the
   issuers were down or chose not to answer that buyer, and either costs them
   $b$. A key's issuers MAY apply a policy to buyers at purchase. That policy
   sees the buyer, and pays for each refusal. The spend stays blind whatever
   the policy.
-- **The bond sizes the cost of censoring.** Phase 2 proposes $B$ = 300
+- The bond sizes the cost of censoring. Phase 2 proposes $B$ = 300
   blocks, an hour at 12-second slots, and $b$ = 0.03 ether
   (`results/phase-2/parameters.json`). An hour lets a committee batch its
   answers: on a local Prague chain an answer alone used 279,367 gas, and a
@@ -70,17 +70,17 @@ bond falls below $b$ sells no more.
   which move by tens of gas between runs with the random requests in their
   calldata). At 100 gwei, an answer alone costs 0.0279 ether, so $b$ above that makes
   refusing a buyer cost the issuers more than answering.
-- **$B$ is set by batching and outages, not by speed.** Phase 5 ran a
+- $B$ is set by batching and outages, not by speed. Phase 5 ran a
   committee's daemon against a chain with a block a second. It answered each
   purchase within 1 to 3 blocks, and a request waited at most about 3 seconds
   from the daemon seeing it to its answer's inclusion, most of it the
-  daemon's own wait to fill a batch (`results/phase-5/committee.json`). So a
-  committee that is up answers far inside $B$ = 300 blocks. What $B$ buys is
-  time to fill a batch, which is what lowers the cost per ticket: the
-  daemon's batch of 16 used 53,414 gas a ticket, and its batches of 2 from
-  145,983. It also buys time to ride out an outage without burning $b$.
+  daemon's own wait to fill a batch (`results/phase-5/committee.json`). A
+  committee that is up answers far inside $B$ = 300 blocks. A long $B$ gives
+  time to fill a batch, which lowers the cost per ticket: the daemon's batch
+  of 16 used 53,414 gas a ticket, and its batches of 2 from 145,983. It also
+  gives time to ride out an outage without burning $b$.
   Phase 5 keeps the proposal.
-- **The bond comes back if nothing went wrong.** `withdrawBond` returns what
+- The bond comes back if nothing went wrong. `withdrawBond` returns what
   is left of it to the registrant once `end` $+ G$ and a hold of seven days
   have passed and no request under the key is open. A shown forgery burns all
   of it first (`04-escrow-and-caps.md`, section 3). Burning a bond that would
@@ -189,11 +189,11 @@ Times are the median of the five runs, on one core of the machine the run
 names; the network's round trips come on top.
 
 In every run:
-- **the key did not change**, and the new committee signed;
-- **an old quorum still signed** after the reshare, under the same key;
-- **a quorum mixing old and new shares did not.**
+- the key did not change, and the new committee signed;
+- an old quorum still signed after the reshare, under the same key;
+- a quorum mixing old and new shares did not.
 
-So the handoff is cheap, and it does not take signing power from the old
+The handoff is cheap, and it does not take signing power from the old
 committee. Phase 5 showed this on chain too: after the key had passed from
 the first committee to the second and then the third, the first committee
 answered a new purchase on each chain, and both tickets were spent, one on
@@ -215,7 +215,7 @@ Answers checked on chain are the default. Phase 2 prices
 two alternatives beside it (`results/phase-2/alternatives.json`). Checked on
 chain, an answer alone costs 287,598 gas of execution, and 57,700 a ticket in
 a batch of 16. In both, the purchase and its blinded request are
-still recorded on chain. So the count stays exact as long as each issuer
+still recorded on chain. The count stays exact as long as each issuer
 answers only requests recorded there.
 - **Answers off chain.** The issuers send the answer to the buyer directly.
   This was the arrangement in the first frames experiments

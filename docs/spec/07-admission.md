@@ -20,7 +20,7 @@ $\mathrm{keccak256}(\chi \Vert \mathrm{route})$, with the route one byte:
 `0x01` for ERC-4337 and `0x02` for frames. The init code is the same for every
 key on a route, since a payer reads its configuration back from the issuer
 contract as it is built (`06-route-4337.md`, section 1), and the issuer
-contract publishes its hash for each route. So a node computes a key's payer
+contract publishes its hash for each route. A node computes a key's payer
 address from $\chi$ alone. It reads the issuer contract once per key, and caches the
 result, to learn the key's scheme, window, $D$, bond and pot. A payer that is
 not at its computed address is not a ticket payer, and these rules do not
@@ -54,7 +54,7 @@ since Phase 2 the bond governs sales, not spends.
 pending transaction per payer and $\kappa$, and, in slot mode, per slot. It
 refuses a second with `ErrTicketPending`. It accepts a replacement from the
 same sender at the same nonce, signed again by the same $\kappa$, under the
-route's usual fee-bump rule. So the ticket's holder can re-price its
+route's usual fee-bump rule. The ticket's holder can re-price its
 transaction, and no one else can.
 
 **A-5. Not already spent.** In key mode the node reads the payer's spent
@@ -66,7 +66,7 @@ the node records the payer and $\kappa$ until the key's spending window
 ends, and refuses the ticket again with `ErrTicketUsed`. This is what makes a
 junk
 validation cost a ticket. Every ticket is backed by $D$ paid into a pot no
-issuer can withdraw (`04-escrow-and-caps.md`). So a junk ticket costs
+issuer can withdraw (`04-escrow-and-caps.md`). A junk ticket costs
 $D + f$ even to someone who is both issuer and sender, and cannot be minted
 for nothing.
 
@@ -101,7 +101,7 @@ chain would have included (`results/phase-4/skandha-first-run.json`).
 fails gives the error: A-1, A-9, A-3, A-8, A-6, A-5, A-4, A-7, then A-2. A-1
 reads the payer and the issuer contract, which a node caches; A-9 reads the
 transaction; A-3, A-8, A-6 and A-4 compare numbers it holds; A-5 is one
-storage read; A-2's pairing check costs the most. So a junk ticket under a used $\kappa$ is refused with
+storage read; A-2's pairing check costs the most. A junk ticket under a used $\kappa$ is refused with
 `ErrTicketUsed`, not `ErrTicketInvalid`, and two nodes give the same error
 for the same transaction.
 
@@ -215,7 +215,7 @@ the payer does.
 
 - **How much A-9 should hold.** On the frames route the `pay` frame's gas is
   the same for every ticket under one template: 125,010 on the local chain
-  (`05-route-frames.md`, section 3). So a node could also refuse a `pay`
+  (`05-route-frames.md`, section 3). A node could also refuse a `pay`
   frame whose limit is below it, before simulating. The profile as built
   leaves gas to simulation, so a wallet that sets too little loses its ticket
   at that node by A-6. The run shows it: a transaction whose `pay` frame had

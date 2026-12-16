@@ -15,7 +15,7 @@ $$\chi = \mathrm{keccak256}(\mathrm{chainId} \Vert I \Vert \mathrm{scheme} \Vert
 
 where $I$ is the issuer contract's address. Here `chainId` is 32 bytes,
 `start` and `end` 8 bytes each, and $D$ and $f$ 32 bytes each. A payer is
-deployed for one $\chi$ and holds $\chi$, `pk` and the scheme in its code. So a
+deployed for one $\chi$ and holds $\chi$, `pk` and the scheme in its code. A
 payer reads the scheme, the denomination and the window from its own code,
 never from the ticket or the transaction. A ticket cannot claim a larger $D$
 or another scheme than its key was registered with.
@@ -70,10 +70,10 @@ Each scheme says how it hashes $m$, under a domain tag of its own
 Every ticket names a one-time key $\kappa$. A payer pays only for a
 transaction that $\kappa$ has signed. The buyer derives $\kappa$, blinds a
 message that names it, and the issuers sign without seeing it. So:
-- **No one can copy the ticket.** A copy of the transaction with any covered
+- No one can copy the ticket. A copy of the transaction with any covered
   field changed is not paid for: a higher priority fee, other call data,
   another sender or another payer.
-- **The issuers cannot link it.** They never see $\kappa$. It is used once,
+- The issuers cannot link it. They never see $\kappa$. It is used once,
   and SHOULD be derived from the wallet's seed under a path of its own, so a
   wallet restored from its seed can still spend its unspent tickets.
 
@@ -109,7 +109,7 @@ payer and mode. With RFC 9380's `expand_message_xmd` on SHA-256 and its
   tag `ETH_BLIND_GAS_WALLET_V1_SALT`.
 
 A zero secret key or a zero $r$ is refused; neither happens except with
-probability about $2^{-255}$. So a wallet restored from its seed can find
+probability about $2^{-255}$. A wallet restored from its seed can find
 every ticket it bought, unblind an answer that arrived after it lost its
 state, and spend what is unspent. `crates/ticket-wallet` and `ts/ticket`
 implement this, and `vectors/tickets.json` fixes it.

@@ -105,27 +105,27 @@ issuers must not be the ones who pick the scheme. This follows the split that
 EIP-8184 (LUCID) makes for an encrypted mempool, which fixes what every node
 must agree on and leaves the encryption scheme open.
 
-**Threshold blind BLS is the default and the only scheme Phase 1 builds.**
+Threshold blind BLS is the default and the only scheme Phase 1 builds.
 Blind Schnorr is specified as the second entry, for chains or wallets that
 want verification by `ecrecover` alone. It allows only one open request per
 key at a time (`02-schemes.md`, section 4).
 
 ## What the design does not do
 
-- **It does not hide that you bought.** A purchase is a public transaction.
+- It does not hide that you bought. A purchase is a public transaction.
   What is hidden is which ticket you later spend. A buyer who spends right
   after buying is linked by timing.
-- **Its crowd is the buyers under one key.** A key's anonymity set is the
+- Its crowd is the buyers under one key. A key's anonymity set is the
   tickets issued under it and spent in its window. One key per denomination
   and epoch keeps that set from splitting further. The set is only as large
   as the market under that key.
-- **It does not hide what the transaction does.** It only hides who paid for
+- It does not hide what the transaction does. It only hides who paid for
   it.
-- **BLS is not post-quantum.** Blindness is perfect, so past purchases stay
+- BLS is not post-quantum. Blindness is perfect, so past purchases stay
   unlinkable against a quantum adversary. Unforgeability is not: a quantum
   forger could mint tickets. The escrow and the caps bound that loss to one
   key's pot, and a key lives for one epoch window. The successor is a
   zero-knowledge ticket, and the scheme interface leaves room for it.
-- **The issuers are a new party to trust**, for liveness and for the money:
+- The issuers are a new party to trust, for liveness and for the money:
   $t$ colluding issuers can mint tickets, bounded as above. They cannot link a
   ticket to its buyer, however many collude, because blindness is perfect.

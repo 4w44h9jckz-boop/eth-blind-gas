@@ -20,7 +20,7 @@ constants. Everything else in the format is the same for every scheme.
 
 `checkAnswer` lets the issuer contract settle a purchase as a fair exchange:
 the buyer's $D$ moves to escrow only against a correct answer, and a request
-left unanswered is refunded (`03-issuance.md`). So a scheme whose answers
+left unanswered is refunded (`03-issuance.md`). A scheme whose answers
 cannot be checked publicly cannot be listed.
 
 ## 2. The conditions for a scheme to be listed
@@ -42,14 +42,14 @@ A wallet lists a scheme only if all of the following hold:
 
 ## 3. Who holds which list
 
-- **The wallet's list protects blindness.** A wallet refuses to buy under a key
+- The wallet's list protects blindness. A wallet refuses to buy under a key
   whose scheme is not on its list. This is the list that matters. The issuers
   are the adversary of blindness, so they must not be the ones who choose the
   scheme.
-- **The issuer contract's list** holds `checkKey`, `checkRequest` and
+- The issuer contract's list holds `checkKey`, `checkRequest` and
   `checkAnswer`. It is fixed when the contract is deployed. A new scheme means
   a new version of the contract.
-- **A payer's code** holds `verify`. A payer verifies one scheme: its key's.
+- A payer's code holds `verify`. A payer verifies one scheme: its key's.
 
 Issuers cannot hurt unforgeability by choosing a scheme. A forgery is paid out
 of their own key's escrow, so for unforgeability they are not the adversary.
@@ -107,7 +107,7 @@ suite in the IRTF CFRG's BLS signature draft
    $e(\sigma, g_2) = e(H(m), \mathrm{pk})$.
 
 **Why it is blind.** For any message, $B$ is uniform over the nonzero points
-of G1 when $r$ is uniform. So a request says nothing about the $m$ inside it,
+of G1 when $r$ is uniform. A request says nothing about the $m$ inside it,
 whatever the issuers compute, and blindness is perfect. When $r$ is derived
 from the wallet's seed, blindness rests in addition on the seed's secrecy
 (`01-ticket.md`, section 3.1). Phase 1 tested requests for two fixed messages

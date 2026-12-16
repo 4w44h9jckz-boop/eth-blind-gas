@@ -12,15 +12,15 @@ as patches; nothing is pushed to it.
 The draft is EIP-8141 as read on 2026-12-15, last changed 2026-12-11
 (`docs/spec/05-route-frames.md`). At the commit above the client differs
 from it in these ways:
-- **`PROOF` is mode 4,** not 3. In the client, 3 is EIP-7906's `ASSERT`.
-- **`SECP256K1_VERIFIER` is 0x12,** not the draft's provisional 0x81a1.
-- **A transaction is named by the keccak256 of its bytes,** not by the
+- `PROOF` is mode 4, not 3. In the client, 3 is EIP-7906's `ASSERT`.
+- `SECP256K1_VERIFIER` is 0x12, not the draft's provisional 0x81a1.
+- A transaction is named by the keccak256 of its bytes, not by the
   draft's `compute_tx_hash`.
-- **It has `PROOFPARAM`, not `HASCLAIM`.** `PROOFPARAM` read a proof frame's
+- It has `PROOFPARAM`, not `HASCLAIM`. `PROOFPARAM` read a proof frame's
   claim by its index, and the default code took that index as its `VERIFY`
   data. The draft replaced both on 2026-12-11. Patch 0001 brings them to the
   draft.
-- **Its validation budget is a node flag,** `--mempool.max-verify-gas`. The
+- Its validation budget is a node flag, `--mempool.max-verify-gas`. The
   run sets it to 500,000, as `docs/spec/05-route-frames.md`, section 6, says.
 
 The first three are the fields of the profile `ethrex-a696cc0d` in
@@ -32,7 +32,7 @@ two builds differ only in the verifier's address.
 
 The client also prices state as EIP-8037 does, at 1,530 gas a byte. Deploying
 the issuer contract then costs about 31 million gas, more than the 25 million
-of the client's Hegota genesis block. So the run raises the block's gas limit
+of the client's Hegota genesis block. The run raises the block's gas limit
 to 300 million (`BLOCK_GAS_LIMIT` in `frames/run.py`). Forge's own gas
 estimate does not know EIP-8037, so the setup takes the client's estimate
 instead (`--skip-simulation`).

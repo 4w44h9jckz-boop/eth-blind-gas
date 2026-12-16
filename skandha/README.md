@@ -9,7 +9,7 @@ https://github.com/4w44h9jckz-boop/skandha at commit
 
 ## What skandha does at that commit
 
-- **EntryPoint v0.9.0 is already supported.** The EntryPoint code that
+- EntryPoint v0.9.0 is already supported. The EntryPoint code that
   skandha names v0.8 is v0.9.0: the runtime of `EntryPointSimulations`
   compiled from eth-infinitism/account-abstraction at tag `v0.9.0`
   (commit `b36a1ed52ae00da6f8a4c8d50181e2877e4fa410`, solc 0.8.28, Cancun,
@@ -17,7 +17,7 @@ https://github.com/4w44h9jckz-boop/skandha at commit
   removed, appears byte for byte in skandha's artifact. The artifact also
   holds v0.9.0's paymaster-signature magic `0x22e325a297439656` and
   `getCurrentUserOpHash()`, which v0.8 lacks. No patch for v0.9 is needed.
-- **Its JavaScript tracer allows only the precompiles 0x01 to 0x09.** A
+- Its JavaScript tracer allows only the precompiles 0x01 to 0x09. A
   paymaster that calls EIP-2537's BLS12-381 precompiles is refused as
   accessing an undeployed address. ERC-7562's rule OP-062 allows the core
   precompiles 0x01 to 0x11, and P256VERIFY at 0x100 (ethereum/ERCs,

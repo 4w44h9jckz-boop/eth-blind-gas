@@ -5,7 +5,7 @@ account is its own. Private information retrieval (PIR) answers a read without
 the server learning what was read. But someone has to pay the server, and
 paying from an account tells it who reads, when and how often. Here a read is
 paid with a ticket of this repository's format, bought under the same key as
-gas tickets. So a read purchase is a ticket purchase, and reads and gas share
+gas tickets. A read purchase is a ticket purchase, and reads and gas share
 one crowd.
 
 exp-frames experiment 37 built this first, with its own read-ticket message
@@ -21,15 +21,15 @@ $S$:
 $$m = \mathtt{0x01} \Vert \chi \Vert S \Vert \mathtt{0x01} \Vert \kappa \Vert \rho$$
 
 106 bytes, as for any key-mode ticket (`01-ticket.md`, section 2).
-- **It is bought and answered as every ticket is.** The buyer calls
+- It is bought and answered as every ticket is. The buyer calls
   `buy(chi, req)`, which names no route, and the key's committee answers it
   under the same $\chi$ and the same $\mathrm{pk}$. The wallet derives
   $\kappa$, $r$ and $\rho$ from its seed with $P = S$ and key mode
   (`01-ticket.md`, section 3.1).
-- **Key mode, because a read has no slot.** A read has no sender and no nonce.
+- A read ticket is in key mode, since a read has no sender and no nonce.
   The server keeps a record of the $\kappa$s it has seen, as a key-mode payer
   does.
-- **The payer field keeps reads and gas apart without a second domain.** A
+- The payer field keeps reads and gas apart without a second domain. A
   payer rebuilds $m$ with its own address in $P$ (`01-ticket.md`, section 5),
   so a ticket naming a server is not valid at any payer, and a gas ticket is
   not valid at any server. Naming the server also lets each server keep its
@@ -37,12 +37,12 @@ $$m = \mathtt{0x01} \Vert \chi \Vert S \Vert \mathtt{0x01} \Vert \kappa \Vert \r
   exp-frames experiment 37 kept the two apart with a namespace of their own;
   here they stay one family of messages under one hash to G1, so that nothing
   but $P$, which the issuers never see, separates them.
-- **$\kappa$ signs the read.** $\kappa$ signs
+- $\kappa$ signs the read:
   `keccak256("ETH_BLIND_GAS_READ_V1" || S || keccak256(query))`, with $S$ as
   20 bytes, in the 65-byte form of `01-ticket.md`, section 5, with its refusal codes.
   Whoever intercepts a read on its way cannot spend its ticket on a query of
   their own first.
-- **The reader sends** `pay` = mode $\Vert\ \kappa \Vert \rho \Vert \sigma$,
+- The reader sends `pay` = mode $\Vert\ \kappa \Vert \rho \Vert \sigma$,
   181 bytes as on the gas routes, $\kappa$'s signature, and the query.
 
 ## 2. What the server checks, in order
@@ -110,7 +110,7 @@ every purchase under $\chi$, gas and read.
 
 The read server sees the ticket, $\kappa$'s signature and the query, and the
 time of the read. Linking $\sigma$ to the blinded answer on chain that it came
-from needs the blinding factor $r$, which only the wallet holds. So a read
+from needs the blinding factor $r$, which only the wallet holds. A read
 server, even with every issuer, learns no more about the reader than the
 timing of purchases under $\chi$ against the timing of reads. The timing
 advice of `03-issuance.md`, section 4, applies to reads as to gas. A server
@@ -118,10 +118,10 @@ also sees the reader's network address, which is out of scope here, as it is
 for a node on the gas routes (`08-threats.md`).
 
 What tells read tickets apart, and where:
-- **At the spend**, a ticket names its server or its payer. That is seen only
+- At the spend, a ticket names its server or its payer. That is seen only
   by the one that checks it.
-- **On chain**, read tickets add to $\mathrm{issued}_\chi$ and never to any
-  payer's redemptions. So $\mathrm{issued}_\chi$ minus the redemptions counts
+- On chain, read tickets add to $\mathrm{issued}_\chi$ and never to any
+  payer's redemptions. Hence $\mathrm{issued}_\chi$ minus the redemptions counts
   unspent gas tickets and read tickets together, and does not tell them apart.
 
 Phase 5 measured that the purchases do not split the crowd: the read
