@@ -65,15 +65,18 @@ are not on the branch `plan` are the files on `main` and its phase branches.
 - **Phase 7:** approved by the owner on 2026-12-16 as an exploration
   (`decisions/0025`), and built on the working branch
   (`results/phase-7/` and `docs/spec/10-hash-ticket.md` there,
-  `decisions/0026` to `0028`). Every experiment was re-run in one run at
-  `08d59db`, at the owner's request, with every retrieval end to end. None
+  `decisions/0026` to `0029`). Every experiment was re-run in one run at
+  `350c63a`, at the owner's request, with every retrieval end to end and R4
+  under one PRF key for all trees, the owner's choice (`decisions/0029`). None
   of its "would show it wrong" happened. The `0x05` check fits the frames
   draft's 100,000 at the three sets with $k = 16$ (74,588 to 91,752 gas) and
   ERC-7562's 500,000 at all six. R2 moves fewer bytes than R1 at every set,
   R3 (YPIR, its own benchmark at each set) at four, and R4 (Pool's PRF run
   inside the purchase by a C++ driver, `decisions/0028`) fewer than any
   other at every set: 190 kB a ticket at $k = 16$ and 379 kB at $k = 32$,
-  for 0.62 to 78 s of the issuer's time once per key. The issuer's view of
+  for 0.67 to 87 s of the issuer's time once per key. One key needs one
+  preprocessing a buyer, 1.68 MB for 128 tickets at $k = 32$, where a key
+  per tree needed $k$. The issuer's view of
   R2 was not told apart under two messages, and the forgery test met the
   bound and did not exceed it. The ticket spent on anvil was fetched by R4,
   as the plan asked. One departure remains: its payer was deployed by a

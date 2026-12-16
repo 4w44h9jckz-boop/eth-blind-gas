@@ -65,3 +65,6 @@ the driver of `0028`. All of it was in one run of `contracts/measure7.py` at
 `results/phase-7/`. Item 4 stands: the figures carried into
 `retrievals.json` and the spend keep one PRF key per tree, and `r4.json`
 has both choices.
+
+**Note, 2026-12-16, last.** Item 4 is replaced by `0029`: the owner chose
+one PRF key for all trees.

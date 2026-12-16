@@ -43,3 +43,7 @@ be run, R4 included, after `0026`'s notes.
    with one PRF key per tree and with one for all trees. The figures carried
    into `retrievals.json` and the spend are per tree, as `0026` chose; the
    spec argues one key keeps the bound, and leaves the choice to the owner.
+
+**Note, 2026-12-16, later the same day.** Item 6's choice was made: the owner
+chose one PRF key for all trees (`0029`), and the figures carried into
+`retrievals.json` and the spend now use it.
