@@ -16,8 +16,8 @@
 //! - **R4's table, fixed for the key.** Each entry is masked once by a PRF
 //!   under the issuer's key and the table is public: a buyer downloads it
 //!   once per key, or fetches entries by SimplePIR with a hint it keeps for
-//!   the key. The masks themselves come from an oblivious PRF, measured
-//!   outside this crate.
+//!   the key (`r4_pir`). The masks come from Pool's oblivious PRF, run by
+//!   the driver `ext/r4` (`crate::pool`).
 
 use crate::fors::{H, Instance, leaf_hash};
 use crate::{N, Params, ot};
@@ -466,38 +466,6 @@ pub fn r2(
     ))
 }
 
-/// R4's public table under a PRF of the same shape as the oblivious PRF's
-/// (`docs/spec/10-hash-ticket.md`, section 5.4): here keccak256 of the PRF
-/// key and the entry's position stands in for it, since only the table's
-/// size and the PIR's cost are measured in this crate.
-pub fn r4_table(inst: &Instance, key: &[u8; 32]) -> Vec<H> {
-    let p = inst.pk.params;
-    let t = p.t();
-    let mut out = vec![[0u8; N]; p.k as usize * t];
-    let per = out.len().div_ceil(threads());
-    std::thread::scope(|s| {
-        for (w, chunk) in out.chunks_mut(per).enumerate() {
-            s.spawn(move || {
-                for (j, e) in chunk.iter_mut().enumerate() {
-                    let g = w * per + j;
-                    let (c, i) = ((g / t) as u32, (g % t) as u32);
-                    let m = mask(
-                        c,
-                        i,
-                        std::iter::once(key[..16].try_into().unwrap())
-                            .chain(std::iter::once(key[16..].try_into().unwrap())),
-                    );
-                    let x = &inst.trees[c as usize].secrets[i as usize];
-                    for z in 0..N {
-                        e[z] = x[z] ^ m[z];
-                    }
-                }
-            });
-        }
-    });
-    out
-}
-
 /// R4's table part by SimplePIR with a hint kept for the key: the cost of
 /// fetching $k$ entries, per ticket, and the hint, per key.
 pub fn r4_pir(
@@ -703,7 +671,13 @@ mod tests {
     fn r4_pir_returns_the_entries() {
         let inst = inst();
         let p = inst.pk.params;
-        let table = r4_table(&inst, &[8; 32]);
+        let table: Vec<H> = (0..p.k as usize * p.t())
+            .map(|g| {
+                crate::keccak256(&(g as u32).to_be_bytes())[..N]
+                    .try_into()
+                    .unwrap()
+            })
+            .collect();
         let layout = Layout::best(p.k as usize * p.t(), p.k as usize, 0.0);
         assert!(r4_pir(&inst, &table, &[3u8; 106], [5; 32], layout).is_some());
     }

@@ -10,9 +10,12 @@ import {HashHost} from "../test/utils/HashHost.sol";
 
 /// Phase 7 on a local Prague chain (anvil --hardfork prague): a scheme 0x05
 /// key's payer is deployed beside a fresh EntryPoint v0.9.0, one ticket is
-/// fetched by R2 (`target/release/ticket-hash issue`, through FFI) and spent
-/// from a fresh EIP-7702 account that holds no ether. contracts/measure7.py
-/// then reads the payer's spent record and the account's credit.
+/// fetched by a private retrieval (`target/release/ticket-hash issue`,
+/// through FFI) and spent from a fresh EIP-7702 account that holds no ether.
+/// The retrieval is PHASE7_RETRIEVAL: r4 by default, whose oblivious PRF is
+/// run by the driver ext/r4 (ext/setup.sh builds it), or r1 or r2.
+/// contracts/measure7.py then reads the payer's spent record and the
+/// account's credit.
 ///
 /// Every transaction is sent with anvil's first development key. Local chains
 /// only: this repository never broadcasts to a public network.
@@ -20,7 +23,6 @@ contract Phase7 is Script {
     uint256 internal constant DEV_KEY = 0xac0974bec39a17e36ba4a6b4d238ff944bacb478cbed5efcae784d7bf4f2ff80;
     string internal constant TOOL = "../target/release/ticket-hash";
     string internal constant SET = "q8-k32-a12";
-    string internal constant RETRIEVAL = "r2";
     string internal constant STATE = "../target/phase-7/anvil-state.json";
     uint256 internal constant D = 0.01 ether;
     uint256 internal constant F = 0.0001 ether;
@@ -42,6 +44,7 @@ contract Phase7 is Script {
 
     function run() external {
         require(block.chainid == 31337, "local chains only");
+        string memory retrieval = vm.envOr("PHASE7_RETRIEVAL", string("r4"));
         bytes32 seed = keccak256("eth-blind-gas: phase 7 anvil key");
         string[] memory a = new string[](3);
         (a[0], a[1], a[2]) = ("key", SET, vm.toString(seed));
@@ -56,13 +59,13 @@ contract Phase7 is Script {
         (pm, chi) = host.deploy{value: 3 ether}(pk, start, start + 30 days, D, F, 1 ether);
 
         // The wallet: a one-time key kappa and rho, the message, and the
-        // ticket's leaves fetched by R2 off chain.
+        // ticket's leaves fetched off chain by the retrieval.
         uint256 kappaKey = uint256(keccak256("eth-blind-gas: phase 7 kappa")) >> 8;
         address kappa = vm.addr(kappaKey);
         bytes32 rho = keccak256("eth-blind-gas: phase 7 rho");
         bytes memory m = pm.message(1, kappa, rho, address(0), 0);
         string[] memory b = new string[](5);
-        (b[0], b[1], b[2], b[3], b[4]) = ("issue", SET, vm.toString(seed), RETRIEVAL, vm.toString(m));
+        (b[0], b[1], b[2], b[3], b[4]) = ("issue", SET, vm.toString(seed), retrieval, vm.toString(m));
         (bytes memory sigma, uint256 up, uint256 down) = abi.decode(tool(b), (bytes, uint256, uint256));
         bytes memory pay = abi.encodePacked(uint8(1), kappa, rho, sigma);
 
@@ -84,7 +87,7 @@ contract Phase7 is Script {
         vm.serializeBytes(s, "pk", pk);
         vm.serializeBytes(s, "pay", pay);
         vm.serializeString(s, "set", SET);
-        vm.serializeString(s, "retrieval", RETRIEVAL);
+        vm.serializeString(s, "retrieval", retrieval);
         vm.serializeUint(s, "retrieval_up_bytes", up);
         string memory out = vm.serializeUint(s, "retrieval_down_bytes", down);
         vm.writeJson(out, STATE);

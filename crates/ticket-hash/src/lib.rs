@@ -15,6 +15,7 @@
 pub mod forge;
 pub mod fors;
 pub mod ot;
+pub mod pool;
 pub mod retrieve;
 pub mod vectors;
 pub mod view;

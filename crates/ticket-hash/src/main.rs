@@ -2,7 +2,8 @@
 //! `0x05` for Foundry's FFI.
 //!
 //! ```text
-//! ticket-hash measure [NAME ...]          R1, R2 and R4's table and PIR, per set
+//! ticket-hash measure [NAME ...]          R1 and R2, and the paths by PIR, per set
+//! ticket-hash r4 NAME [one]               R4 end to end, with Pool's PRF run by ext/r4
 //! ticket-hash view SESSIONS SEED [leak]   the issuer-view distinguisher
 //! ticket-hash forge TRIALS QUERIES SEED   q+1 tickets from q, at reduced parameters
 //! ticket-hash vectors                     check vectors for the contracts
@@ -12,14 +13,16 @@
 //! ```
 //!
 //! `NAME` is a set's name, such as `q8-k32-a12`, or `k-a-q` for any shape;
-//! `SEED` is a 32-byte hex word from which the key is derived; `R` is `r1`
-//! or `r2`; `M` is the message in hex.
+//! `SEED` is a 32-byte hex word from which the key is derived; `R` is `r1`,
+//! `r2` or `r4`; `M` is the message in hex. `r4` needs the driver `ext/r4`,
+//! built by `ext/setup.sh` or named by `POOL_R4`; `one` runs it with one PRF
+//! key for all trees instead of one per tree.
 
 use serde_json::{Value, json};
 use std::time::Instant;
 use std::{env, process::exit};
 use ticket_hash::fors::{H, Instance, encode_sigma, levels_from_leaves, verify};
-use ticket_hash::retrieve::{Cost, Layout, paths_pir, r1, r2, r4_pir, r4_table};
+use ticket_hash::retrieve::{Cost, Layout, paths_pir, r1, r2};
 use ticket_hash::{N, Params, SETS, keccak256, name};
 
 fn fail(msg: &str) -> ! {
@@ -105,14 +108,8 @@ fn cost_json(c: &Cost) -> Value {
     })
 }
 
-/// Pool's online cost per evaluation of a 128-bit output, at 128-bit
-/// security with $(n, p, q) = (482, 2^8, 2^{12})$: Davidson, Deo and
-/// Tremblay Thibault, ACM CCS 2025, ePrint 2025/1816, abstract and Table 3,
-/// read 2026-12-16. Quoted, not measured here.
-const POOL_ONLINE_BYTES: usize = 11_900;
-
 fn measure(p: Params) -> Value {
-    let m: Vec<u8> = (0..106u8).collect();
+    let m = fixed_message();
     let t0 = Instant::now();
     let inst = instance(p, b"phase-7 measure");
     let build_s = t0.elapsed().as_secs_f64();
@@ -132,12 +129,6 @@ fn measure(p: Params) -> Value {
     let r2_ok = sigma_from(&inst, &leaves, &m, &got2) == reference;
     eprintln!("{}: r1 and r2 done", name(&p));
 
-    let t4 = Instant::now();
-    let table = r4_table(&inst, &[4; 32]);
-    let table_s = t4.elapsed().as_secs_f64();
-    let l4 = Layout::best(entries, p.k as usize, 1.0);
-    let c4 = r4_pir(&inst, &table, &m, [5; 32], l4).unwrap_or_else(|| fail("r4"));
-    let oprf = p.k as usize * POOL_ONLINE_BYTES;
     let paths = paths_pir(&inst, &m, [6; 32]).unwrap_or_else(|| fail("paths"));
 
     json!({
@@ -157,25 +148,41 @@ fn measure(p: Params) -> Value {
         },
         "r1": {"leaves_verify": r1_ok, "cost": cost_json(&c1)},
         "r2": {"leaves_verify": r2_ok, "layout": {"rows": l2.rows, "cols": l2.cols, "per_col": l2.per_col}, "cost": cost_json(&c2)},
-        "r4": {
-            "table_issuer_s_per_key": table_s,
-            "prf": "keccak256 stands in for the oblivious PRF here; its cost is quoted below",
-            "oprf_quoted": {
-                "source": "Pool, Davidson, Deo and Tremblay Thibault, ACM CCS 2025, ePrint 2025/1816, abstract and Table 3, read 2026-12-16",
-                "online_bytes_per_evaluation": POOL_ONLINE_BYTES,
-                "evaluations_per_ticket": p.k,
-                "online_bytes_per_ticket": oprf,
-            },
-            "table_variant": {
-                "bytes_per_ticket": oprf,
-                "down_bytes_per_key": 2 * p.table_bytes(),
-                "parts_per_key": [{"part": "masked_table", "bytes": p.table_bytes()}, {"part": "leaf_hashes", "bytes": p.table_bytes()}],
-            },
-            "pir_variant": {
-                "layout": {"rows": l4.rows, "cols": l4.cols, "per_col": l4.per_col},
-                "bytes_per_ticket": c4.up + c4.down + oprf,
-                "cost_without_oprf": cost_json(&c4),
-            },
+    })
+}
+
+/// The message every measurement signs.
+fn fixed_message() -> Vec<u8> {
+    (0..106u8).collect()
+}
+
+fn pool_driver() -> std::path::PathBuf {
+    ticket_hash::pool::driver()
+        .unwrap_or_else(|| fail("no R4 driver: run ext/setup.sh, or set POOL_R4"))
+}
+
+fn r4_measure(p: Params, one: bool) -> Value {
+    let m = fixed_message();
+    let inst = instance(p, b"phase-7 measure");
+    let leaves = inst.leaf_hashes();
+    let layout = Layout::best(p.k as usize * p.t(), p.k as usize, 1.0);
+    let r = ticket_hash::pool::r4(&inst, &leaves, &m, &pool_driver(), one, [5; 32], layout)
+        .unwrap_or_else(|e| fail(&e));
+    let sigma = sigma_from(&inst, &leaves, &m, &r.got);
+    json!({
+        "set": name(&p),
+        "params": {"k": p.k, "a": p.a, "q": p.q, "t": p.t()},
+        "security_bits": p.security_bits(),
+        "table_bytes": p.table_bytes(),
+        "prf_keys": if one { "one" } else { "per-tree" },
+        "leaves_verify": true,
+        "sigma_verifies": verify(&inst.pk.encode(), &m, &sigma),
+        "sigma_equals_issuers": sigma == inst.sign(&m),
+        "driver": r.report,
+        "table_variant": cost_json(&r.table),
+        "pir_variant": {
+            "layout": {"rows": layout.rows, "cols": layout.cols, "per_col": layout.per_col},
+            "cost": cost_json(&r.pir),
         },
     })
 }
@@ -199,6 +206,10 @@ fn main() {
                 "{}",
                 serde_json::to_string_pretty(&json!({"sets": out})).unwrap()
             );
+        }
+        Some("r4") => {
+            let v = r4_measure(params(a(1)), args.get(2).is_some_and(|s| s == "one"));
+            println!("{}", serde_json::to_string_pretty(&v).unwrap());
         }
         Some("view") => {
             let v = ticket_hash::view::issuer_view(
@@ -235,16 +246,26 @@ fn main() {
             let leaves = inst.leaf_hashes();
             let mut seed = [0u8; 32];
             seed.copy_from_slice(&keccak256(&[b"purchase".as_slice(), &m].concat()));
-            let (got, cost, _) = match a(3) {
-                "r1" => r1(&inst, &leaves, &m, seed),
-                "r2" => r2(
-                    &inst,
-                    &leaves,
-                    &m,
-                    seed,
-                    Layout::best(p.k as usize * p.t(), p.k as usize, 1.0),
-                ),
-                _ => fail("the retrieval is r1 or r2"),
+            let layout = Layout::best(p.k as usize * p.t(), p.k as usize, 1.0);
+            let (got, cost) = match a(3) {
+                "r1" => r1(&inst, &leaves, &m, seed).map(|(g, c, _)| (g, c)),
+                "r2" => r2(&inst, &leaves, &m, seed, layout).map(|(g, c, _)| (g, c)),
+                // R4-table, one PRF key per tree (decisions/0026 on the
+                // branch plan): the bytes are the oblivious PRF's.
+                "r4" => {
+                    let r = ticket_hash::pool::r4(
+                        &inst,
+                        &leaves,
+                        &m,
+                        &pool_driver(),
+                        false,
+                        seed,
+                        layout,
+                    )
+                    .unwrap_or_else(|e| fail(&e));
+                    Some((r.got, r.table))
+                }
+                _ => fail("the retrieval is r1, r2 or r4"),
             }
             .unwrap_or_else(|| fail("the retrieval failed"));
             let sigma = sigma_from(&inst, &leaves, &m, &got);
@@ -253,6 +274,6 @@ fn main() {
             }
             println!("0x{}", hex::encode(abi(&[&sigma], &[cost.up, cost.down])));
         }
-        _ => fail("usage: ticket-hash measure|view|forge|vectors|key|sign|issue ..."),
+        _ => fail("usage: ticket-hash measure|r4|view|forge|vectors|key|sign|issue ..."),
     }
 }
