@@ -1,0 +1,180 @@
+{
+  "phase": 7,
+  "date": "2026-12-16",
+  "commit": "d16daf985543e4df547d93dbcf87633c4ed9bc8f64160258cbf47e634e199346",
+  "uncommitted_changes": false,
+  "command": "python3 contracts/measure7.py (runs: cd contracts && forge test --match-contract HashMeasureTest --isolate)",
+  "input": "one key per set from `ticket-hash key SET keccak256(\"eth-blind-gas: phase 7 gas key\")`; one key-mode ticket per set opened by the issuer (`ticket-hash sign`), since sigma is the same however the leaves were fetched; operations with verification and call gas limits of 100,000, preVerificationGas 50,000, postOp limit 80,000, maxFeePerGas 10 gwei",
+  "toolchain": {
+    "solc": "0.8.28 (foundry.toml: via_ir, optimizer_runs 1000000, evm_version prague)",
+    "forge": "forge Version: 1.7.1",
+    "anvil": "anvil Version: 1.7.1",
+    "rustc": "rustc 1.97.0 (2d8144b78 2026-07-07)",
+    "entry_point": "eth-infinitism/account-abstraction v0.9.0 b36a1ed52ae00da6f8a4c8d50181e2877e4fa410",
+    "machine": "4 threads, model name\t: Intel(R) Xeon(R) Processor @ 2.30GHz"
+  },
+  "output": {
+    "claim": "the 0x05 check fits ERC-7562's MAX_VERIFICATION_GAS of 500,000 and the frames payer's VERIFY budget at some parameter set with q >= 2^8",
+    "would_show_it_wrong": "at every parameter set with q >= 2^8, the check exceeds ERC-7562's MAX_VERIFICATION_GAS of 500,000, or the frames payer's VERIFY budget",
+    "verdict": "holds at q10-k16-a18, q12-k16-a20, q8-k16-a16",
+    "sets": {
+      "q10-k16-a18": {
+        "params": {
+          "a": 18,
+          "k": 16,
+          "q": 1024,
+          "t": 262144
+        },
+        "security_bits": 128.0,
+        "sigma_bytes": 5472,
+        "pay_bytes": 5525,
+        "check_execution_gas": 83240,
+        "check_keccak_calls": 307,
+        "validation_least_limit_key_mode": 146840,
+        "operation_actual_gas_tight_limit": 294903,
+        "paymaster_and_data_bytes": 5652,
+        "paymaster_and_data_calldata_gas": {
+          "eip_2028": 89040,
+          "eip_7623_floor": 222600
+        },
+        "check_fits_frames_draft_max_verify_gas_100000": true,
+        "validation_fits_erc7562_500000": true
+      },
+      "q10-k32-a14": {
+        "params": {
+          "a": 14,
+          "k": 32,
+          "q": 1024,
+          "t": 16384
+        },
+        "security_bits": 128.0,
+        "sigma_bytes": 8640,
+        "pay_bytes": 8693,
+        "check_execution_gas": 130710,
+        "check_keccak_calls": 483,
+        "validation_least_limit_key_mode": 194608,
+        "operation_actual_gas_tight_limit": 344264,
+        "paymaster_and_data_bytes": 8820,
+        "paymaster_and_data_calldata_gas": {
+          "eip_2028": 139704,
+          "eip_7623_floor": 349260
+        },
+        "check_fits_frames_draft_max_verify_gas_100000": false,
+        "validation_fits_erc7562_500000": true
+      },
+      "q12-k16-a20": {
+        "params": {
+          "a": 20,
+          "k": 16,
+          "q": 4096,
+          "t": 1048576
+        },
+        "security_bits": 128.0,
+        "sigma_bytes": 6048,
+        "pay_bytes": 6101,
+        "check_execution_gas": 91752,
+        "check_keccak_calls": 339,
+        "validation_least_limit_key_mode": 155406,
+        "operation_actual_gas_tight_limit": 303756,
+        "paymaster_and_data_bytes": 6228,
+        "paymaster_and_data_calldata_gas": {
+          "eip_2028": 98316,
+          "eip_7623_floor": 245790
+        },
+        "check_fits_frames_draft_max_verify_gas_100000": true,
+        "validation_fits_erc7562_500000": true
+      },
+      "q12-k32-a16": {
+        "params": {
+          "a": 16,
+          "k": 32,
+          "q": 4096,
+          "t": 65536
+        },
+        "security_bits": 128.0,
+        "sigma_bytes": 9792,
+        "pay_bytes": 9845,
+        "check_execution_gas": 147302,
+        "check_keccak_calls": 547,
+        "validation_least_limit_key_mode": 211326,
+        "operation_actual_gas_tight_limit": 361553,
+        "paymaster_and_data_bytes": 9972,
+        "paymaster_and_data_calldata_gas": {
+          "eip_2028": 157956,
+          "eip_7623_floor": 394890
+        },
+        "check_fits_frames_draft_max_verify_gas_100000": false,
+        "validation_fits_erc7562_500000": true
+      },
+      "q8-k16-a16": {
+        "params": {
+          "a": 16,
+          "k": 16,
+          "q": 256,
+          "t": 65536
+        },
+        "security_bits": 128.0,
+        "sigma_bytes": 4896,
+        "pay_bytes": 4949,
+        "check_execution_gas": 74588,
+        "check_keccak_calls": 274,
+        "validation_least_limit_key_mode": 138135,
+        "operation_actual_gas_tight_limit": 285911,
+        "paymaster_and_data_bytes": 5076,
+        "paymaster_and_data_calldata_gas": {
+          "eip_2028": 79932,
+          "eip_7623_floor": 199830
+        },
+        "check_fits_frames_draft_max_verify_gas_100000": true,
+        "validation_fits_erc7562_500000": true
+      },
+      "q8-k32-a12": {
+        "params": {
+          "a": 12,
+          "k": 32,
+          "q": 256,
+          "t": 4096
+        },
+        "security_bits": 128.0,
+        "sigma_bytes": 7488,
+        "pay_bytes": 7541,
+        "check_execution_gas": 114454,
+        "check_keccak_calls": 419,
+        "validation_least_limit_key_mode": 178264,
+        "operation_actual_gas_tight_limit": 327316,
+        "paymaster_and_data_bytes": 7668,
+        "paymaster_and_data_calldata_gas": {
+          "eip_2028": 121224,
+          "eip_7623_floor": 303060
+        },
+        "check_fits_frames_draft_max_verify_gas_100000": false,
+        "validation_fits_erc7562_500000": true
+      }
+    },
+    "beside": {
+      "scheme_0x01_bls": {
+        "source": "results/phase-2/gas.json",
+        "check_execution_gas": 122992,
+        "validation_least_limit_key_mode": 186329,
+        "pay_bytes": 181
+      },
+      "leansphincs": {
+        "source": "4w44h9jckz-boop/lean-sphincs at 164608f, README.md, read 2026-12-16",
+        "construction": "FORS k=16, a=10, hypertree h=18+5+5, WOTS+C v=36, w=16",
+        "signature_bytes": 5646,
+        "public_key_bytes": 36,
+        "evm_execution_gas_at_most": 82109,
+        "keccak_calls": 812,
+        "evm_calldata_gas_floor_as_stated": 390040,
+        "status_as_stated": "Under audit"
+      }
+    },
+    "notes": [
+      "execution gas is measured inside the call with gasleft() under forge test --isolate and excludes the transaction's intrinsic gas",
+      "the least limit is the least paymasterVerificationGasLimit for which the operation succeeds, found by bisection; it includes the first writes of the redemption counter and of kappa's spent record",
+      "the frames budget compared is the draft's MAX_VERIFY_GAS of 100,000 (docs/spec/05-route-frames.md, section 4) against the check alone: no 0x05 frames payer was built, and Phase 4's 0x01 prefix used 15,169 gas beyond its check (138,161 against 122,992)",
+      "the check is compiled Solidity with an inline-assembly loop, about 270 gas per keccak call; leanSPHINCS's generated verifier states about 101 gas per call (82,109 for 812), so a verifier built the same way would cost less here; that was not built",
+      "calldata gas is computed from the bytes of paymasterAndData: EIP-2028's 4 and 16 gas per zero and nonzero byte, and EIP-7623's floor of 10 gas per token, a zero byte being one token and a nonzero byte four"
+    ]
+  }
+}

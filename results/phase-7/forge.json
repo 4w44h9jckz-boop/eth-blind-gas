@@ -1,0 +1,50 @@
+{
+  "phase": 7,
+  "date": "2026-12-16",
+  "commit": "d16daf985543e4df547d93dbcf87633c4ed9bc8f64160258cbf47e634e199346",
+  "uncommitted_changes": false,
+  "command": "python3 contracts/measure7.py (runs: target/release/ticket-hash forge 400 100000 1)",
+  "input": "k = 2, a = 6, q = 4: 400 buyers, each with a fresh key, q purchases by R1 whose indices are distinct in every tree, then 100,000 fresh random messages each",
+  "toolchain": {
+    "solc": "0.8.28 (foundry.toml: via_ir, optimizer_runs 1000000, evm_version prague)",
+    "forge": "forge Version: 1.7.1",
+    "anvil": "anvil Version: 1.7.1",
+    "rustc": "rustc 1.97.0 (2d8144b78 2026-07-07)",
+    "entry_point": "eth-infinitism/account-abstraction v0.9.0 b36a1ed52ae00da6f8a4c8d50181e2877e4fa410",
+    "machine": "4 threads, model name\t: Intel(R) Xeon(R) Processor @ 2.30GHz"
+  },
+  "output": {
+    "claim": "a buyer holding q tickets of a key makes another verifying ticket from one digest query with probability at most (q/t)^k",
+    "would_show_it_wrong": "at reduced parameters a buyer with q purchases makes q+1 verifying tickets more often than the spec's bound allows",
+    "verdict": "holds",
+    "run": {
+      "bound_per_query": 0.00390625,
+      "claim": "a buyer holding q tickets of a key makes another verifying ticket from one digest query with probability at most (q/t)^k",
+      "every_buyer_held_q_leaves_per_tree": true,
+      "expected_landings_at_the_bound": 156250.0,
+      "landings": 156612,
+      "landings_that_verify": 156612,
+      "p_landings_at_least_this_many_at_the_bound": 0.17941690417144887,
+      "params": {
+        "a": 6,
+        "k": 2,
+        "q": 4,
+        "t": 64
+      },
+      "queries": 40000000,
+      "queries_per_trial": 100000,
+      "rate": 0.0039153,
+      "seed": 1,
+      "shown_wrong": false,
+      "strategy": "the buyer picks its q purchase messages so that their indices are distinct in every tree, buys them by R1, then hashes fresh random messages",
+      "threshold": "one-sided normal approximation to the binomial: p below 0.001, or a landing that does not verify",
+      "trials": 400,
+      "would_show_it_wrong": "at reduced parameters a buyer with q purchases makes q+1 verifying tickets more often than the spec's bound allows",
+      "z": 0.9175895310273436
+    },
+    "notes": [
+      "the bound per digest query is (q/t)^k = 1/256 here; the buyer's strategy reaches it exactly, so the landings are expected at the bound, not below it",
+      "every landing was turned into sigma and checked"
+    ]
+  }
+}

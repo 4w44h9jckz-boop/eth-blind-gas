@@ -50,6 +50,7 @@ lockfiles committed.
 | [commonware-cryptography](https://crates.io/crates/commonware-cryptography), with commonware-codec, commonware-math, commonware-parallel and commonware-utils | 2026.11.0 | BLS12-381 groups, hashing to G1, the key generation, threshold recovery | MIT OR Apache-2.0 |
 | [blst](https://crates.io/crates/blst) | 0.3.16 | uncompressed point decoding and subgroup checks under EIP-2537's rules, and `expand_message_xmd` | Apache-2.0 |
 | [k256](https://crates.io/crates/k256) | 0.13.4 | $\kappa$'s secp256k1 signatures, with RFC 6979 nonces | Apache-2.0 OR MIT |
+| [ml-kem](https://crates.io/crates/ml-kem) | 0.3.8 | ML-KEM-768 under Phase 7's oblivious transfer (`crates/ticket-hash/src/ot.rs`) | Apache-2.0 OR MIT |
 | [@noble/curves](https://www.npmjs.com/package/@noble/curves) | 2.5.0 | the TypeScript side's BLS12-381, hashing to G1 and secp256k1 | MIT |
 | [@noble/hashes](https://www.npmjs.com/package/@noble/hashes) | 2.5.0 | keccak256 and SHA-256 in TypeScript | MIT |
 | [eth-infinitism/account-abstraction](https://github.com/eth-infinitism/account-abstraction) | tag v0.9.0, commit `b36a1ed52ae00da6f8a4c8d50181e2877e4fa410` | read, not copied: `UserOperationLib.sol`, `Eip7702Support.sol` and `SimpleAccount.sol`, for the exact `userOpHash` (`docs/spec/06-route-4337.md`, section 2) | MIT for those files; EntryPoint GPL-3.0 |
@@ -101,3 +102,47 @@ lockfiles committed.
   2023-01-20.
 - Toni Wahrstaetter, "Gas Ticketing: A Backstage Pass to Ethereum Blocks",
   HackMD.
+
+## Added for Phase 7 (read 2026-12-16)
+
+Phase 7 explores a ticket checked by hashing alone
+(`docs/spec/10-hash-ticket.md`). The survey behind it, with every source it
+read, is `docs/notes/pq-blind-signatures.md`.
+
+| Repository | Commit read | What is used | Licence |
+| --- | --- | --- | --- |
+| [lean-sphincs](https://github.com/4w44h9jckz-boop/lean-sphincs) | `164608f` | the hashing of `0x05`: the tweakable hash, the compressed address and FORS's secrets and nodes (`evm/sphincs.py`); its README's sizes and gas, quoted beside `0x05`'s in `results/phase-7/gas.json`. The README says the code is under audit | MIT OR Apache-2.0 |
+| [ypir](https://github.com/menonsamir/ypir), with [spiral-rs](https://github.com/menonsamir/spiral-rs) at `6929441` as its lock file pins it | `a73e550` | R3, YPIR+SP: built here, not run; its figures are quoted from its paper | MIT |
+| [ot-pq-oprf](https://github.com/tremblaythibaultl/ot-pq-oprf), on [libOTe](https://github.com/osu-crypto/libOTe) at `e05696d` | `80e2e39` | R4's oblivious PRF, Pool: built here, not run; its figures are quoted from its paper | MIT |
+| [LegendreOPRF](https://github.com/2HashFramework/LegendreOPRF) | `6dd4c86` | read only: the alternative to Pool for R4 that aims at malicious security, not measured | MIT |
+
+| Source | Used for |
+| --- | --- |
+| [FIPS 205](https://csrc.nist.gov/pubs/fips/205/final), SLH-DSA, 2024 | FORS (section 8), the compressed address, and the first security category |
+| [EIP-8288](https://eips.ethereum.org/EIPS/eip-8288), Draft, `ethereum/EIPs` at `141441e` | `LEANSPHINCS_VERIFICATION_GAS` = 3,000 for its own fixed parameters, which a `0x05` key does not share |
+| [EIP-7623](https://eips.ethereum.org/EIPS/eip-7623), and [EIP-2028](https://eips.ethereum.org/EIPS/eip-2028) | the calldata gas of a `0x05` ticket |
+
+Papers:
+- Bernstein, Huelsing, Koelbl, Niederhagen, Rijneveld and Schwabe, "The
+  SPHINCS+ Signature Framework", ACM CCS 2019. FORS.
+- Naor and Pinkas, "Computationally Secure Oblivious Transfer", Journal of
+  Cryptology 18(1), 2005. The masks of R1 to R3.
+- Masny and Rindal, "Endemic Oblivious Transfer", ACM CCS 2019, ePrint
+  2019/706. The oblivious transfer of R1 to R3.
+- Menon and Wu, "YPIR: High-Throughput Single-Server PIR with Silent
+  Preprocessing", USENIX Security 2024, ePrint 2024/270, read 2026-12-16
+  from its ePrint mirror at opencryptology.org. R3's figures, its Table 7.
+- Davidson, Deo and Tremblay Thibault, the Pool oblivious PRF, ACM CCS 2025,
+  ePrint 2025/1816. R4's figures.
+- Peikert, Vaikuntanathan and Waters, "A Framework for Efficient and
+  Composable Oblivious Transfer", CRYPTO 2008. A statistically
+  receiver-private transfer.
+- Chor, Goldreich, Kushilevitz and Sudan, "Private Information Retrieval",
+  Journal of the ACM 45(6), 1998. Why a single-server PIR cannot hide a
+  query statistically for less than the whole table.
+- Boneh, Buenz, D., Litchev and Nazirkhanova, PRAWNS, ePrint 2026/2142. A
+  threshold FORS.
+- Esgin, Katz, Steinfeld, Tairi and Wang, T-LeOPaRd, ePrint 2026/3292. A
+  lattice threshold oblivious PRF, read at abstract level.
+- Kondi and Kumar, ePrint 2026/2194. Limits on distributed key generation
+  and signing for hash-based schemes.

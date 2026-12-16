@@ -4,7 +4,9 @@ This write-up covers Phases 1 to 5, as of 2026-12-16; Phase 6 is this
 document and the two notes in `docs/notes/`. Nothing has been deployed to a
 public network. Every number below names the file under `results/` that
 holds it, and each of those files names the commit, command and input it
-came from. The specification is `docs/spec/`, version 5.
+came from. The specification is `docs/spec/`, version 5. Phase 7, an
+exploration made afterwards, is not covered here: a ticket checked by
+hashing alone, in `docs/spec/10-hash-ticket.md` and `results/phase-7/`.
 
 ## 1. The problem
 
@@ -184,7 +186,9 @@ tickets.
   forge, but a forgery takes at most a key's pot and, once shown, burns the
   bond.
 - BLS is not post-quantum for unforgeability. Blindness is perfect, so past
-  purchases stay unlinkable.
+  purchases stay unlinkable. Phase 7 explored a ticket checked by hashing
+  alone; its blindness is computational, so it is not listable
+  (`docs/spec/10-hash-ticket.md`, section 7).
 - A committee that hands its key on can still sign with its old shares
   unless its members erase them, and nothing enforces erasure.
 

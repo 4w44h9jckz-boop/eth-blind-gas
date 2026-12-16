@@ -1,0 +1,1119 @@
+{
+  "phase": 7,
+  "date": "2026-12-16",
+  "commit": "d16daf985543e4df547d93dbcf87633c4ed9bc8f64160258cbf47e634e199346",
+  "uncommitted_changes": false,
+  "command": "python3 contracts/measure7.py (runs: target/release/ticket-hash measure)",
+  "input": "the six sets of crates/ticket-hash SETS; one key per set from the seed \"phase-7 measure\"; one purchase per retrieval on a fixed 106-byte message; SimplePIR layouts that minimise hint plus k queries and answers",
+  "toolchain": {
+    "solc": "0.8.28 (foundry.toml: via_ir, optimizer_runs 1000000, evm_version prague)",
+    "forge": "forge Version: 1.7.1",
+    "anvil": "anvil Version: 1.7.1",
+    "rustc": "rustc 1.97.0 (2d8144b78 2026-07-07)",
+    "entry_point": "eth-infinitism/account-abstraction v0.9.0 b36a1ed52ae00da6f8a4c8d50181e2877e4fa410",
+    "machine": "4 threads, model name\t: Intel(R) Xeon(R) Processor @ 2.30GHz"
+  },
+  "output": {
+    "claim": "at least one of R2 to R4 moves fewer bytes per ticket than R1 at some parameter set measured",
+    "would_show_it_wrong": "none of R2 to R4 moves fewer bytes per ticket than R1, at any parameter set measured",
+    "verdict": "holds: R2, measured end to end, moves fewer bytes per ticket than R1 at every set",
+    "fewer_than_r1_per_ticket": {
+      "q8-k32-a12": [
+        "r2",
+        "r4_table",
+        "r4_pir"
+      ],
+      "q8-k16-a16": [
+        "r2",
+        "r3",
+        "r4_table",
+        "r4_pir"
+      ],
+      "q10-k32-a14": [
+        "r2",
+        "r4_table",
+        "r4_pir"
+      ],
+      "q10-k16-a18": [
+        "r2",
+        "r3",
+        "r4_table",
+        "r4_pir"
+      ],
+      "q12-k32-a16": [
+        "r2",
+        "r3",
+        "r4_table",
+        "r4_pir"
+      ],
+      "q12-k16-a20": [
+        "r2",
+        "r3",
+        "r4_table",
+        "r4_pir"
+      ]
+    },
+    "sets": {
+      "q8-k32-a12": {
+        "security_bits": 128.0,
+        "table_bytes": 2359296,
+        "sigma_bytes": 7488,
+        "build_key_s": 0.025740931,
+        "r1": {
+          "buyer_s_per_ticket": 0.017202469,
+          "bytes_per_ticket": 4091904,
+          "down_bytes_per_key": 2359296,
+          "down_bytes_per_ticket": 3194880,
+          "issuer_s_per_key": 0.0,
+          "issuer_s_per_ticket": 0.0435218,
+          "parts": [
+            {
+              "bytes": 897024,
+              "part": "ot_up"
+            },
+            {
+              "bytes": 835584,
+              "part": "ot_down"
+            },
+            {
+              "bytes": 2359296,
+              "part": "table_down"
+            },
+            {
+              "bytes": 2359296,
+              "part": "leaf_hashes_per_key"
+            }
+          ],
+          "round_trips_per_ticket": 1,
+          "up_bytes_per_ticket": 897024,
+          "measured": true,
+          "post_quantum": "yes (OT, masks)"
+        },
+        "r2": {
+          "buyer_s_per_ticket": 0.218222413,
+          "bytes_per_ticket": 3991680,
+          "down_bytes_per_key": 2359296,
+          "down_bytes_per_ticket": 1976064,
+          "issuer_s_per_key": 0.0,
+          "issuer_s_per_ticket": 0.228805814,
+          "parts": [
+            {
+              "bytes": 897024,
+              "part": "ot_up"
+            },
+            {
+              "bytes": 1118592,
+              "part": "pir_queries_up"
+            },
+            {
+              "bytes": 835584,
+              "part": "ot_down"
+            },
+            {
+              "bytes": 1105920,
+              "part": "pir_hint_down"
+            },
+            {
+              "bytes": 34560,
+              "part": "pir_answers_down"
+            },
+            {
+              "bytes": 2359296,
+              "part": "leaf_hashes_per_key"
+            }
+          ],
+          "round_trips_per_ticket": 1,
+          "up_bytes_per_ticket": 2015616,
+          "measured": true,
+          "layout": {
+            "cols": 8739,
+            "per_col": 15,
+            "rows": 270
+          },
+          "post_quantum": "yes (OT, masks, SimplePIR)"
+        },
+        "r3": {
+          "measured": false,
+          "how": "R1's oblivious transfers (measured), then k records fetched by YPIR+SP at the sizes its paper states for its smallest database, 1 GB; the tables here are 2.4 to 302 MB and the paper states no sizes for them",
+          "up_bytes_per_ticket": 22849024,
+          "down_bytes_per_ticket": 4675584,
+          "bytes_per_ticket": 27524608,
+          "down_bytes_per_key": 2359296,
+          "issuer_s_per_ticket_modelled": 13.317,
+          "round_trips_per_ticket": 1,
+          "post_quantum": "yes (OT, masks, YPIR)"
+        },
+        "r4_table": {
+          "measured": "the table's construction is; the OPRF's bytes are Pool's as quoted",
+          "bytes_per_ticket": 380800,
+          "down_bytes_per_key": 4718592,
+          "issuer_s_per_key_table": 0.011356864,
+          "round_trips_per_ticket": 1,
+          "post_quantum": "yes (Pool, masks), against a semi-honest buyer only"
+        },
+        "r4_pir": {
+          "measured": "the PIR part is; the OPRF's bytes are Pool's as quoted",
+          "bytes_per_ticket": 1533952,
+          "cost_without_oprf": {
+            "buyer_s_per_ticket": 0.100909365,
+            "bytes_per_ticket": 1153152,
+            "down_bytes_per_key": 3465216,
+            "down_bytes_per_ticket": 34560,
+            "issuer_s_per_key": 0.158090923,
+            "issuer_s_per_ticket": 0.010736638,
+            "parts": [
+              {
+                "bytes": 1118592,
+                "part": "pir_queries_up"
+              },
+              {
+                "bytes": 34560,
+                "part": "pir_answers_down"
+              },
+              {
+                "bytes": 1105920,
+                "part": "pir_hint_per_key"
+              },
+              {
+                "bytes": 2359296,
+                "part": "leaf_hashes_per_key"
+              }
+            ],
+            "round_trips_per_ticket": 1,
+            "up_bytes_per_ticket": 1118592
+          },
+          "layout": {
+            "cols": 8739,
+            "per_col": 15,
+            "rows": 270
+          },
+          "round_trips_per_ticket": 1,
+          "post_quantum": "yes (Pool, masks, SimplePIR), against a semi-honest buyer only"
+        },
+        "paths": {
+          "bulk": {
+            "down_bytes_per_key": 2359296,
+            "how": "every leaf hash, downloaded once per key; the buyer rebuilds each tree"
+          },
+          "pir": {
+            "cost": {
+              "buyer_s_per_ticket": 0.3268198709999999,
+              "bytes_per_ticket": 3841792,
+              "down_bytes_per_key": 3833856,
+              "down_bytes_per_ticket": 119808,
+              "issuer_s_per_key": 0.33484415100000003,
+              "issuer_s_per_ticket": 0.023981680000000002,
+              "parts": [
+                {
+                  "bytes": 3721984,
+                  "part": "path_queries_up"
+                },
+                {
+                  "bytes": 119808,
+                  "part": "path_answers_down"
+                },
+                {
+                  "bytes": 3833856,
+                  "part": "path_hints_per_key"
+                }
+              ],
+              "round_trips_per_ticket": 1,
+              "up_bytes_per_ticket": 3721984
+            },
+            "how": "SimplePIR on each height's nodes, a hint per height per key, k queries per height per ticket"
+          }
+        }
+      },
+      "q8-k16-a16": {
+        "security_bits": 128.0,
+        "table_bytes": 18874368,
+        "sigma_bytes": 4896,
+        "build_key_s": 0.188859212,
+        "r1": {
+          "buyer_s_per_ticket": 0.011792608,
+          "bytes_per_ticket": 20029440,
+          "down_bytes_per_key": 18874368,
+          "down_bytes_per_ticket": 19431424,
+          "issuer_s_per_key": 0.0,
+          "issuer_s_per_ticket": 0.29280611,
+          "parts": [
+            {
+              "bytes": 598016,
+              "part": "ot_up"
+            },
+            {
+              "bytes": 557056,
+              "part": "ot_down"
+            },
+            {
+              "bytes": 18874368,
+              "part": "table_down"
+            },
+            {
+              "bytes": 18874368,
+              "part": "leaf_hashes_per_key"
+            }
+          ],
+          "round_trips_per_ticket": 1,
+          "up_bytes_per_ticket": 598016,
+          "measured": true,
+          "post_quantum": "yes (OT, masks)"
+        },
+        "r2": {
+          "buyer_s_per_ticket": 0.495437707,
+          "bytes_per_ticket": 5638464,
+          "down_bytes_per_key": 18874368,
+          "down_bytes_per_ticket": 2803456,
+          "issuer_s_per_key": 0.0,
+          "issuer_s_per_ticket": 1.5708862959999998,
+          "parts": [
+            {
+              "bytes": 598016,
+              "part": "ot_up"
+            },
+            {
+              "bytes": 2236992,
+              "part": "pir_queries_up"
+            },
+            {
+              "bytes": 557056,
+              "part": "ot_down"
+            },
+            {
+              "bytes": 2211840,
+              "part": "pir_hint_down"
+            },
+            {
+              "bytes": 34560,
+              "part": "pir_answers_down"
+            },
+            {
+              "bytes": 18874368,
+              "part": "leaf_hashes_per_key"
+            }
+          ],
+          "round_trips_per_ticket": 1,
+          "up_bytes_per_ticket": 2835008,
+          "measured": true,
+          "layout": {
+            "cols": 34953,
+            "per_col": 30,
+            "rows": 540
+          },
+          "post_quantum": "yes (OT, masks, SimplePIR)"
+        },
+        "r3": {
+          "measured": false,
+          "how": "R1's oblivious transfers (measured), then k records fetched by YPIR+SP at the sizes its paper states for its smallest database, 1 GB; the tables here are 2.4 to 302 MB and the paper states no sizes for them",
+          "up_bytes_per_ticket": 11574016,
+          "down_bytes_per_ticket": 2477056,
+          "bytes_per_ticket": 14051072,
+          "down_bytes_per_key": 18874368,
+          "issuer_s_per_ticket_modelled": 6.94,
+          "round_trips_per_ticket": 1,
+          "post_quantum": "yes (OT, masks, YPIR)"
+        },
+        "r4_table": {
+          "measured": "the table's construction is; the OPRF's bytes are Pool's as quoted",
+          "bytes_per_ticket": 190400,
+          "down_bytes_per_key": 37748736,
+          "issuer_s_per_key_table": 0.1128714,
+          "round_trips_per_ticket": 1,
+          "post_quantum": "yes (Pool, masks), against a semi-honest buyer only"
+        },
+        "r4_pir": {
+          "measured": "the PIR part is; the OPRF's bytes are Pool's as quoted",
+          "bytes_per_ticket": 2461952,
+          "cost_without_oprf": {
+            "buyer_s_per_ticket": 0.505614103,
+            "bytes_per_ticket": 2271552,
+            "down_bytes_per_key": 21086208,
+            "down_bytes_per_ticket": 34560,
+            "issuer_s_per_key": 1.409442926,
+            "issuer_s_per_ticket": 0.039130822,
+            "parts": [
+              {
+                "bytes": 2236992,
+                "part": "pir_queries_up"
+              },
+              {
+                "bytes": 34560,
+                "part": "pir_answers_down"
+              },
+              {
+                "bytes": 2211840,
+                "part": "pir_hint_per_key"
+              },
+              {
+                "bytes": 18874368,
+                "part": "leaf_hashes_per_key"
+              }
+            ],
+            "round_trips_per_ticket": 1,
+            "up_bytes_per_ticket": 2236992
+          },
+          "layout": {
+            "cols": 34953,
+            "per_col": 30,
+            "rows": 540
+          },
+          "round_trips_per_ticket": 1,
+          "post_quantum": "yes (Pool, masks, SimplePIR), against a semi-honest buyer only"
+        },
+        "paths": {
+          "bulk": {
+            "down_bytes_per_key": 18874368,
+            "how": "every leaf hash, downloaded once per key; the buyer rebuilds each tree"
+          },
+          "pir": {
+            "cost": {
+              "buyer_s_per_ticket": 1.5765056680000002,
+              "bytes_per_ticket": 7609984,
+              "down_bytes_per_key": 7815168,
+              "down_bytes_per_ticket": 122112,
+              "issuer_s_per_key": 2.3694582210000004,
+              "issuer_s_per_ticket": 0.078858799,
+              "parts": [
+                {
+                  "bytes": 7487872,
+                  "part": "path_queries_up"
+                },
+                {
+                  "bytes": 122112,
+                  "part": "path_answers_down"
+                },
+                {
+                  "bytes": 7815168,
+                  "part": "path_hints_per_key"
+                }
+              ],
+              "round_trips_per_ticket": 1,
+              "up_bytes_per_ticket": 7487872
+            },
+            "how": "SimplePIR on each height's nodes, a hint per height per key, k queries per height per ticket"
+          }
+        }
+      },
+      "q10-k32-a14": {
+        "security_bits": 128.0,
+        "table_bytes": 9437184,
+        "sigma_bytes": 8640,
+        "build_key_s": 0.096839066,
+        "r1": {
+          "buyer_s_per_ticket": 0.01982913,
+          "bytes_per_ticket": 11458560,
+          "down_bytes_per_key": 9437184,
+          "down_bytes_per_ticket": 10412032,
+          "issuer_s_per_key": 0.0,
+          "issuer_s_per_ticket": 0.112941953,
+          "parts": [
+            {
+              "bytes": 1046528,
+              "part": "ot_up"
+            },
+            {
+              "bytes": 974848,
+              "part": "ot_down"
+            },
+            {
+              "bytes": 9437184,
+              "part": "table_down"
+            },
+            {
+              "bytes": 9437184,
+              "part": "leaf_hashes_per_key"
+            }
+          ],
+          "round_trips_per_ticket": 1,
+          "up_bytes_per_ticket": 1046528,
+          "measured": true,
+          "post_quantum": "yes (OT, masks)"
+        },
+        "r2": {
+          "buyer_s_per_ticket": 0.506457092,
+          "bytes_per_ticket": 6539392,
+          "down_bytes_per_key": 9437184,
+          "down_bytes_per_ticket": 3255808,
+          "issuer_s_per_key": 0.0,
+          "issuer_s_per_ticket": 0.681926304,
+          "parts": [
+            {
+              "bytes": 1046528,
+              "part": "ot_up"
+            },
+            {
+              "bytes": 2237056,
+              "part": "pir_queries_up"
+            },
+            {
+              "bytes": 974848,
+              "part": "ot_down"
+            },
+            {
+              "bytes": 2211840,
+              "part": "pir_hint_down"
+            },
+            {
+              "bytes": 69120,
+              "part": "pir_answers_down"
+            },
+            {
+              "bytes": 9437184,
+              "part": "leaf_hashes_per_key"
+            }
+          ],
+          "round_trips_per_ticket": 1,
+          "up_bytes_per_ticket": 3283584,
+          "measured": true,
+          "layout": {
+            "cols": 17477,
+            "per_col": 30,
+            "rows": 540
+          },
+          "post_quantum": "yes (OT, masks, SimplePIR)"
+        },
+        "r3": {
+          "measured": false,
+          "how": "R1's oblivious transfers (measured), then k records fetched by YPIR+SP at the sizes its paper states for its smallest database, 1 GB; the tables here are 2.4 to 302 MB and the paper states no sizes for them",
+          "up_bytes_per_ticket": 22998528,
+          "down_bytes_per_ticket": 4814848,
+          "bytes_per_ticket": 27813376,
+          "down_bytes_per_key": 9437184,
+          "issuer_s_per_ticket_modelled": 13.43,
+          "round_trips_per_ticket": 1,
+          "post_quantum": "yes (OT, masks, YPIR)"
+        },
+        "r4_table": {
+          "measured": "the table's construction is; the OPRF's bytes are Pool's as quoted",
+          "bytes_per_ticket": 380800,
+          "down_bytes_per_key": 18874368,
+          "issuer_s_per_key_table": 0.045109159,
+          "round_trips_per_ticket": 1,
+          "post_quantum": "yes (Pool, masks), against a semi-honest buyer only"
+        },
+        "r4_pir": {
+          "measured": "the PIR part is; the OPRF's bytes are Pool's as quoted",
+          "bytes_per_ticket": 2686976,
+          "cost_without_oprf": {
+            "buyer_s_per_ticket": 0.478415868,
+            "bytes_per_ticket": 2306176,
+            "down_bytes_per_key": 11649024,
+            "down_bytes_per_ticket": 69120,
+            "issuer_s_per_key": 0.555671922,
+            "issuer_s_per_ticket": 0.032857776,
+            "parts": [
+              {
+                "bytes": 2237056,
+                "part": "pir_queries_up"
+              },
+              {
+                "bytes": 69120,
+                "part": "pir_answers_down"
+              },
+              {
+                "bytes": 2211840,
+                "part": "pir_hint_per_key"
+              },
+              {
+                "bytes": 9437184,
+                "part": "leaf_hashes_per_key"
+              }
+            ],
+            "round_trips_per_ticket": 1,
+            "up_bytes_per_ticket": 2237056
+          },
+          "layout": {
+            "cols": 17477,
+            "per_col": 30,
+            "rows": 540
+          },
+          "round_trips_per_ticket": 1,
+          "post_quantum": "yes (Pool, masks, SimplePIR), against a semi-honest buyer only"
+        },
+        "paths": {
+          "bulk": {
+            "down_bytes_per_key": 9437184,
+            "how": "every leaf hash, downloaded once per key; the buyer rebuilds each tree"
+          },
+          "pir": {
+            "cost": {
+              "buyer_s_per_ticket": 1.1198290300000002,
+              "bytes_per_ticket": 7794304,
+              "down_bytes_per_key": 7593984,
+              "down_bytes_per_ticket": 237312,
+              "issuer_s_per_key": 1.1026211670000001,
+              "issuer_s_per_ticket": 0.061276187,
+              "parts": [
+                {
+                  "bytes": 7556992,
+                  "part": "path_queries_up"
+                },
+                {
+                  "bytes": 237312,
+                  "part": "path_answers_down"
+                },
+                {
+                  "bytes": 7593984,
+                  "part": "path_hints_per_key"
+                }
+              ],
+              "round_trips_per_ticket": 1,
+              "up_bytes_per_ticket": 7556992
+            },
+            "how": "SimplePIR on each height's nodes, a hint per height per key, k queries per height per ticket"
+          }
+        }
+      },
+      "q10-k16-a18": {
+        "security_bits": 128.0,
+        "table_bytes": 75497472,
+        "sigma_bytes": 5472,
+        "build_key_s": 0.808355212,
+        "r1": {
+          "buyer_s_per_ticket": 0.012596909,
+          "bytes_per_ticket": 76796928,
+          "down_bytes_per_key": 75497472,
+          "down_bytes_per_ticket": 76124160,
+          "issuer_s_per_key": 0.0,
+          "issuer_s_per_ticket": 1.098243351,
+          "parts": [
+            {
+              "bytes": 672768,
+              "part": "ot_up"
+            },
+            {
+              "bytes": 626688,
+              "part": "ot_down"
+            },
+            {
+              "bytes": 75497472,
+              "part": "table_down"
+            },
+            {
+              "bytes": 75497472,
+              "part": "leaf_hashes_per_key"
+            }
+          ],
+          "round_trips_per_ticket": 1,
+          "up_bytes_per_ticket": 672768,
+          "measured": true,
+          "post_quantum": "yes (OT, masks)"
+        },
+        "r2": {
+          "buyer_s_per_ticket": 0.928487828,
+          "bytes_per_ticket": 10266240,
+          "down_bytes_per_key": 75497472,
+          "down_bytes_per_ticket": 5119488,
+          "issuer_s_per_key": 0.0,
+          "issuer_s_per_ticket": 5.310625735,
+          "parts": [
+            {
+              "bytes": 672768,
+              "part": "ot_up"
+            },
+            {
+              "bytes": 4473984,
+              "part": "pir_queries_up"
+            },
+            {
+              "bytes": 626688,
+              "part": "ot_down"
+            },
+            {
+              "bytes": 4423680,
+              "part": "pir_hint_down"
+            },
+            {
+              "bytes": 69120,
+              "part": "pir_answers_down"
+            },
+            {
+              "bytes": 75497472,
+              "part": "leaf_hashes_per_key"
+            }
+          ],
+          "round_trips_per_ticket": 1,
+          "up_bytes_per_ticket": 5146752,
+          "measured": true,
+          "layout": {
+            "cols": 69906,
+            "per_col": 60,
+            "rows": 1080
+          },
+          "post_quantum": "yes (OT, masks, SimplePIR)"
+        },
+        "r3": {
+          "measured": false,
+          "how": "R1's oblivious transfers (measured), then k records fetched by YPIR+SP at the sizes its paper states for its smallest database, 1 GB; the tables here are 2.4 to 302 MB and the paper states no sizes for them",
+          "up_bytes_per_ticket": 11648768,
+          "down_bytes_per_ticket": 2546688,
+          "bytes_per_ticket": 14195456,
+          "down_bytes_per_key": 75497472,
+          "issuer_s_per_ticket_modelled": 7.838,
+          "round_trips_per_ticket": 1,
+          "post_quantum": "yes (OT, masks, YPIR)"
+        },
+        "r4_table": {
+          "measured": "the table's construction is; the OPRF's bytes are Pool's as quoted",
+          "bytes_per_ticket": 190400,
+          "down_bytes_per_key": 150994944,
+          "issuer_s_per_key_table": 0.371391735,
+          "round_trips_per_ticket": 1,
+          "post_quantum": "yes (Pool, masks), against a semi-honest buyer only"
+        },
+        "r4_pir": {
+          "measured": "the PIR part is; the OPRF's bytes are Pool's as quoted",
+          "bytes_per_ticket": 4733504,
+          "cost_without_oprf": {
+            "buyer_s_per_ticket": 0.984822219,
+            "bytes_per_ticket": 4543104,
+            "down_bytes_per_key": 79921152,
+            "down_bytes_per_ticket": 69120,
+            "issuer_s_per_key": 4.690332783,
+            "issuer_s_per_ticket": 0.128664583,
+            "parts": [
+              {
+                "bytes": 4473984,
+                "part": "pir_queries_up"
+              },
+              {
+                "bytes": 69120,
+                "part": "pir_answers_down"
+              },
+              {
+                "bytes": 4423680,
+                "part": "pir_hint_per_key"
+              },
+              {
+                "bytes": 75497472,
+                "part": "leaf_hashes_per_key"
+              }
+            ],
+            "round_trips_per_ticket": 1,
+            "up_bytes_per_ticket": 4473984
+          },
+          "layout": {
+            "cols": 69906,
+            "per_col": 60,
+            "rows": 1080
+          },
+          "round_trips_per_ticket": 1,
+          "post_quantum": "yes (Pool, masks, SimplePIR), against a semi-honest buyer only"
+        },
+        "paths": {
+          "bulk": {
+            "down_bytes_per_key": 75497472,
+            "how": "every leaf hash, downloaded once per key; the buyer rebuilds each tree"
+          },
+          "pir": {
+            "cost": {
+              "buyer_s_per_ticket": 3.077920480999999,
+              "bytes_per_ticket": 15397184,
+              "down_bytes_per_key": 15335424,
+              "down_bytes_per_ticket": 239616,
+              "issuer_s_per_key": 7.8253408669999995,
+              "issuer_s_per_ticket": 0.24903851700000001,
+              "parts": [
+                {
+                  "bytes": 15157568,
+                  "part": "path_queries_up"
+                },
+                {
+                  "bytes": 239616,
+                  "part": "path_answers_down"
+                },
+                {
+                  "bytes": 15335424,
+                  "part": "path_hints_per_key"
+                }
+              ],
+              "round_trips_per_ticket": 1,
+              "up_bytes_per_ticket": 15157568
+            },
+            "how": "SimplePIR on each height's nodes, a hint per height per key, k queries per height per ticket"
+          }
+        }
+      },
+      "q12-k32-a16": {
+        "security_bits": 128.0,
+        "table_bytes": 37748736,
+        "sigma_bytes": 9792,
+        "build_key_s": 0.398889145,
+        "r1": {
+          "buyer_s_per_ticket": 0.023619722000000003,
+          "bytes_per_ticket": 40058880,
+          "down_bytes_per_key": 37748736,
+          "down_bytes_per_ticket": 38862848,
+          "issuer_s_per_key": 0.0,
+          "issuer_s_per_ticket": 0.562603022,
+          "parts": [
+            {
+              "bytes": 1196032,
+              "part": "ot_up"
+            },
+            {
+              "bytes": 1114112,
+              "part": "ot_down"
+            },
+            {
+              "bytes": 37748736,
+              "part": "table_down"
+            },
+            {
+              "bytes": 37748736,
+              "part": "leaf_hashes_per_key"
+            }
+          ],
+          "round_trips_per_ticket": 1,
+          "up_bytes_per_ticket": 1196032,
+          "measured": true,
+          "post_quantum": "yes (OT, masks)"
+        },
+        "r2": {
+          "buyer_s_per_ticket": 1.028858818,
+          "bytes_per_ticket": 11345792,
+          "down_bytes_per_key": 37748736,
+          "down_bytes_per_ticket": 5600000,
+          "issuer_s_per_key": 0.0,
+          "issuer_s_per_ticket": 2.730853522,
+          "parts": [
+            {
+              "bytes": 1196032,
+              "part": "ot_up"
+            },
+            {
+              "bytes": 4549760,
+              "part": "pir_queries_up"
+            },
+            {
+              "bytes": 1114112,
+              "part": "ot_down"
+            },
+            {
+              "bytes": 4349952,
+              "part": "pir_hint_down"
+            },
+            {
+              "bytes": 135936,
+              "part": "pir_answers_down"
+            },
+            {
+              "bytes": 37748736,
+              "part": "leaf_hashes_per_key"
+            }
+          ],
+          "round_trips_per_ticket": 1,
+          "up_bytes_per_ticket": 5745792,
+          "measured": true,
+          "layout": {
+            "cols": 35545,
+            "per_col": 59,
+            "rows": 1062
+          },
+          "post_quantum": "yes (OT, masks, SimplePIR)"
+        },
+        "r3": {
+          "measured": false,
+          "how": "R1's oblivious transfers (measured), then k records fetched by YPIR+SP at the sizes its paper states for its smallest database, 1 GB; the tables here are 2.4 to 302 MB and the paper states no sizes for them",
+          "up_bytes_per_ticket": 23148032,
+          "down_bytes_per_ticket": 4954112,
+          "bytes_per_ticket": 28102144,
+          "down_bytes_per_key": 37748736,
+          "issuer_s_per_ticket_modelled": 13.879,
+          "round_trips_per_ticket": 1,
+          "post_quantum": "yes (OT, masks, YPIR)"
+        },
+        "r4_table": {
+          "measured": "the table's construction is; the OPRF's bytes are Pool's as quoted",
+          "bytes_per_ticket": 380800,
+          "down_bytes_per_key": 75497472,
+          "issuer_s_per_key_table": 0.193024554,
+          "round_trips_per_ticket": 1,
+          "post_quantum": "yes (Pool, masks), against a semi-honest buyer only"
+        },
+        "r4_pir": {
+          "measured": "the PIR part is; the OPRF's bytes are Pool's as quoted",
+          "bytes_per_ticket": 5066496,
+          "cost_without_oprf": {
+            "buyer_s_per_ticket": 1.002289315,
+            "bytes_per_ticket": 4685696,
+            "down_bytes_per_key": 42098688,
+            "down_bytes_per_ticket": 135936,
+            "issuer_s_per_key": 1.926166732,
+            "issuer_s_per_ticket": 0.111001787,
+            "parts": [
+              {
+                "bytes": 4549760,
+                "part": "pir_queries_up"
+              },
+              {
+                "bytes": 135936,
+                "part": "pir_answers_down"
+              },
+              {
+                "bytes": 4349952,
+                "part": "pir_hint_per_key"
+              },
+              {
+                "bytes": 37748736,
+                "part": "leaf_hashes_per_key"
+              }
+            ],
+            "round_trips_per_ticket": 1,
+            "up_bytes_per_ticket": 4549760
+          },
+          "layout": {
+            "cols": 35545,
+            "per_col": 59,
+            "rows": 1062
+          },
+          "round_trips_per_ticket": 1,
+          "post_quantum": "yes (Pool, masks, SimplePIR), against a semi-honest buyer only"
+        },
+        "paths": {
+          "bulk": {
+            "down_bytes_per_key": 37748736,
+            "how": "every leaf hash, downloaded once per key; the buyer rebuilds each tree"
+          },
+          "pir": {
+            "cost": {
+              "buyer_s_per_ticket": 3.0650096559999995,
+              "bytes_per_ticket": 15772544,
+              "down_bytes_per_key": 15040512,
+              "down_bytes_per_ticket": 470016,
+              "issuer_s_per_key": 4.198247492,
+              "issuer_s_per_ticket": 0.249758716,
+              "parts": [
+                {
+                  "bytes": 15302528,
+                  "part": "path_queries_up"
+                },
+                {
+                  "bytes": 470016,
+                  "part": "path_answers_down"
+                },
+                {
+                  "bytes": 15040512,
+                  "part": "path_hints_per_key"
+                }
+              ],
+              "round_trips_per_ticket": 1,
+              "up_bytes_per_ticket": 15302528
+            },
+            "how": "SimplePIR on each height's nodes, a hint per height per key, k queries per height per ticket"
+          }
+        }
+      },
+      "q12-k16-a20": {
+        "security_bits": 128.0,
+        "table_bytes": 301989888,
+        "sigma_bytes": 6048,
+        "build_key_s": 3.40916417,
+        "r1": {
+          "buyer_s_per_ticket": 0.014794867,
+          "bytes_per_ticket": 303433728,
+          "down_bytes_per_key": 301989888,
+          "down_bytes_per_ticket": 302686208,
+          "issuer_s_per_key": 0.0,
+          "issuer_s_per_ticket": 4.665671605,
+          "parts": [
+            {
+              "bytes": 747520,
+              "part": "ot_up"
+            },
+            {
+              "bytes": 696320,
+              "part": "ot_down"
+            },
+            {
+              "bytes": 301989888,
+              "part": "table_down"
+            },
+            {
+              "bytes": 301989888,
+              "part": "leaf_hashes_per_key"
+            }
+          ],
+          "round_trips_per_ticket": 1,
+          "up_bytes_per_ticket": 747520,
+          "measured": true,
+          "post_quantum": "yes (OT, masks)"
+        },
+        "r2": {
+          "buyer_s_per_ticket": 2.120717651,
+          "bytes_per_ticket": 19398976,
+          "down_bytes_per_key": 301989888,
+          "down_bytes_per_ticket": 9232640,
+          "issuer_s_per_key": 0.0,
+          "issuer_s_per_ticket": 25.44861041,
+          "parts": [
+            {
+              "bytes": 747520,
+              "part": "ot_up"
+            },
+            {
+              "bytes": 9418816,
+              "part": "pir_queries_up"
+            },
+            {
+              "bytes": 696320,
+              "part": "ot_down"
+            },
+            {
+              "bytes": 8404992,
+              "part": "pir_hint_down"
+            },
+            {
+              "bytes": 131328,
+              "part": "pir_answers_down"
+            },
+            {
+              "bytes": 301989888,
+              "part": "leaf_hashes_per_key"
+            }
+          ],
+          "round_trips_per_ticket": 1,
+          "up_bytes_per_ticket": 10166336,
+          "measured": true,
+          "layout": {
+            "cols": 147169,
+            "per_col": 114,
+            "rows": 2052
+          },
+          "post_quantum": "yes (OT, masks, SimplePIR)"
+        },
+        "r3": {
+          "measured": false,
+          "how": "R1's oblivious transfers (measured), then k records fetched by YPIR+SP at the sizes its paper states for its smallest database, 1 GB; the tables here are 2.4 to 302 MB and the paper states no sizes for them",
+          "up_bytes_per_ticket": 11723520,
+          "down_bytes_per_ticket": 2616320,
+          "bytes_per_ticket": 14339840,
+          "down_bytes_per_key": 301989888,
+          "issuer_s_per_ticket_modelled": 11.433,
+          "round_trips_per_ticket": 1,
+          "post_quantum": "yes (OT, masks, YPIR)"
+        },
+        "r4_table": {
+          "measured": "the table's construction is; the OPRF's bytes are Pool's as quoted",
+          "bytes_per_ticket": 190400,
+          "down_bytes_per_key": 603979776,
+          "issuer_s_per_key_table": 1.561487997,
+          "round_trips_per_ticket": 1,
+          "post_quantum": "yes (Pool, masks), against a semi-honest buyer only"
+        },
+        "r4_pir": {
+          "measured": "the PIR part is; the OPRF's bytes are Pool's as quoted",
+          "bytes_per_ticket": 9740544,
+          "cost_without_oprf": {
+            "buyer_s_per_ticket": 2.135076735,
+            "bytes_per_ticket": 9550144,
+            "down_bytes_per_key": 310394880,
+            "down_bytes_per_ticket": 131328,
+            "issuer_s_per_key": 15.655430903,
+            "issuer_s_per_ticket": 0.866622783,
+            "parts": [
+              {
+                "bytes": 9418816,
+                "part": "pir_queries_up"
+              },
+              {
+                "bytes": 131328,
+                "part": "pir_answers_down"
+              },
+              {
+                "bytes": 8404992,
+                "part": "pir_hint_per_key"
+              },
+              {
+                "bytes": 301989888,
+                "part": "leaf_hashes_per_key"
+              }
+            ],
+            "round_trips_per_ticket": 1,
+            "up_bytes_per_ticket": 9418816
+          },
+          "layout": {
+            "cols": 147169,
+            "per_col": 114,
+            "rows": 2052
+          },
+          "round_trips_per_ticket": 1,
+          "post_quantum": "yes (Pool, masks, SimplePIR), against a semi-honest buyer only"
+        },
+        "paths": {
+          "bulk": {
+            "down_bytes_per_key": 301989888,
+            "how": "every leaf hash, downloaded once per key; the buyer rebuilds each tree"
+          },
+          "pir": {
+            "cost": {
+              "buyer_s_per_ticket": 6.749367530000001,
+              "bytes_per_ticket": 31668736,
+              "down_bytes_per_key": 29712384,
+              "down_bytes_per_ticket": 464256,
+              "issuer_s_per_key": 34.77242171999998,
+              "issuer_s_per_ticket": 1.1230375660000003,
+              "parts": [
+                {
+                  "bytes": 31204480,
+                  "part": "path_queries_up"
+                },
+                {
+                  "bytes": 464256,
+                  "part": "path_answers_down"
+                },
+                {
+                  "bytes": 29712384,
+                  "part": "path_hints_per_key"
+                }
+              ],
+              "round_trips_per_ticket": 1,
+              "up_bytes_per_ticket": 31204480
+            },
+            "how": "SimplePIR on each height's nodes, a hint per height per key, k queries per height per ticket"
+          }
+        }
+      }
+    },
+    "post_quantum": {
+      "oblivious_transfer": "yes: Masny and Rindal's OT over ML-KEM-768 (module-LWE), endemic security in the random oracle model; written here, not audited",
+      "masks": "yes: keccak256",
+      "simplepir": "yes: LWE, n = 1024, q = 2^32 (crates/ticket-read)",
+      "ypir": "yes: LWE and RLWE",
+      "pool_oprf": "yes: LWR, with base OTs from Kyber (MR-Kyber in libOTe); semi-honest only",
+      "check": "yes: keccak256 alone",
+      "binding_of_a_ticket_to_an_operation": "no: kappa signs with ECDSA over secp256k1, unchanged from 0x01"
+    },
+    "quoted": {
+      "pool": {
+        "source": "Davidson, Deo and Tremblay Thibault, Pool, ACM CCS 2025, ePrint 2025/1816: abstract, Table 2 and Table 3, section 'Number of Rounds'; read 2026-12-16 from opencryptology.org/2025/1816.pdf",
+        "code": "github.com/tremblaythibaultl/ot-pq-oprf at 80e2e396e5fa883bd34f4b8262149f1a8d5108f0 (built here; its benchmark was not run: the run awaits the owner)",
+        "parameters": "lambda = 128, (n, p, q) = (482, 2^8, 2^12)",
+        "online_bytes_per_128_bit_evaluation": 11900,
+        "online_rounds": "two messages, client then server, once preprocessing is done",
+        "preprocessing_bytes_per_party_single_evaluation_silent_ot": "792 kB",
+        "preprocessing_bytes_per_party_2_13_evaluations_silent_ot": "813 kB client, 879 kB server",
+        "security": "semi-honest client and server; the paper's own statement. A client that deviates is not covered",
+        "post_quantum": "yes: LWR, with base OTs from Kyber (MR-Kyber in libOTe)"
+      },
+      "ypir": {
+        "source": "Menon and Wu, YPIR, USENIX Security 2024, ePrint 2024/270, Table 7 (YPIR+SP, 2^15 records of 32 KB, 1 GB); read 2026-12-16 from opencryptology.org/2024/270.pdf",
+        "code": "github.com/menonsamir/ypir at a73e550 with spiral-rs 6929441 (built here with nightly-2024-02-07 and -C target-cpu=native; its benchmark was not run: the run awaits the owner)",
+        "upload_bytes_per_record": 686000,
+        "download_bytes_per_record": 120000,
+        "server_ms_per_query": 415,
+        "preprocessing_mb_per_s": 63,
+        "hardware_as_stated": "AWS r6i.16xlarge",
+        "post_quantum": "yes: LWE and RLWE"
+      }
+    },
+    "notes": [
+      "bytes per ticket exclude what a buyer downloads once per key: the leaf hashes, the same size as the table, for every retrieval, and for R4 the public masked table or its hint",
+      "R1 and R2 recover every leaf and check it against the published leaf hash; the sigma they give equals the issuer's own",
+      "R3 is modelled, not measured: YPIR's benchmark was built at its pinned commit but not run",
+      "R4's table and PIR are measured with keccak256 standing in for the oblivious PRF; the OPRF's online bytes are Pool's as quoted, k evaluations per ticket, one per tree, each tree under its own PRF key so that the issuer can count evaluations per tree",
+      "Pool is secure against a semi-honest client only: a buyer that deviates could learn more of the PRF key than one output per evaluation, and so more leaves than it paid for",
+      "times are wall-clock on this machine's threads; the issuer's time includes the oblivious transfers, the masking and, for R2, the hint and the answers"
+    ]
+  }
+}

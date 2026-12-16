@@ -1,0 +1,87 @@
+{
+  "phase": 7,
+  "date": "2026-12-16",
+  "commit": "d16daf985543e4df547d93dbcf87633c4ed9bc8f64160258cbf47e634e199346",
+  "uncommitted_changes": false,
+  "command": "python3 contracts/measure7.py (runs: target/release/ticket-hash view 5000 1, and view 1000 2 leak as the control)",
+  "input": "k = 4, a = 8, q = 16; two fixed messages whose indices differ in every tree and in every bit of tree 0's index; 5,000 sessions for each; the family of tests and its threshold are Phase 1's",
+  "toolchain": {
+    "solc": "0.8.28 (foundry.toml: via_ir, optimizer_runs 1000000, evm_version prague)",
+    "forge": "forge Version: 1.7.1",
+    "anvil": "anvil Version: 1.7.1",
+    "rustc": "rustc 1.97.0 (2d8144b78 2026-07-07)",
+    "entry_point": "eth-infinitism/account-abstraction v0.9.0 b36a1ed52ae00da6f8a4c8d50181e2877e4fa410",
+    "machine": "4 threads, model name\t: Intel(R) Xeon(R) Processor @ 2.30GHz"
+  },
+  "output": {
+    "claim": "the issuer's view of a session does not depend on the message or on the leaves chosen",
+    "would_show_it_wrong": "the issuer's view of a session depends on the message or on the leaves chosen",
+    "verdict": "not told apart",
+    "run": {
+      "bonferroni_p": 0.303549479155791,
+      "claim": "the issuer's view of a session does not depend on the message or on the leaves chosen",
+      "family_size": 168,
+      "layout": {
+        "cols": 1024,
+        "per_col": 1,
+        "rows": 18
+      },
+      "messages": "two fixed messages whose indices differ in every tree and in every bit of tree 0's index",
+      "negative_control": "no",
+      "params": {
+        "a": 8,
+        "k": 4,
+        "q": 16
+      },
+      "retrieval": "R2: the buyer's oblivious transfer messages and SimplePIR queries, which include everything R1's buyer sends",
+      "same_length": true,
+      "seed": 1,
+      "sessions_per_message": 5000,
+      "smallest_p": 0.0018068421378320892,
+      "statistics": {
+        "min_p_ot_ks_first_coefficient_tree0": 0.024499705665284865,
+        "min_p_ot_low_bits_tree0": 0.0018068421378320892,
+        "min_p_pir_selected_columns": 0.04769451395129731
+      },
+      "threshold": "the smallest p-value times the family size below 0.001 (Bonferroni), the family of Phase 1",
+      "told_apart": false,
+      "would_show_it_wrong": "the issuer's view of a session depends on the message or on the leaves chosen"
+    },
+    "control": {
+      "bonferroni_p": 0.0,
+      "claim": "the issuer's view of a session does not depend on the message or on the leaves chosen",
+      "family_size": 168,
+      "layout": {
+        "cols": 1024,
+        "per_col": 1,
+        "rows": 18
+      },
+      "messages": "two fixed messages whose indices differ in every tree and in every bit of tree 0's index",
+      "negative_control": "yes: the queries are sent without SimplePIR's mask, and the family must tell them apart",
+      "params": {
+        "a": 8,
+        "k": 4,
+        "q": 16
+      },
+      "retrieval": "R2: the buyer's oblivious transfer messages and SimplePIR queries, which include everything R1's buyer sends",
+      "same_length": true,
+      "seed": 2,
+      "sessions_per_message": 1000,
+      "smallest_p": 0.0,
+      "statistics": {
+        "min_p_ot_ks_first_coefficient_tree0": 0.021361814881110282,
+        "min_p_ot_low_bits_tree0": 0.020002704063038137,
+        "min_p_pir_selected_columns": 0.0
+      },
+      "threshold": "the smallest p-value times the family size below 0.001 (Bonferroni), the family of Phase 1",
+      "told_apart": true,
+      "would_show_it_wrong": "the issuer's view of a session depends on the message or on the leaves chosen"
+    },
+    "control_told_apart": true,
+    "notes": [
+      "the view is everything the buyer sends in R2: its oblivious transfer messages and its PIR queries, which include all R1's buyer sends",
+      "the control sends the PIR queries without SimplePIR's mask, and the same family tells it apart",
+      "a test like this can only show a gross dependence; the argument is in docs/spec/10-hash-ticket.md, section 5"
+    ]
+  }
+}

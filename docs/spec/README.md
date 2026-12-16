@@ -1,6 +1,6 @@
 # Specification draft
 
-Version 5, Phase 5. The byte layouts of the message, $\chi$, the encodings,
+Version 6, Phase 7. The byte layouts of the message, $\chi$, the encodings,
 the hash to G1, the wallet's derivation, batch verification and the ERC-4337
 binding are fixed by the vectors in `vectors/`, which the Rust and TypeScript
 implementations agree on and the contracts in `contracts/` play. The issuer
@@ -13,10 +13,23 @@ with the frames profile, and the run's transactions are kept as fixtures in
 `vectors/frames-run.json` (`results/phase-4/`). A committee's daemon answers
 one key on both routes through two reshares, and a read server takes tickets
 of the same key; the run's tickets and evidence are kept in
-`vectors/phase5-run.json` (`results/phase-5/`). Everything else is still a
-proposal.
+`vectors/phase5-run.json` (`results/phase-5/`). Phase 7 explored a ticket
+checked by hashing alone, scheme `0x05`: its check is fixed by
+`vectors/fors.json` and measured on the ERC-4337 route with the private
+retrievals that issue it (`results/phase-7/`), and it is not listable.
+Everything else is still a proposal.
 
-Changes from version 4:
+Changes from version 5:
+- scheme `0x05`, a FORS instance whose leaves the buyer fetches by a private
+  retrieval: the key, the digest, the check, the bound, four retrievals
+  compared, and why it is not listable (`10-hash-ticket.md`;
+  `02-schemes.md`, section 4.4);
+- a survey of blind and threshold post-quantum signatures as they stand
+  (`docs/notes/pq-blind-signatures.md`);
+- from Phase 6, one open item: the frames payer's terms under EIP-8298's
+  scan for `SETCODEFROM` (`05-route-frames.md`, section 7).
+
+Changes from version 4 to version 5:
 - the committee's daemon, which answers in order and in batches
   (`03-issuance.md`, section 3.1);
 - blame with evidence: a member signs its partial answer, and a signed wrong
@@ -28,9 +41,6 @@ Changes from version 4:
 - reads paid with a ticket of the same format under the same key, and the
   server's checks (`09-reads.md`);
 - the adversaries and known limits these add (`08-threats.md`).
-
-Since version 5, Phase 6 added one open item: the frames payer's terms under
-EIP-8298's scan for `SETCODEFROM` (`05-route-frames.md`, section 7).
 
 Changes from version 3 to version 4:
 - the frames route as built: the transaction's seven frames, the payer's
@@ -94,7 +104,7 @@ Changes from version 0 to version 1:
 | --- | --- |
 | [`00-overview.md`](00-overview.md) | The actors, a ticket's life, what is fixed and what is left open, and what the design does not do. |
 | [`01-ticket.md`](01-ticket.md) | The message a ticket signs, the one-time key it names, the two spent rules, and the encodings. |
-| [`02-schemes.md`](02-schemes.md) | The scheme interface, the conditions a scheme must meet to be listed, threshold blind BLS as the default, and blind Schnorr as the second entry. |
+| [`02-schemes.md`](02-schemes.md) | The scheme interface, the conditions a scheme must meet to be listed, threshold blind BLS as the default, blind Schnorr as the second entry, and the entries reserved or explored. |
 | [`03-issuance.md`](03-issuance.md) | The issuer contract: key registration, purchase, checked answers, expiry, the bond, and the committee behind a key. |
 | [`04-escrow-and-caps.md`](04-escrow-and-caps.md) | Solvency by a public count, payers capped and refilled from escrow, fees, the circuit breaker, tickets never spent, and one pot for both routes. |
 | [`05-route-frames.md`](05-route-frames.md) | The EIP-8141 route: the ticket paymaster in `VERIFY`, and what EIP-8141's limits do to it. |
@@ -102,6 +112,7 @@ Changes from version 0 to version 1:
 | [`07-admission.md`](07-admission.md) | What a mempool node checks before it simulates, on both routes. |
 | [`08-threats.md`](08-threats.md) | Who the adversaries are, what each property rests on, what would show each wrong, and the known limits. |
 | [`09-reads.md`](09-reads.md) | A private read paid with a ticket: the read ticket, the server's checks, the PIR scheme, the crowd it shares with gas tickets, and how the server is paid. |
+| [`10-hash-ticket.md`](10-hash-ticket.md) | Scheme `0x05`, explored in Phase 7: a FORS instance whose leaves the buyer fetches by a private retrieval, checked by hashing alone; its bound, the retrievals compared, and what it lacks to be listed. |
 
 Where this text says that a phase will do something, it refers to the plan:
 `PLAN.md` on the branch `plan`, which is never merged into `main`. The

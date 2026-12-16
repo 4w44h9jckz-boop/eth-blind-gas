@@ -1,0 +1,379 @@
+# 10. A blind ticket checked by hashing alone: scheme `0x05`
+
+Phase 7, an exploration (`PLAN.md` on the branch `plan`). A key is one FORS
+instance. The buyer fetches the leaves its message selects by a private
+retrieval, so that the issuer learns neither the message nor the leaves, and
+the payer checks the ticket by hashing alone. The message $m$, $\chi$,
+$\kappa$, $\rho$, both spent rules, the pot and the ERC-4337 route are the
+ones of `01-ticket.md` and `06-route-4337.md`; only $\sigma$ and its check
+change. This document states the mechanism, argues its bound, and says what
+was measured (`results/phase-7/`) and what was not built.
+
+It is not a scheme a wallet lists as written: section 7 checks it against
+`02-schemes.md`, section 2, and it fails two of the five conditions.
+
+## 1. The idea
+
+FORS (Bernstein et al., SPHINCS+, ACM CCS 2019; FIPS 205, section 8) signs a
+message by revealing, in each of $k$ Merkle trees of $t = 2^a$ secret
+leaves, the leaf that the message's digest selects, with its authentication
+path. The signer needs nothing but the $k$ leaves. If the buyer fetches
+those $k$ leaves by a symmetric private retrieval, getting exactly one leaf
+per tree and the issuer learning nothing of which, the result is a blind
+signature whose verification is the plain FORS check.
+
+A FORS instance is a few-time signature: each signature reveals leaves, and
+enough revealed leaves let anyone sign. So a key answers at most $q$
+purchases, and $q$ enters the bound of section 4. Nothing certifies the
+instance through a hypertree: $\chi$ already commits to the key, so the
+instance is registered on chain as the key itself.
+
+## 2. The key and the digest
+
+The hashing is leanSPHINCS's (`4w44h9jckz-boop/lean-sphincs` at `164608f`,
+`evm/sphincs.py`, MIT or Apache-2.0), with the instance at layer 0, tree 0,
+key pair 0:
+- $n = 18$ bytes for every hash value;
+- `th(pp, adrs, x) = keccak256(pp || adrs || x)[..18]`, with FIPS 205's
+  22-byte compressed address: byte 9 is the type, bytes 14 to 17 the height
+  and bytes 18 to 21 the index, both big-endian, and the rest zero;
+- the secrets of tree $c$ are one SHAKE256 output cut in 18-byte pieces,
+  `shake256(pp || adrs(FORS_PRF = 6, 0, c << a) || seed)`;
+- leaf $i$ of tree $c$ is `th(pp, adrs(FORS_TREE = 3, 0, (c << a) + i), x)`,
+  and node $i$ at height $z$ is hashed at
+  `adrs(FORS_TREE, z, (c << (a - z)) + i)`;
+- the root is the $k$ tree roots compressed at `adrs(FORS_ROOTS = 4, 0, 0)`.
+
+`pk` is 42 bytes: `k (1) || a (1) || q (4, big-endian) || pp (18) || root (18)`.
+$\chi$ commits to it as to any key (`01-ticket.md`, section 1), with
+scheme `0x05`, so the shape and the budget $q$ are part of the key's
+identity.
+
+The digest of $m$ is this scheme's own:
+$d_j$ = `keccak256("ETH_BLIND_GAS_FORS_V1" || keccak256(pk) || be32(j) || m)`
+for $j = 0, 1, \dots$, as many words as $k a$ bits need, read as one
+big-endian bit string. Index $i_c$ is bits $c a$ to $(c+1) a$. Binding the
+key into the digest makes a digest query useful against one key only.
+
+$\sigma$ is, for each tree, the leaf then its $a$ siblings from the bottom,
+$k (a + 1) \cdot 18$ bytes, and `pay` is `mode || kappa || rho || sigma`.
+
+## 3. The check
+
+`verify(pk, m, sigma)`: refuse unless `pk` is 42 bytes with
+$1 \le k \le 64$ and $1 \le a \le 24$ and $\sigma$ has
+$k (a + 1) \cdot 18$ bytes; compute the indices; in each tree hash the leaf
+and climb with the siblings; compress the $k$ roots; accept if the result is
+the key's root. That is $k (a + 1) + 1$ calls of `th` and
+$\lceil k a / 256 \rceil$ digest words, and nothing else.
+
+`crates/ticket-hash/src/fors.rs` and `contracts/src/ForsVerifier.sol`
+implement it, and `vectors/fors.json` fixes it: both accept and refuse the
+same cases. `contracts/src/HashTicketPaymaster.sol` is `TicketPaymaster`
+with this check in place of the pairing check; the message, the binding by
+$\kappa$, the spent rule, the credit and the payer's terms are unchanged.
+
+## 4. The bound
+
+A buyer, or any coalition of buyers and observers, ends up knowing for each
+tree $c$ a set $S_c$ of leaf secrets: those it fetched and those revealed by
+spent tickets. Every leaf it knows came from a purchase, and a purchase
+gives one leaf per tree (section 5), so $|S_c| \le q$ once the key has
+answered its $q$ purchases.
+
+To make a ticket on a message $m^*$ that it did not buy, with a $\kappa^*$
+and $\rho^*$ of its choice, the forger needs for every tree either
+$i_c(m^*) \in S_c$, or another value whose path reaches the same root, which
+is a second preimage of `th` at a fixed, address-tweaked point. Leaving
+second preimages aside (their cost is that of leanSPHINCS's own analysis at
+$n = 18$), model the digest as a random oracle. Each query on a fresh $m^*$
+gives $k$ independent uniform indices, so it lands with probability
+
+$$\Pr[\text{land}] = \prod_{c=1}^{k} \frac{|S_c|}{t} \le \left(\frac{q}{t}\right)^k = 2^{-k (a - \log_2 q)}.$$
+
+The forger chooses its purchases, so it can make each $S_c$ as large as
+$q$, but no larger; and it cannot steer the indices of a fresh message
+except by trying more messages. $Q$ digest queries land with probability at
+most $Q \cdot 2^{-k (a - \log_2 q)}$, so $k (a - \log_2 q)$ is the security
+in bits against a classical search. A quantum search over messages finds a
+landing in about the square root of as many queries, as for any hash-based
+signature; FIPS 205's first category takes the same view, comparing with a
+search for an AES-128 key.
+
+For 128 bits, each budget $q$ and $k \in \{16, 32\}$ take the least $a$
+with $k (a - \log_2 q) \ge 128$:
+
+| Set | $q$ | $k$ | $a$ | bits | $\sigma$ | leaf table |
+| --- | --- | --- | --- | --- | --- | --- |
+| `q8-k32-a12` | $2^8$ | 32 | 12 | 128 | 7,488 B | 2.36 MB |
+| `q8-k16-a16` | $2^8$ | 16 | 16 | 128 | 4,896 B | 18.9 MB |
+| `q10-k32-a14` | $2^{10}$ | 32 | 14 | 128 | 8,640 B | 9.44 MB |
+| `q10-k16-a18` | $2^{10}$ | 16 | 18 | 128 | 5,472 B | 75.5 MB |
+| `q12-k32-a16` | $2^{12}$ | 32 | 16 | 128 | 9,792 B | 37.7 MB |
+| `q12-k16-a20` | $2^{12}$ | 16 | 20 | 128 | 6,048 B | 302 MB |
+
+Smaller $k$ gives a shorter $\sigma$ and a cheaper check, and a table
+$2^{128/k}$ times larger per tree: the cost moves from the chain to the
+retrieval.
+
+At reduced parameters the bound is tested directly (`results/phase-7/forge.json`):
+with $k = 2$, $a = 6$, $q = 4$, 400 buyers each buy $q$ tickets by R1 with
+indices distinct in every tree, the best a buyer can do, and then hash
+100,000 fresh messages each. Every landing is turned into $\sigma$ and
+checked. The bound there is $(4/64)^2 = 1/256$ a query, and this strategy
+meets it exactly, so the test asks whether the landings exceed it. Of
+40,000,000 queries, 156,612 landed and every one verified, against 156,250
+expected at the bound: $z = 0.92$, a one-sided p-value of 0.18 against a
+threshold of 0.001. The bound holds.
+
+## 5. The retrievals
+
+For each purchase the buyer must get, for each tree, the secret at its index
+and nothing else, and the issuer must learn nothing about the indices. Four
+ways are compared, each measured per ticket and per key for each set
+(`results/phase-7/retrievals.json`).
+
+- **R1, the whole masked table.** For each tree $c$ and bit position $b$,
+  one random 1-out-of-2 oblivious transfer gives the buyer one of two
+  16-byte keys, $K_{c,b,0}$ or $K_{c,b,1}$, the one its index's bit picks.
+  Entry $i$ of tree $c$ is the secret XOR
+  `keccak256(TAG || be32(c) || be32(i) || K_{c,0,i_0} || ... || K_{c,a-1,i_{a-1}})[..18]`
+  (Naor and Pinkas, Journal of Cryptology 18(1), 2005), and the issuer sends
+  every entry. The buyer can unmask exactly one entry per tree. The
+  transfer is Masny and Rindal's over ML-KEM-768 (ACM CCS 2019, ePrint
+  2019/706), $k a$ of them, one message each way.
+- **R2, R1's masks and SimplePIR.** The buyer fetches its $k$ entries by
+  `crates/ticket-read`'s SimplePIR instead of downloading the table. The
+  masks are fresh for each purchase, so the hint is too, and it is sent
+  with the answers. The table's layout trades hint size against query size.
+- **R3, R1's masks and a PIR with no hint**: YPIR+SP (Menon and Wu, USENIX
+  Security 2024, ePrint 2024/270), $k$ records a ticket.
+- **R4, a fixed table and an oblivious PRF.** Each entry is masked once per
+  key under a PRF key of its tree, and the masked table is public: the buyer
+  downloads it once per key, or fetches its entries by SimplePIR with a hint
+  kept for the key. Its $k$ masks come from $k$ evaluations of a
+  post-quantum oblivious PRF, Pool (Davidson, Deo and Tremblay Thibault, ACM
+  CCS 2025, ePrint 2025/1816). One PRF key per tree lets the issuer count
+  evaluations per tree, one per purchase.
+
+The authentication paths come from the public leaf hashes: either all of
+them, downloaded once per key, or by SimplePIR on each height's nodes, a hint
+per height per key and $k$ queries per height per ticket. A buyer that
+downloads them checks them against the root; a buyer that fetches paths
+checks each path against the root.
+
+Bytes moved per ticket, up and down together, for one purchase at each set
+(`results/phase-7/retrievals.json`, commit `d16daf9`):
+
+| Set | R1 | R2 | R3, modelled | R4, table | R4, PIR |
+| --- | --- | --- | --- | --- | --- |
+| `q8-k32-a12` | 4.09 MB | 3.99 MB | 27.5 MB | 381 kB | 1.53 MB |
+| `q8-k16-a16` | 20.0 MB | 5.64 MB | 14.1 MB | 190 kB | 2.46 MB |
+| `q10-k32-a14` | 11.5 MB | 6.54 MB | 27.8 MB | 381 kB | 2.69 MB |
+| `q10-k16-a18` | 76.8 MB | 10.3 MB | 14.2 MB | 190 kB | 4.73 MB |
+| `q12-k32-a16` | 40.1 MB | 11.3 MB | 28.1 MB | 381 kB | 5.07 MB |
+| `q12-k16-a20` | 303 MB | 19.4 MB | 14.3 MB | 190 kB | 9.74 MB |
+
+Every retrieval takes one round trip a ticket. Beyond these, each buyer
+downloads once per key what the key's tickets share:
+- in R1 to R3, the leaf hashes, as large as the table (2.36 to 302 MB);
+- in R4 by table, twice that, the masked table and the leaf hashes;
+- in R4 by PIR, the leaf hashes and the hint (3.47 to 310 MB).
+
+R1's bytes are mostly the table it sends; R2's are the hint and the
+queries, which grow as the square root of the table; R3's are YPIR's
+query, about 686 kB a record at 1 GB, whatever the table; R4's are the
+oblivious PRF's, 11.9 kB a tree. R2 moves fewer bytes than R1 at every set,
+and R4 fewer than R2. The issuer spends 0.04 to 4.7 s a ticket on R1 and
+0.23 to 25 s on R2, since the masked table, and in R2 its hint, are made
+afresh for each ticket. R4 builds its table once per key (0.01 to 1.6 s)
+and, by PIR, its hint (0.16 to 16 s), and then answers a ticket's queries in
+0.01 to 0.87 s, beside the oblivious PRF, which was not run. The buyer
+spends at most 0.03 s on R1 and 0.22 to 2.1 s on R2. All on four threads of
+a Xeon at 2.30 GHz, in one process, with no network.
+
+Fetching the paths by PIR replaces a per-key download of the leaf hashes,
+2.36 to 302 MB, with a per-key hint of 3.83 to 29.7 MB and 3.84 to 31.7 MB a
+ticket. It pays only for a buyer with few tickets under a large key: it
+moves fewer bytes than the download for up to one ticket at `q8-k16-a16` and
+`q12-k32-a16`, three at `q10-k16-a18` and eight at `q12-k16-a20`, and for
+none at the two other sets.
+
+**What was measured, and what is quoted.** R1 and R2 run end to end in one
+process, every message serialized and counted, and each recovered leaf is
+checked against its leaf hash. R4's table and PIR are measured with
+keccak256 in place of the oblivious PRF; the PRF's bytes are Pool's as its
+paper states them, 11.9 kB online for a 128-bit output. R3 is not measured:
+YPIR's benchmark was built at its pinned commit, as was Pool's, but neither
+was run (`decisions/0026` on the branch `plan`), and R3's figures are those
+its paper states for its smallest database, 1 GB, larger than any table
+here.
+
+**What the issuer sees.** In R1 and R2 the buyer sends $k a$ receiver
+messages, each two strings in ML-KEM's key space of which one is uniform and
+the other is a real key minus a hash, and in R2 also $k$ SimplePIR queries.
+Both are indistinguishable from uniform under module-LWE and LWE. The issuer's
+view of R2 was recorded for 5,000 sessions under each of two fixed messages
+whose indices differ in every tree, at $k = 4$, $a = 8$, $q = 16$, and
+tested with a family of 168 tests in the manner of Phase 1. For each
+transfer of tree 0, it tests the low bit of the first eight coefficients of
+both strings, and the first coefficient's distribution by a
+Kolmogorov-Smirnov test. For each PIR query, at the two columns the two
+messages select, it tests bits 24 and 31 of the word, where the selection
+adds $2^{24}$, and the top byte's distribution. The
+smallest p-value was 0.0018, 0.30 after Bonferroni's correction, against a
+threshold of 0.001: not told apart. A control with the PIR queries sent
+unmasked is told apart by the same family, with an adjusted p-value of 0
+(`results/phase-7/view.json`). As in Phase 1, such a test can show only a
+gross dependence; blindness rests on the argument above.
+
+**Selective failure.** An issuer that wants to learn something can corrupt
+part of a table, or one side of a transfer, for one buyer. The buyer detects
+it, since each leaf is checked against its leaf hash before use, and must
+then discard the message: $m$ holds a fresh $\kappa$ and $\rho$, so a failed
+purchase's indices belong to a ticket that is never spent. But a purchase
+that succeeds tells the issuer that the indices avoided what it corrupted.
+Against R1, R2 and R3 this leaks at most $\log_2 (1 / \Pr[\text{success}])$
+bits a purchase, and only at the price of failures that the buyers see.
+R4's table is the same for everyone and can be committed to; corrupting the
+PRF for one buyer fails every index alike and leaks nothing about which. A
+buyer who reports failures in public bounds the leak further; nothing here
+enforces that.
+
+**Post-quantum status.** The oblivious transfer (module-LWE), SimplePIR and
+YPIR (LWE, RLWE), Pool (LWR, with base transfers from Kyber), the masks and
+the check (keccak256) are all post-quantum. The binding of a ticket to its
+operation is not: $\kappa$ signs with ECDSA over secp256k1 as in `0x01`,
+and a quantum adversary that sees a pending operation could take its
+$\kappa$ and bind the ticket to its own. A post-quantum binding would make
+$\kappa$ a hash-based one-time key, which changes $m$; that is outside this
+phase.
+
+**Pool is secure against a semi-honest buyer only**, as its paper states. A
+buyer that deviates from the protocol could learn more of a tree's PRF key
+than one output, and so more leaves than it paid for. R4 with Pool is
+therefore not a construction for an open market; a maliciously secure
+post-quantum OPRF would be needed, at a cost not measured here.
+
+## 6. On chain
+
+On the ERC-4337 route a `0x05` ticket is checked in the paymaster's
+validation, as `0x01` is. Measured at commit `d16daf9`
+(`results/phase-7/gas.json`; the check's execution gas under
+`forge test --isolate`, the least validation limit by bisection):
+
+| Set | Check | keccak calls | Least validation limit | Operation | `paymasterAndData` | Its calldata gas |
+| --- | --- | --- | --- | --- | --- | --- |
+| `q8-k32-a12` | 114,454 | 419 | 178,264 | 327,316 | 7,668 B | 121,224 |
+| `q8-k16-a16` | 74,588 | 274 | 138,135 | 285,911 | 5,076 B | 79,932 |
+| `q10-k32-a14` | 130,710 | 483 | 194,608 | 344,264 | 8,820 B | 139,704 |
+| `q10-k16-a18` | 83,240 | 307 | 146,840 | 294,903 | 5,652 B | 89,040 |
+| `q12-k32-a16` | 147,302 | 547 | 211,326 | 361,553 | 9,972 B | 157,956 |
+| `q12-k16-a20` | 91,752 | 339 | 155,406 | 303,756 | 6,228 B | 98,316 |
+| `0x01`, Phase 2 | 122,992 | | 186,329 | | | |
+
+"Operation" is the gas the operation used with tight limits, and calldata
+gas is EIP-2028's, 4 and 16 a zero and a nonzero byte. All six sets fit
+ERC-7562's `MAX_VERIFICATION_GAS` of 500,000 with room to spare, and all
+but `q10-k32-a14` and `q12-k32-a16` validate for less than `0x01`. The check
+alone fits the frames draft's `MAX_VERIFY_GAS` of 100,000 for the three sets
+with $k = 16$.
+Phase 4's frames payer spent 15,169 gas beyond its check; with as much
+added, `q8-k16-a16` and `q10-k16-a18` would still fit and `q12-k16-a20`
+would not. That is an estimate: no `0x05` frames payer was built.
+
+$\sigma$ is 38 to 77 times as long as `0x01`'s 128 bytes, and its calldata
+costs about as much gas as its check. The check is compiled Solidity at
+about 270 gas a keccak call. leanSPHINCS's README (at `164608f`, read
+2026-12-16) states at most 82,109 gas for its whole signature, FORS and
+hypertree, 5,646 bytes in 812 keccak calls, about 101 a call; a verifier
+generated the same way would bring the check here under half its cost. A
+`0x05` signature needs no hypertree, since $\chi$ registers the instance,
+but its FORS trees are larger, because one instance answers $q$ purchases.
+
+One ticket fetched by R2 was spent through `HashTicketPaymaster` and
+EntryPoint v0.9.0 on anvil, from a fresh EIP-7702 account that never held
+ether (`results/phase-7/spend.json`). The type-4 bundle used 442,738 gas and
+carried 8,484 bytes of calldata. After it the payer had counted one
+redemption and recorded $\kappa$ as spent, the same `pay` found no unspent
+key, and the account held no ether. The plan asked for the spend to use the
+retrieval with the fewest bytes a ticket, which is R4; R4's oblivious PRF
+was not run here, so the ticket was fetched by R2, the fewest among the
+retrievals run end to end.
+
+No frames payer for `0x05` was built. EIP-8288's leanSPHINCS dependency
+(Draft, `ethereum/EIPs` at `141441e`, read 2026-12-16) prices one leanSPHINCS
+verification at 3,000 gas, but its parameters are fixed, and a `0x05` key is
+a lone FORS instance sized for $q$: a payer would check it by hashing in its
+own `VERIFY` frame.
+
+## 7. Against the conditions for listing
+
+`02-schemes.md`, section 2, lists five conditions.
+1. **Blind against a malicious issuer.** Partly. The buyer checks the key
+   (the leaf hashes against the registered root) and each answer (each leaf
+   against its leaf hash). Selective failure leaks a bounded amount against
+   R1 to R3 (section 5).
+2. **Perfectly or statistically blind: not met.** Blindness rests on
+   module-LWE and LWE. These are post-quantum assumptions, but a later
+   algorithm against them would link past purchases, which is what this
+   condition is there to prevent. R1 could meet it with an oblivious
+   transfer whose receiver is statistically hidden, such as the dual-mode
+   transfer of Peikert, Vaikuntanathan and Waters (CRYPTO 2008) in its
+   decryption mode, which needs a common reference string. R2 to R4 cannot:
+   a single-server PIR that hides the query statistically must send the
+   whole table (Chor, Goldreich, Kushilevitz and Sudan, Journal of the ACM
+   45(6), 1998).
+3. **Publicly checkable answers: not met.** Only the buyer can open an
+   answer, so issuance is off chain (`03-issuance.md`, section 5): no refund
+   for a request left unanswered and no burn of the bond for a wrong answer.
+4. **A stated concurrency.** Purchases are independent, so any number may
+   be open at once; the total per key is $q$.
+5. **A verification that fits.** Yes, on the ERC-4337 route at every set.
+
+## 8. What the issuer contract would need, not built
+
+- **A purchase cap.** The contract counts purchases per key and refuses the
+  $(q+1)$-th, so that the bound of section 4 holds for what was sold. An
+  issuer that runs more retrievals off the books mints for itself, which is
+  the threat the circuit breaker answers (`04-escrow-and-caps.md`).
+- **Payment without a request or an answer on chain.** A purchase records a
+  session and moves $D$ to the pot; the retrieval runs off chain. A buyer
+  that gets no answer, or a wrong one, has no recourse on chain.
+- **A template per scheme**, so that `deployPayer` deploys
+  `HashTicketPaymaster` for a `0x05` key.
+- **The crowd is at most $q$.** Every ticket of a key hides among that key's
+  purchases, at most $q$ of them, where a `0x01` key's crowd is unbounded.
+  At $q = 2^8$ that is 256.
+
+The phase used a stand-in that deploys the payer as the issuer contract
+does (`contracts/test/utils/HashHost.sol`, `decisions/0027` on the branch
+`plan`).
+
+## 9. A committee
+
+A single issuer holds the instance. A committee would have to hold the leaf
+secrets so that no member learns them. PRAWNS (Boneh, Buenz, D., Litchev and
+Nazirkhanova, ePrint 2026/2142) thresholdizes FORS with a context-aware
+threshold PRF: a combiner holds every leaf masked, and signers return PRF
+shares at the message's positions. It is not blind, since the signers see the
+message, and its key generation needs a dealer or a multi-party computation
+of the one-way function. R4 has the same shape with an oblivious PRF in place
+of the threshold PRF, so a threshold oblivious PRF, evaluated by $t$ members
+at positions they do not learn, would make R4 a committee's. A lattice
+threshold OPRF exists (T-LeOPaRd, ePrint 2026/3292, read at abstract level
+in `docs/notes/pq-blind-signatures.md`); combining it with this scheme is
+open. Kondi and Kumar (ePrint 2026/2194) rule out black-box fully
+distributed key generation and signing for hash-based schemes, so the
+masked table's creation would still need a dealer or non-black-box
+computation.
+
+## 10. Open
+
+- A maliciously secure post-quantum OPRF for R4, and its cost.
+- R3 and Pool measured here, which needs their benchmarks run.
+- A statistically receiver-private transfer for R1 (section 7).
+- A verifier generated as leanSPHINCS's is, to close the gas gap recorded in
+  `results/phase-7/gas.json`.
+- The issuer contract's support (section 8), and a `0x05` frames payer.
+- A post-quantum binding by $\kappa$, which changes $m$.

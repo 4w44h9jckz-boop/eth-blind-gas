@@ -1,0 +1,73 @@
+{
+  "phase": 7,
+  "date": "2026-12-16",
+  "commit": "d16daf985543e4df547d93dbcf87633c4ed9bc8f64160258cbf47e634e199346",
+  "uncommitted_changes": false,
+  "command": "python3 contracts/measure7.py (runs: forge script script/Phase7.s.sol:Phase7 --broadcast against anvil --hardfork prague)",
+  "input": "set q8-k32-a12, key from keccak256(\"eth-blind-gas: phase 7 anvil key\"); the ticket's leaves fetched by R2 (`ticket-hash issue`); D = 0.01 ether, f = 0.0001 ether, payer deposit 2 ether and stake 1 ether, put by a stand-in for the issuer contract (contracts/test/utils/HashHost.sol)",
+  "toolchain": {
+    "solc": "0.8.28 (foundry.toml: via_ir, optimizer_runs 1000000, evm_version prague)",
+    "forge": "forge Version: 1.7.1",
+    "anvil": "anvil Version: 1.7.1",
+    "rustc": "rustc 1.97.0 (2d8144b78 2026-07-07)",
+    "entry_point": "eth-infinitism/account-abstraction v0.9.0 b36a1ed52ae00da6f8a4c8d50181e2877e4fa410",
+    "machine": "4 threads, model name\t: Intel(R) Xeon(R) Processor @ 2.30GHz"
+  },
+  "output": {
+    "claim": "one 0x05 ticket, fetched by a private retrieval, is spent through the ERC-4337 paymaster on anvil from a fresh EIP-7702 account that never held ether",
+    "verdict": "holds",
+    "retrieval": "r2",
+    "retrieval_up_bytes": 2015616,
+    "retrieval_down_bytes": 1976064,
+    "transactions": [
+      {
+        "call": "deploy EntryPoint",
+        "type": 2,
+        "gas_used": 5170749,
+        "status": 1,
+        "calldata_bytes": 24855
+      },
+      {
+        "call": "deploy Simple7702Account",
+        "type": 2,
+        "gas_used": 857750,
+        "status": 1,
+        "calldata_bytes": 3938
+      },
+      {
+        "call": "deploy HashHost",
+        "type": 2,
+        "gas_used": 3025747,
+        "status": 1,
+        "calldata_bytes": 14048
+      },
+      {
+        "call": "deploy",
+        "type": 2,
+        "gas_used": 2232339,
+        "status": 1,
+        "calldata_bytes": 292
+      },
+      {
+        "call": "handleOps",
+        "type": 4,
+        "gas_used": 442738,
+        "status": 1,
+        "calldata_bytes": 8484
+      }
+    ],
+    "after": {
+      "paymaster_spent_kappa": "true",
+      "paymaster_unspent_key_of_the_same_pay": "0x0000000000000000000000000000000000000000",
+      "paymaster_redeemed": 1,
+      "account_ether_wei": 0,
+      "account_entry_point_deposit_wei": 9392372071002072,
+      "account_code": "0xef0100e7f1725e7734ce288f8367e1bb143e90bb3f0512"
+    },
+    "notes": [
+      "the retrieval with the fewest bytes per ticket is R4, whose oblivious PRF was not run here (its bytes are Pool's as quoted); the ticket spent was fetched by R2, the fewest among the retrievals run end to end here, at every set",
+      "the payer was deployed by a stand-in that serves payerConfig and computes chi as TicketIssuer does with scheme 0x05; TicketIssuer itself registers scheme 0x01 only",
+      "unspentKey returns zero for the same pay after the spend: kappa is recorded as spent"
+    ]
+  }
+}
