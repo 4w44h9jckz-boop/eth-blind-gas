@@ -86,7 +86,7 @@ pub fn run(bin: &Path, p: &Params, idx: &[u32], one: bool) -> Result<Oprf, Strin
     if raw.len() != p.k as usize * p.t() * N {
         return Err("the driver's masks have the wrong length".into());
     }
-    let masks = raw.chunks_exact(N).map(|x| x.try_into().unwrap()).collect();
+    let masks = raw.as_chunks::<N>().0.to_vec();
     let buyer = field(&report, &["buyer_masks"])?
         .as_array()
         .ok_or("buyer_masks is not a list")?
