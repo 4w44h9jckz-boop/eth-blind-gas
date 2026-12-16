@@ -42,7 +42,9 @@ abstract contract Phase5 is Script {
         for (uint256 i = 0; i < SENDERS; i++) {
             string memory s = string.concat(route, vm.toString(i));
             vm.serializeAddress(s, "address", vm.addr(senderKey(route, i)));
-            ss = vm.serializeString(string.concat(route, "senders"), vm.toString(i), vm.serializeUint(s, "key", senderKey(route, i)));
+            ss = vm.serializeString(
+                string.concat(route, "senders"), vm.toString(i), vm.serializeUint(s, "key", senderKey(route, i))
+            );
         }
         return vm.serializeString(o, "senders", ss);
     }
