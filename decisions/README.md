@@ -33,3 +33,4 @@ to add a dated note that points to the record that supersedes it.
 | [0025](0025-phase-7-an-exploration.md) | Phase 7 as an exploration: a blind hash-based ticket with its bound argued here, a FORS instance registered as the key, four private retrievals compared, a single issuer |
 | [0026](0026-phase-7-the-pinned-retrievals.md) | Phase 7's oblivious transfer written here over ML-KEM-768; R3 is YPIR+SP and R4's OPRF is Pool, each pinned; their benchmarks built, not run, so their figures are quoted |
 | [0027](0027-phase-7-a-sibling-payer.md) | The `0x05` payer as a sibling of `TicketPaymaster`, deployed by a stand-in; the ticket spent on anvil fetched by R2; the check's gas gap to leanSPHINCS recorded |
+| [0028](0028-phase-7-r4-by-a-driver-beside-pool.md) | R4 run end to end by a C++ driver derived from Pool's code; its own random oracle in place of Pool's, which reads past Blake2b's output; bytes counted on a socket, every row checked; both key choices measured |

@@ -65,24 +65,23 @@ are not on the branch `plan` are the files on `main` and its phase branches.
 - **Phase 7:** approved by the owner on 2026-12-16 as an exploration
   (`decisions/0025`), and built on the working branch
   (`results/phase-7/` and `docs/spec/10-hash-ticket.md` there,
-  `decisions/0026` and `0027`). None of its "would show it wrong" happened.
-  The `0x05` check fits the frames draft's 100,000 at the three sets with
-  $k = 16$ (74,588 to 91,752 gas) and ERC-7562's 500,000 at all six. R2
-  moves fewer bytes than R1 at every set, and R4 fewer still. The issuer's
-  view of R2 was not told apart under two messages, and the forgery test
-  met the bound and did not exceed it. Three departures from the plan. Running
-  the external benchmarks needed the owner's leave, and each was run once
-  afterwards: R3 (YPIR) at one set only, `q8-k32-a12`, where it moves
-  17.7 MB a ticket against R1's 4.09 MB, and R4's oblivious PRF (Pool) as
-  its own benchmark, 11,864 bytes online a mask by its formula and 1.68 MB
-  of preprocessing for each buyer and PRF key. The ticket spent on anvil
-  was fetched by R2, not by R4, which has the fewest bytes, since Pool was
-  not run with a ticket. Its payer was deployed by a stand-in, since the
-  issuer contract registers `0x01` only. Pool's 8-bit rows let a buyer that
-  deviates trade rows for guessing, which lowers R4's forgery cost to about
-  $2^{90}$ at $k = 32$ (`docs/spec/10-hash-ticket.md`, section 5).
-  `0x05` is not listable: its blindness is computational, and its answers
-  are not publicly checkable.
+  `decisions/0026` to `0028`). Every experiment was re-run in one run at
+  `08d59db`, at the owner's request, with every retrieval end to end. None
+  of its "would show it wrong" happened. The `0x05` check fits the frames
+  draft's 100,000 at the three sets with $k = 16$ (74,588 to 91,752 gas) and
+  ERC-7562's 500,000 at all six. R2 moves fewer bytes than R1 at every set,
+  R3 (YPIR, its own benchmark at each set) at four, and R4 (Pool's PRF run
+  inside the purchase by a C++ driver, `decisions/0028`) fewer than any
+  other at every set: 190 kB a ticket at $k = 16$ and 379 kB at $k = 32$,
+  for 0.62 to 78 s of the issuer's time once per key. The issuer's view of
+  R2 was not told apart under two messages, and the forgery test met the
+  bound and did not exceed it. The ticket spent on anvil was fetched by R4,
+  as the plan asked. One departure remains: its payer was deployed by a
+  stand-in, since the issuer contract registers `0x01` only. Pool is
+  semi-honest only, and its 8-bit rows let a buyer that deviates trade rows
+  for guessing, which lowers R4's forgery cost to about $2^{90}$ at $k = 32$
+  (`docs/spec/10-hash-ticket.md`, section 5). `0x05` is not listable: its
+  blindness is computational, and its answers are not publicly checkable.
 
 The phases below are unchanged: what each delivers, when it is done and what
 would show it wrong are as first written. Phase 7 was written on 2026-12-16,

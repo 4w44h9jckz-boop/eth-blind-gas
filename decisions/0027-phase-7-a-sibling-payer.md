@@ -21,3 +21,8 @@ Date: 2026-12-16.
    270 gas a keccak call. leanSPHINCS's generated verifier states about 101.
    The gap is recorded, not closed: the claim at stake is whether the check
    fits the budgets, and it does at every set measured for ERC-4337.
+
+**Note, 2026-12-16, later the same day.** Item 3 no longer holds: once R4
+ran end to end (`0028`), the ticket spent on anvil was fetched by R4 by
+table, the retrieval with the fewest bytes a ticket at every set, as the plan
+asked (`results/phase-7/spend.json` at `84ff4a0` on the working branch).

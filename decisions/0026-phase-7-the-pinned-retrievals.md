@@ -56,3 +56,12 @@ recorded in `docs/spec/10-hash-ticket.md`, section 5, and not yet decided:
   are one input's. A buyer that deviates can trade rows for guessing, which
   lowers the forgery cost to about $2^{90}$ at $k = 32$ and $2^{102}$ to
   $2^{105}$ at $k = 16$. Per-tree keys do not prevent it.
+
+**Note, 2026-12-16, at the owner's request to run every experiment.** Item 5
+no longer holds: every external benchmark has been run. YPIR's ran at all six
+sets and Pool's once, and Pool's PRF also ran inside every R4 purchase, by
+the driver of `0028`. All of it was in one run of `contracts/measure7.py` at
+`08d59db` on the working branch, and its files replace the earlier ones in
+`results/phase-7/`. Item 4 stands: the figures carried into
+`retrievals.json` and the spend keep one PRF key per tree, and `r4.json`
+has both choices.
