@@ -56,6 +56,12 @@ are not on the branch `plan` are the files on `main` and its phase branches.
   answered by a server that saw only a ticket, and 20,000 requests of each
   kind did not tell read tickets from gas tickets. Neither "would show it
   wrong" happened. The read server is not paid on chain: left open.
+- **Phase 6:** the write-up only, as the owner asked (`decisions/0024`):
+  `docs/write-up.md`, the notes for EIP-8141's and ERC-7562's authors in
+  `docs/notes/`, both drafts, and one offline measurement for the first,
+  `results/phase-6/setcodefrom-scan.json`. Nothing deployed and nothing
+  posted; the Sepolia and Hegota deployments and the notes' posting wait for
+  the owner.
 
 The phases below are unchanged: what each delivers, when it is done and what
 would show it wrong are as first written.
