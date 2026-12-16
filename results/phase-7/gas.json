@@ -1,7 +1,7 @@
 {
   "phase": 7,
   "date": "2026-12-16",
-  "commit": "d16daf985543e4df547d93dbcf87633c4ed9bc8f64160258cbf47e634e199346",
+  "commit": "08d59dbc869fc56e6eba333210c6eab2eaa54c4b8c085409fbd3d040c2aa30e0",
   "uncommitted_changes": false,
   "command": "python3 contracts/measure7.py (runs: cd contracts && forge test --match-contract HashMeasureTest --isolate)",
   "input": "one key per set from `ticket-hash key SET keccak256(\"eth-blind-gas: phase 7 gas key\")`; one key-mode ticket per set opened by the issuer (`ticket-hash sign`), since sigma is the same however the leaves were fetched; operations with verification and call gas limits of 100,000, preVerificationGas 50,000, postOp limit 80,000, maxFeePerGas 10 gwei",
@@ -11,6 +11,28 @@
     "anvil": "anvil Version: 1.7.1",
     "rustc": "rustc 1.97.0 (2d8144b78 2026-07-07)",
     "entry_point": "eth-infinitism/account-abstraction v0.9.0 b36a1ed52ae00da6f8a4c8d50181e2877e4fa410",
+    "cxx": "c++ (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0",
+    "ypir": {
+      "code": "github.com/menonsamir/ypir at a73e550a469605c2fa23945a4d96c20fb2f4a839, with spiral-rs at 6929441c6551769b7d099d3af3df347cde3bae7b as its Cargo.lock pins it; MIT",
+      "build": "ext/setup.sh: cargo build --release --locked --bin run, with the checkout's rust-toolchain.toml (nightly-2024-02-07) and .cargo/config.toml (-C target-cpu=native)",
+      "rustc": "rustc 1.78.0-nightly (256b6fb19 2024-02-06)",
+      "arguments": "RECORDS 28672 1 3 --is-simplepir REPORT: num_items, item_size_bits, num_clients 1, trials 3 after one warm-up, YPIR+SP",
+      "database": "random, as YPIR's benchmark makes it; its cost does not depend on the contents"
+    },
+    "pool_and_the_r4_driver": {
+      "code": "github.com/tremblaythibaultl/ot-pq-oprf at 80e2e396e5fa883bd34f4b8262149f1a8d5108f0, main.cpp; MIT",
+      "libote": "github.com/osu-crypto/libOTe at e05696d14ec617debdec7aa7750c75d0fd89d34c, with ENABLE_IKNP, ENABLE_KKRT, ENABLE_SILENTOT and ENABLE_MR_KYBER",
+      "build": "ext/setup.sh: CMake Release (-O3 -DNDEBUG)",
+      "parameters_in_main_cpp": {
+        "n": 482,
+        "lg_q": 12,
+        "lg_p": 8,
+        "delta": 16,
+        "tau": 65536,
+        "kappa": 6144,
+        "num_rounds": 10
+      }
+    },
     "machine": "4 threads, model name\t: Intel(R) Xeon(R) Processor @ 2.30GHz"
   },
   "output": {

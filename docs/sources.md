@@ -112,8 +112,8 @@ read, is `docs/notes/pq-blind-signatures.md`.
 | Repository | Commit read | What is used | Licence |
 | --- | --- | --- | --- |
 | [lean-sphincs](https://github.com/4w44h9jckz-boop/lean-sphincs) | `164608f` | the hashing of `0x05`: the tweakable hash, the compressed address and FORS's secrets and nodes (`evm/sphincs.py`); its README's sizes and gas, quoted beside `0x05`'s in `results/phase-7/gas.json`. The README says the code is under audit | MIT OR Apache-2.0 |
-| [ypir](https://github.com/menonsamir/ypir), with [spiral-rs](https://github.com/menonsamir/spiral-rs) at `6929441` as its lock file pins it | `a73e550` | R3, YPIR+SP: its benchmark built here and run once, for `q8-k32-a12` (`results/phase-7/ypir.json`); at the other sets its figures are quoted from its paper | MIT |
-| [ot-pq-oprf](https://github.com/tremblaythibaultl/ot-pq-oprf), on [libOTe](https://github.com/osu-crypto/libOTe) at `e05696d` | `80e2e39` | R4's oblivious PRF, Pool: its benchmark built here and run once (`results/phase-7/pool.json`) | MIT |
+| [ypir](https://github.com/menonsamir/ypir), with [spiral-rs](https://github.com/menonsamir/spiral-rs) at `6929441` as its lock file pins it | `a73e550` | R3, YPIR+SP: its benchmark built by `ext/setup.sh` and run at each set's table size (`results/phase-7/ypir.json`) | MIT |
+| [ot-pq-oprf](https://github.com/tremblaythibaultl/ot-pq-oprf), on [libOTe](https://github.com/osu-crypto/libOTe) at `e05696d` | `80e2e39` | R4's oblivious PRF, Pool: its benchmark built by `ext/setup.sh` and run once (`results/phase-7/pool.json`); `ext/r4/r4.cpp` is derived from its `main.cpp`, with its notice, and runs it inside each purchase (`results/phase-7/r4.json`) | MIT |
 | [LegendreOPRF](https://github.com/2HashFramework/LegendreOPRF) | `6dd4c86` | read only: the alternative to Pool for R4 that aims at malicious security, not measured | MIT |
 
 | Source | Used for |

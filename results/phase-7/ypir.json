@@ -1,107 +1,518 @@
 {
   "phase": 7,
   "date": "2026-12-16",
-  "commit": "a7bbbdfa6ea8631de6a8d0903b3ac11b61b7dda5b2cf4e04d63e645b4c8af9a6",
+  "commit": "08d59dbc869fc56e6eba333210c6eab2eaa54c4b8c085409fbd3d040c2aa30e0",
   "uncommitted_changes": false,
-  "command": "python3 contracts/ypir7.py REPORT.json, where REPORT.json was written on 2026-12-16 by: timeout 900 ./ypir-target/release/run 658 28672 1 3 --is-simplepir ypir-runs/q8-k32-a12.json",
-  "input": "YPIR's report of that run; results/phase-7/retrievals.json for R1's transfers and the set's table",
+  "command": "python3 contracts/measure7.py (runs, for each set: target/ext/bin/ypir-run RECORDS 28672 1 3 --is-simplepir REPORT)",
+  "input": "the six sets: their table sizes, and R1's transfers as measured in retrievals.json",
   "toolchain": {
+    "solc": "0.8.28 (foundry.toml: via_ir, optimizer_runs 1000000, evm_version prague)",
+    "forge": "forge Version: 1.7.1",
+    "anvil": "anvil Version: 1.7.1",
+    "rustc": "rustc 1.97.0 (2d8144b78 2026-07-07)",
+    "entry_point": "eth-infinitism/account-abstraction v0.9.0 b36a1ed52ae00da6f8a4c8d50181e2877e4fa410",
+    "cxx": "c++ (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0",
     "ypir": {
       "code": "github.com/menonsamir/ypir at a73e550a469605c2fa23945a4d96c20fb2f4a839, with spiral-rs at 6929441c6551769b7d099d3af3df347cde3bae7b as its Cargo.lock pins it; MIT",
-      "build": "cargo +nightly-2024-02-07 build --release, RUSTFLAGS=\"-C target-cpu=native\"",
+      "build": "ext/setup.sh: cargo build --release --locked --bin run, with the checkout's rust-toolchain.toml (nightly-2024-02-07) and .cargo/config.toml (-C target-cpu=native)",
       "rustc": "rustc 1.78.0-nightly (256b6fb19 2024-02-06)",
-      "arguments": "num_items 658, item_size_bits 28672, num_clients 1, trials 3 (after one warm-up), --is-simplepir (YPIR+SP)",
+      "arguments": "RECORDS 28672 1 3 --is-simplepir REPORT: num_items, item_size_bits, num_clients 1, trials 3 after one warm-up, YPIR+SP",
       "database": "random, as YPIR's benchmark makes it; its cost does not depend on the contents"
+    },
+    "pool_and_the_r4_driver": {
+      "code": "github.com/tremblaythibaultl/ot-pq-oprf at 80e2e396e5fa883bd34f4b8262149f1a8d5108f0, main.cpp; MIT",
+      "libote": "github.com/osu-crypto/libOTe at e05696d14ec617debdec7aa7750c75d0fd89d34c, with ENABLE_IKNP, ENABLE_KKRT, ENABLE_SILENTOT and ENABLE_MR_KYBER",
+      "build": "ext/setup.sh: CMake Release (-O3 -DNDEBUG)",
+      "parameters_in_main_cpp": {
+        "n": 482,
+        "lg_q": 12,
+        "lg_p": 8,
+        "delta": 16,
+        "tau": 65536,
+        "kappa": 6144,
+        "num_rounds": 10
+      }
     },
     "machine": "4 threads, model name\t: Intel(R) Xeon(R) Processor @ 2.30GHz"
   },
   "output": {
-    "claim": "R3's cost at one set, measured, in place of the figures modelled from YPIR's paper",
-    "set": "q8-k32-a12",
-    "k": 32,
-    "records": 658,
-    "records_the_table_needs": 659,
+    "claim": "R3's cost at each set, measured by YPIR's own benchmark",
     "record_bits": 28672,
-    "rows_after_padding": 2048,
-    "ypir_report": {
-      "offline": {
-        "uploadBytes": 0,
-        "downloadBytes": 0,
-        "serverTimeMs": 1028,
-        "clientTimeMs": 0,
-        "simplepirPrepTimeMs": 158,
-        "simplepirHintBytes": 0,
-        "doublepirHintBytes": 0
-      },
-      "online": {
-        "uploadBytes": 487424,
-        "downloadBytes": 12288,
-        "simplepirQueryBytes": 0,
-        "doublepirQueryBytes": 0,
-        "simplepirRespBytes": 0,
-        "doublepirRespBytes": 0,
-        "serverTimeMs": 54,
-        "clientQueryGenTimeMs": 42,
-        "clientDecodeTimeMs": 0,
-        "firstPassTimeMs": 1,
-        "secondPassTimeMs": 0,
-        "ringPackingTimeMs": 54,
-        "sqrtNBytes": 0,
-        "allServerTimesMs": [
-          56,
-          54,
-          52
+    "sets": {
+      "q8-k32-a12": {
+        "k": 32,
+        "records": 659,
+        "rows_after_padding": 2048,
+        "up_bytes_per_ticket": 16494592,
+        "down_bytes_per_ticket": 1228800,
+        "bytes_per_ticket": 17723392,
+        "down_bytes_per_key": 2359296,
+        "issuer_s_per_ticket": 2.403,
+        "buyer_s_per_ticket": 1.2981,
+        "round_trips_per_ticket": 1,
+        "parts": [
+          {
+            "part": "ot_up",
+            "bytes": 897024
+          },
+          {
+            "part": "ypir_queries_up",
+            "bytes": 15597568
+          },
+          {
+            "part": "ot_down",
+            "bytes": 835584
+          },
+          {
+            "part": "ypir_answers_down",
+            "bytes": 393216
+          }
         ],
-        "stdDevServerTimeMs": 1.632993161855452
+        "issuer_time_parts_s": {
+          "r1_masks_and_transfers": 0.046967843,
+          "ypir_offline_once_per_table": 0.916,
+          "ypir_online_k_queries": 1.44
+        },
+        "post_quantum": "yes (OT, masks, YPIR)",
+        "beside": {
+          "r3_modelled_from_the_paper_bytes_per_ticket": 27524608,
+          "r1_bytes_per_ticket": 4091904,
+          "r2_bytes_per_ticket": 3991680,
+          "r4_pir_bytes_per_ticket": 1532096
+        },
+        "fewer_bytes_than_r1": false,
+        "fewer_bytes_than_r2": false,
+        "ypir_command": "ypir-run 659 28672 1 3 --is-simplepir q8-k32-a12.json",
+        "ypir_report": {
+          "offline": {
+            "uploadBytes": 0,
+            "downloadBytes": 0,
+            "serverTimeMs": 916,
+            "clientTimeMs": 0,
+            "simplepirPrepTimeMs": 149,
+            "simplepirHintBytes": 0,
+            "doublepirHintBytes": 0
+          },
+          "online": {
+            "uploadBytes": 487424,
+            "downloadBytes": 12288,
+            "simplepirQueryBytes": 0,
+            "doublepirQueryBytes": 0,
+            "simplepirRespBytes": 0,
+            "doublepirRespBytes": 0,
+            "serverTimeMs": 45,
+            "clientQueryGenTimeMs": 40,
+            "clientDecodeTimeMs": 0,
+            "firstPassTimeMs": 1,
+            "secondPassTimeMs": 0,
+            "ringPackingTimeMs": 43,
+            "sqrtNBytes": 0,
+            "allServerTimesMs": [
+              45,
+              45,
+              45
+            ],
+            "stdDevServerTimeMs": 0.0
+          }
+        }
+      },
+      "q8-k16-a16": {
+        "k": 16,
+        "records": 5267,
+        "rows_after_padding": 8192,
+        "up_bytes_per_ticket": 9084928,
+        "down_bytes_per_ticket": 753664,
+        "bytes_per_ticket": 9838592,
+        "down_bytes_per_key": 18874368,
+        "issuer_s_per_ticket": 2.2137,
+        "buyer_s_per_ticket": 0.6995,
+        "round_trips_per_ticket": 1,
+        "parts": [
+          {
+            "part": "ot_up",
+            "bytes": 598016
+          },
+          {
+            "part": "ypir_queries_up",
+            "bytes": 8486912
+          },
+          {
+            "part": "ot_down",
+            "bytes": 557056
+          },
+          {
+            "part": "ypir_answers_down",
+            "bytes": 196608
+          }
+        ],
+        "issuer_time_parts_s": {
+          "r1_masks_and_transfers": 0.314717273,
+          "ypir_offline_once_per_table": 1.083,
+          "ypir_online_k_queries": 0.816
+        },
+        "post_quantum": "yes (OT, masks, YPIR)",
+        "beside": {
+          "r3_modelled_from_the_paper_bytes_per_ticket": 14051072,
+          "r1_bytes_per_ticket": 20029440,
+          "r2_bytes_per_ticket": 5638464,
+          "r4_pir_bytes_per_ticket": 2461056
+        },
+        "fewer_bytes_than_r1": true,
+        "fewer_bytes_than_r2": false,
+        "ypir_command": "ypir-run 5267 28672 1 3 --is-simplepir q8-k16-a16.json",
+        "ypir_report": {
+          "offline": {
+            "uploadBytes": 0,
+            "downloadBytes": 0,
+            "serverTimeMs": 1083,
+            "clientTimeMs": 0,
+            "simplepirPrepTimeMs": 308,
+            "simplepirHintBytes": 0,
+            "doublepirHintBytes": 0
+          },
+          "online": {
+            "uploadBytes": 530432,
+            "downloadBytes": 12288,
+            "simplepirQueryBytes": 0,
+            "doublepirQueryBytes": 0,
+            "simplepirRespBytes": 0,
+            "doublepirRespBytes": 0,
+            "serverTimeMs": 51,
+            "clientQueryGenTimeMs": 43,
+            "clientDecodeTimeMs": 0,
+            "firstPassTimeMs": 4,
+            "secondPassTimeMs": 0,
+            "ringPackingTimeMs": 44,
+            "sqrtNBytes": 0,
+            "allServerTimesMs": [
+              50,
+              51,
+              52
+            ],
+            "stdDevServerTimeMs": 0.816496580927726
+          }
+        }
+      },
+      "q10-k32-a14": {
+        "k": 32,
+        "records": 2634,
+        "rows_after_padding": 4096,
+        "up_bytes_per_ticket": 17102848,
+        "down_bytes_per_ticket": 1368064,
+        "bytes_per_ticket": 18470912,
+        "down_bytes_per_key": 9437184,
+        "issuer_s_per_ticket": 2.6652,
+        "buyer_s_per_ticket": 1.3023,
+        "round_trips_per_ticket": 1,
+        "parts": [
+          {
+            "part": "ot_up",
+            "bytes": 1046528
+          },
+          {
+            "part": "ypir_queries_up",
+            "bytes": 16056320
+          },
+          {
+            "part": "ot_down",
+            "bytes": 974848
+          },
+          {
+            "part": "ypir_answers_down",
+            "bytes": 393216
+          }
+        ],
+        "issuer_time_parts_s": {
+          "r1_masks_and_transfers": 0.124211401,
+          "ypir_offline_once_per_table": 0.941,
+          "ypir_online_k_queries": 1.6
+        },
+        "post_quantum": "yes (OT, masks, YPIR)",
+        "beside": {
+          "r3_modelled_from_the_paper_bytes_per_ticket": 27813376,
+          "r1_bytes_per_ticket": 11458560,
+          "r2_bytes_per_ticket": 6539392,
+          "r4_pir_bytes_per_ticket": 2685120
+        },
+        "fewer_bytes_than_r1": false,
+        "fewer_bytes_than_r2": false,
+        "ypir_command": "ypir-run 2634 28672 1 3 --is-simplepir q10-k32-a14.json",
+        "ypir_report": {
+          "offline": {
+            "uploadBytes": 0,
+            "downloadBytes": 0,
+            "serverTimeMs": 941,
+            "clientTimeMs": 0,
+            "simplepirPrepTimeMs": 203,
+            "simplepirHintBytes": 0,
+            "doublepirHintBytes": 0
+          },
+          "online": {
+            "uploadBytes": 501760,
+            "downloadBytes": 12288,
+            "simplepirQueryBytes": 0,
+            "doublepirQueryBytes": 0,
+            "simplepirRespBytes": 0,
+            "doublepirRespBytes": 0,
+            "serverTimeMs": 50,
+            "clientQueryGenTimeMs": 40,
+            "clientDecodeTimeMs": 0,
+            "firstPassTimeMs": 3,
+            "secondPassTimeMs": 0,
+            "ringPackingTimeMs": 45,
+            "sqrtNBytes": 0,
+            "allServerTimesMs": [
+              48,
+              54,
+              49
+            ],
+            "stdDevServerTimeMs": 2.6246692913372702
+          }
+        }
+      },
+      "q10-k16-a18": {
+        "k": 16,
+        "records": 21066,
+        "rows_after_padding": 32768,
+        "up_bytes_per_ticket": 11912192,
+        "down_bytes_per_ticket": 823296,
+        "bytes_per_ticket": 12735488,
+        "down_bytes_per_key": 75497472,
+        "issuer_s_per_ticket": 3.7661,
+        "buyer_s_per_ticket": 0.733,
+        "round_trips_per_ticket": 1,
+        "parts": [
+          {
+            "part": "ot_up",
+            "bytes": 672768
+          },
+          {
+            "part": "ypir_queries_up",
+            "bytes": 11239424
+          },
+          {
+            "part": "ot_down",
+            "bytes": 626688
+          },
+          {
+            "part": "ypir_answers_down",
+            "bytes": 196608
+          }
+        ],
+        "issuer_time_parts_s": {
+          "r1_masks_and_transfers": 1.084097078,
+          "ypir_offline_once_per_table": 1.69,
+          "ypir_online_k_queries": 0.992
+        },
+        "post_quantum": "yes (OT, masks, YPIR)",
+        "beside": {
+          "r3_modelled_from_the_paper_bytes_per_ticket": 14195456,
+          "r1_bytes_per_ticket": 76796928,
+          "r2_bytes_per_ticket": 10266240,
+          "r4_pir_bytes_per_ticket": 4732608
+        },
+        "fewer_bytes_than_r1": true,
+        "fewer_bytes_than_r2": false,
+        "ypir_command": "ypir-run 21066 28672 1 3 --is-simplepir q10-k16-a18.json",
+        "ypir_report": {
+          "offline": {
+            "uploadBytes": 0,
+            "downloadBytes": 0,
+            "serverTimeMs": 1690,
+            "clientTimeMs": 0,
+            "simplepirPrepTimeMs": 922,
+            "simplepirHintBytes": 0,
+            "doublepirHintBytes": 0
+          },
+          "online": {
+            "uploadBytes": 702464,
+            "downloadBytes": 12288,
+            "simplepirQueryBytes": 0,
+            "doublepirQueryBytes": 0,
+            "simplepirRespBytes": 0,
+            "doublepirRespBytes": 0,
+            "serverTimeMs": 62,
+            "clientQueryGenTimeMs": 45,
+            "clientDecodeTimeMs": 0,
+            "firstPassTimeMs": 19,
+            "secondPassTimeMs": 0,
+            "ringPackingTimeMs": 42,
+            "sqrtNBytes": 0,
+            "allServerTimesMs": [
+              63,
+              58,
+              65
+            ],
+            "stdDevServerTimeMs": 2.943920288775949
+          }
+        }
+      },
+      "q12-k32-a16": {
+        "k": 32,
+        "records": 10533,
+        "rows_after_padding": 16384,
+        "up_bytes_per_ticket": 20004864,
+        "down_bytes_per_ticket": 1507328,
+        "bytes_per_ticket": 21512192,
+        "down_bytes_per_key": 37748736,
+        "issuer_s_per_ticket": 3.5558,
+        "buyer_s_per_ticket": 1.3676,
+        "round_trips_per_ticket": 1,
+        "parts": [
+          {
+            "part": "ot_up",
+            "bytes": 1196032
+          },
+          {
+            "part": "ypir_queries_up",
+            "bytes": 18808832
+          },
+          {
+            "part": "ot_down",
+            "bytes": 1114112
+          },
+          {
+            "part": "ypir_answers_down",
+            "bytes": 393216
+          }
+        ],
+        "issuer_time_parts_s": {
+          "r1_masks_and_transfers": 0.565757203,
+          "ypir_offline_once_per_table": 1.262,
+          "ypir_online_k_queries": 1.728
+        },
+        "post_quantum": "yes (OT, masks, YPIR)",
+        "beside": {
+          "r3_modelled_from_the_paper_bytes_per_ticket": 28102144,
+          "r1_bytes_per_ticket": 40058880,
+          "r2_bytes_per_ticket": 11345792,
+          "r4_pir_bytes_per_ticket": 5064640
+        },
+        "fewer_bytes_than_r1": true,
+        "fewer_bytes_than_r2": false,
+        "ypir_command": "ypir-run 10533 28672 1 3 --is-simplepir q12-k32-a16.json",
+        "ypir_report": {
+          "offline": {
+            "uploadBytes": 0,
+            "downloadBytes": 0,
+            "serverTimeMs": 1262,
+            "clientTimeMs": 0,
+            "simplepirPrepTimeMs": 512,
+            "simplepirHintBytes": 0,
+            "doublepirHintBytes": 0
+          },
+          "online": {
+            "uploadBytes": 587776,
+            "downloadBytes": 12288,
+            "simplepirQueryBytes": 0,
+            "doublepirQueryBytes": 0,
+            "simplepirRespBytes": 0,
+            "doublepirRespBytes": 0,
+            "serverTimeMs": 54,
+            "clientQueryGenTimeMs": 42,
+            "clientDecodeTimeMs": 0,
+            "firstPassTimeMs": 9,
+            "secondPassTimeMs": 0,
+            "ringPackingTimeMs": 45,
+            "sqrtNBytes": 0,
+            "allServerTimesMs": [
+              55,
+              52,
+              54
+            ],
+            "stdDevServerTimeMs": 1.247219128924647
+          }
+        }
+      },
+      "q12-k16-a20": {
+        "k": 16,
+        "records": 84261,
+        "rows_after_padding": 131072,
+        "up_bytes_per_ticket": 22996992,
+        "down_bytes_per_ticket": 892928,
+        "bytes_per_ticket": 23889920,
+        "down_bytes_per_key": 301989888,
+        "issuer_s_per_ticket": 12.3819,
+        "buyer_s_per_ticket": 0.9746,
+        "round_trips_per_ticket": 1,
+        "parts": [
+          {
+            "part": "ot_up",
+            "bytes": 747520
+          },
+          {
+            "part": "ypir_queries_up",
+            "bytes": 22249472
+          },
+          {
+            "part": "ot_down",
+            "bytes": 696320
+          },
+          {
+            "part": "ypir_answers_down",
+            "bytes": 196608
+          }
+        ],
+        "issuer_time_parts_s": {
+          "r1_masks_and_transfers": 6.019861183,
+          "ypir_offline_once_per_table": 4.346,
+          "ypir_online_k_queries": 2.016
+        },
+        "post_quantum": "yes (OT, masks, YPIR)",
+        "beside": {
+          "r3_modelled_from_the_paper_bytes_per_ticket": 14339840,
+          "r1_bytes_per_ticket": 303433728,
+          "r2_bytes_per_ticket": 19398976,
+          "r4_pir_bytes_per_ticket": 9739648
+        },
+        "fewer_bytes_than_r1": true,
+        "fewer_bytes_than_r2": false,
+        "ypir_command": "ypir-run 84261 28672 1 3 --is-simplepir q12-k16-a20.json",
+        "ypir_report": {
+          "offline": {
+            "uploadBytes": 0,
+            "downloadBytes": 0,
+            "serverTimeMs": 4346,
+            "clientTimeMs": 0,
+            "simplepirPrepTimeMs": 3524,
+            "simplepirHintBytes": 0,
+            "doublepirHintBytes": 0
+          },
+          "online": {
+            "uploadBytes": 1390592,
+            "downloadBytes": 12288,
+            "simplepirQueryBytes": 0,
+            "doublepirQueryBytes": 0,
+            "simplepirRespBytes": 0,
+            "doublepirRespBytes": 0,
+            "serverTimeMs": 126,
+            "clientQueryGenTimeMs": 60,
+            "clientDecodeTimeMs": 0,
+            "firstPassTimeMs": 84,
+            "secondPassTimeMs": 0,
+            "ringPackingTimeMs": 42,
+            "sqrtNBytes": 0,
+            "allServerTimesMs": [
+              127,
+              127,
+              125
+            ],
+            "stdDevServerTimeMs": 0.9428090415820634
+          }
+        }
       }
     },
-    "r3": {
-      "measured": "yes: YPIR's own benchmark, run once on this machine, and R1's transfers as measured in retrievals.json",
-      "up_bytes_per_ticket": 16494592,
-      "down_bytes_per_ticket": 1228800,
-      "bytes_per_ticket": 17723392,
-      "down_bytes_per_key": 2359296,
-      "issuer_s_per_ticket": 2.7995,
-      "buyer_s_per_ticket": 1.3612,
-      "round_trips_per_ticket": 1,
-      "parts": [
-        {
-          "part": "ot_up",
-          "bytes": 897024
-        },
-        {
-          "part": "ypir_queries_up",
-          "bytes": 15597568
-        },
-        {
-          "part": "ot_down",
-          "bytes": 835584
-        },
-        {
-          "part": "ypir_answers_down",
-          "bytes": 393216
-        }
-      ],
-      "issuer_time_parts_s": {
-        "r1_masks_and_transfers": 0.0435218,
-        "ypir_offline_once_per_table": 1.028,
-        "ypir_online_k_queries": 1.728
-      },
-      "post_quantum": "yes (OT, masks, YPIR)"
-    },
-    "beside": {
-      "r3_modelled_bytes_per_ticket": 27524608,
-      "r3_modelled_issuer_s_per_ticket": 13.317,
-      "r1_bytes_per_ticket": 4091904,
-      "r2_bytes_per_ticket": 3991680,
-      "r4_pir_bytes_per_ticket": 1533952
-    },
-    "fewer_bytes_than_r1": false,
+    "fewer_bytes_than_r1_at": [
+      "q8-k16-a16",
+      "q10-k16-a18",
+      "q12-k32-a16",
+      "q12-k16-a20"
+    ],
+    "fewer_bytes_than_r2_at": [],
     "notes": [
-      "a ticket is k = 32 YPIR+SP queries to one table, one per tree; the table is masked afresh for each purchase, as in R1 and R2, so YPIR's offline step, which needs no message from the buyer, runs once per ticket",
+      "a ticket is k YPIR+SP queries to one table, one per tree; the table is masked afresh for each purchase, as in R1 and R2, so YPIR's offline step, which needs no message from the buyer, runs once per ticket",
       "YPIR+SP serves one client per run (its README and run.rs), so the k queries are counted as k single queries; batching them was not measured",
-      "only this set was run: running YPIR was allowed for this one command; the other sets keep the figures modelled from its paper in retrievals.json",
-      "times are YPIR's own: the server's online time averaged over 3 trials after a warm-up, and the client's query generation; the run used one process with no network"
+      "times are YPIR's own: the server's online time averaged over 3 trials after a warm-up, and the client's query generation; each run used one process with no network"
     ]
   }
 }

@@ -1,24 +1,47 @@
 {
   "phase": 7,
   "date": "2026-12-16",
-  "commit": "d16daf985543e4df547d93dbcf87633c4ed9bc8f64160258cbf47e634e199346",
+  "commit": "08d59dbc869fc56e6eba333210c6eab2eaa54c4b8c085409fbd3d040c2aa30e0",
   "uncommitted_changes": false,
-  "command": "python3 contracts/measure7.py (runs: forge script script/Phase7.s.sol:Phase7 --broadcast against anvil --hardfork prague)",
-  "input": "set q8-k32-a12, key from keccak256(\"eth-blind-gas: phase 7 anvil key\"); the ticket's leaves fetched by R2 (`ticket-hash issue`); D = 0.01 ether, f = 0.0001 ether, payer deposit 2 ether and stake 1 ether, put by a stand-in for the issuer contract (contracts/test/utils/HashHost.sol)",
+  "command": "python3 contracts/measure7.py (runs: forge script script/Phase7.s.sol:Phase7 --broadcast against anvil --hardfork prague, with PHASE7_RETRIEVAL=r4)",
+  "input": "set q8-k32-a12, key from keccak256(\"eth-blind-gas: phase 7 anvil key\"); the ticket's leaves fetched by R4 (`ticket-hash issue`); D = 0.01 ether, f = 0.0001 ether, payer deposit 2 ether and stake 1 ether, put by a stand-in for the issuer contract (contracts/test/utils/HashHost.sol)",
   "toolchain": {
     "solc": "0.8.28 (foundry.toml: via_ir, optimizer_runs 1000000, evm_version prague)",
     "forge": "forge Version: 1.7.1",
     "anvil": "anvil Version: 1.7.1",
     "rustc": "rustc 1.97.0 (2d8144b78 2026-07-07)",
     "entry_point": "eth-infinitism/account-abstraction v0.9.0 b36a1ed52ae00da6f8a4c8d50181e2877e4fa410",
+    "cxx": "c++ (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0",
+    "ypir": {
+      "code": "github.com/menonsamir/ypir at a73e550a469605c2fa23945a4d96c20fb2f4a839, with spiral-rs at 6929441c6551769b7d099d3af3df347cde3bae7b as its Cargo.lock pins it; MIT",
+      "build": "ext/setup.sh: cargo build --release --locked --bin run, with the checkout's rust-toolchain.toml (nightly-2024-02-07) and .cargo/config.toml (-C target-cpu=native)",
+      "rustc": "rustc 1.78.0-nightly (256b6fb19 2024-02-06)",
+      "arguments": "RECORDS 28672 1 3 --is-simplepir REPORT: num_items, item_size_bits, num_clients 1, trials 3 after one warm-up, YPIR+SP",
+      "database": "random, as YPIR's benchmark makes it; its cost does not depend on the contents"
+    },
+    "pool_and_the_r4_driver": {
+      "code": "github.com/tremblaythibaultl/ot-pq-oprf at 80e2e396e5fa883bd34f4b8262149f1a8d5108f0, main.cpp; MIT",
+      "libote": "github.com/osu-crypto/libOTe at e05696d14ec617debdec7aa7750c75d0fd89d34c, with ENABLE_IKNP, ENABLE_KKRT, ENABLE_SILENTOT and ENABLE_MR_KYBER",
+      "build": "ext/setup.sh: CMake Release (-O3 -DNDEBUG)",
+      "parameters_in_main_cpp": {
+        "n": 482,
+        "lg_q": 12,
+        "lg_p": 8,
+        "delta": 16,
+        "tau": 65536,
+        "kappa": 6144,
+        "num_rounds": 10
+      }
+    },
     "machine": "4 threads, model name\t: Intel(R) Xeon(R) Processor @ 2.30GHz"
   },
   "output": {
     "claim": "one 0x05 ticket, fetched by a private retrieval, is spent through the ERC-4337 paymaster on anvil from a fresh EIP-7702 account that never held ether",
     "verdict": "holds",
-    "retrieval": "r2",
-    "retrieval_up_bytes": 2015616,
-    "retrieval_down_bytes": 1976064,
+    "retrieval": "r4",
+    "retrieval_with_the_fewest_bytes_per_ticket_at_this_set": "r4_table",
+    "retrieval_up_bytes": 370720,
+    "retrieval_down_bytes": 8224,
     "transactions": [
       {
         "call": "deploy EntryPoint",
@@ -51,7 +74,7 @@
       {
         "call": "handleOps",
         "type": 4,
-        "gas_used": 442738,
+        "gas_used": 442930,
         "status": 1,
         "calldata_bytes": 8484
       }
@@ -61,11 +84,12 @@
       "paymaster_unspent_key_of_the_same_pay": "0x0000000000000000000000000000000000000000",
       "paymaster_redeemed": 1,
       "account_ether_wei": 0,
-      "account_entry_point_deposit_wei": 9392372071002072,
+      "account_entry_point_deposit_wei": 9391955892013728,
       "account_code": "0xef0100e7f1725e7734ce288f8367e1bb143e90bb3f0512"
     },
     "notes": [
-      "the retrieval with the fewest bytes per ticket is R4, whose oblivious PRF was not run here (its bytes are Pool's as quoted); the ticket spent was fetched by R2, the fewest among the retrievals run end to end here, at every set",
+      "the ticket was fetched by R4 with the table downloaded (R4-table): its k masks came from Pool's oblivious PRF, run by the R4 driver (ext/r4) inside `ticket-hash issue`, with one PRF key per tree; the buyer unmasked its k entries and checked each against the published leaf hash",
+      "retrieval_up_bytes and retrieval_down_bytes are the PRF's online request and response, counted on the driver's socket; they exclude the PRF's preprocessing and the masked table, which a buyer fetches once per key (results/phase-7/r4.json)",
       "the payer was deployed by a stand-in that serves payerConfig and computes chi as TicketIssuer does with scheme 0x05; TicketIssuer itself registers scheme 0x01 only",
       "unspentKey returns zero for the same pay after the spend: kappa is recorded as spent"
     ]

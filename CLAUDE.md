@@ -90,6 +90,8 @@ print it or paste it anywhere. Local chains use their own development keys.
   Commonware's `commonware-cryptography`.
 - Foundry with a pinned `solc_version` for the contracts.
 - TypeScript only where it meets a mempool node.
+- C++20 only in `ext/r4/`, the driver that runs Pool's oblivious PRF, which
+  is C++ (`decisions/0028` on the branch `plan`).
 - Python 3 for the checks in `scripts/`.
 
 Run `scripts/check-all.sh` before committing. CI runs the same checks.
