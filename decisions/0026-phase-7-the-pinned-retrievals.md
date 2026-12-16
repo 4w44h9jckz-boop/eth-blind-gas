@@ -1,0 +1,39 @@
+# 0026: Phase 7's pinned retrievals and oblivious transfer
+
+Date: 2026-12-16. Items 1 to 4 were taken at the start of Phase 7, before
+any measurement; item 5 records what happened when the runs were tried.
+
+1. **The oblivious transfer is Masny and Rindal's, over ML-KEM-768, written
+   in Rust here** (`crates/ticket-hash/src/ot.rs`). Masny and Rindal,
+   "Endemic Oblivious Transfer", ACM CCS 2019, ePrint 2019/706, is the
+   construction libOTe instantiates with Kyber as `MR-Kyber`. It needs one
+   message each way and only a KEM, and RustCrypto's `ml-kem` 0.3.8 gives
+   FIPS 203's key encoding, which the construction adds to and subtracts
+   from coefficient by coefficient. Writing it here keeps R1 and R2 in one
+   language and one process, so every byte is counted the same way. It is
+   not audited.
+2. **R3 is YPIR+SP**: Menon and Wu, USENIX Security 2024, ePrint 2024/270,
+   at `github.com/menonsamir/ypir` commit `a73e550`, with `spiral-rs` at
+   `6929441` as its lock file pins it, MIT. It is the public single-server
+   PIR that needs no client hint and serves large records. Its SimplePIR
+   variant (YPIR+SP) is the one for records of kilobytes, which a column of
+   the masked table is.
+3. **R4's oblivious PRF is Pool**: Davidson, Deo and Tremblay Thibault, ACM
+   CCS 2025, ePrint 2025/1816, at `github.com/tremblaythibaultl/ot-pq-oprf`
+   commit `80e2e396e5fa883bd34f4b8262149f1a8d5108f0`, MIT, on libOTe
+   `e05696d` with `MR-Kyber` base OTs. It is post-quantum, with 11.9 kB
+   online per 128-bit evaluation in its paper. Its paper proves it secure
+   against semi-honest parties only, and that is the caveat R4 carries: a
+   buyer that deviates could learn more of the PRF key than one output.
+   The alternative, a Legendre-symbol OPRF that aims at malicious security
+   (`2HashFramework` at `6dd4c863645cab211ad2858abd1caaa44914d8c5`, MIT), is
+   kept for the case where that caveat matters; it was not measured here.
+4. **Each tree has its own PRF key in R4**, so the issuer counts
+   evaluations per tree, $k$ a purchase, and the buyer gets at most one
+   leaf per tree per purchase, as with R1's transfers.
+5. **What was run.** Both external implementations were built here. Their
+   own benchmarks were not run: running either built binary was refused by
+   the session's permission mode, and a refused action is not done another
+   way. Their figures in `results/phase-7/` are quoted from their papers,
+   with table and date, and marked as not measured. The runs are left for the
+   owner to approve.

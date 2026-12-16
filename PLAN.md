@@ -63,7 +63,21 @@ are not on the branch `plan` are the files on `main` and its phase branches.
   posted; the Sepolia and Hegota deployments and the notes' posting wait for
   the owner.
 - **Phase 7:** approved by the owner on 2026-12-16 as an exploration
-  (`decisions/0025`), and started on the working branch.
+  (`decisions/0025`), and built on the working branch
+  (`results/phase-7/` and `docs/spec/10-hash-ticket.md` there,
+  `decisions/0026` and `0027`). None of its "would show it wrong" happened.
+  The `0x05` check fits the frames draft's 100,000 at the three sets with
+  $k = 16$ (74,588 to 91,752 gas) and ERC-7562's 500,000 at all six. R2
+  moves fewer bytes than R1 at every set, and R4 fewer still. The issuer's
+  view of R2 was not told apart under two messages, and the forgery test
+  met the bound and did not exceed it. Three departures from the plan: R3
+  (YPIR) and R4's oblivious PRF (Pool) were built at pinned commits but not
+  run, because the session's permission mode refused to run them, so their
+  figures are quoted from their papers; the ticket spent on anvil was
+  fetched by R2, not by R4, which has the fewest bytes; and its payer was
+  deployed by a stand-in, since the issuer contract registers `0x01` only.
+  `0x05` is not listable: its blindness is computational, and its answers
+  are not publicly checkable.
 
 The phases below are unchanged: what each delivers, when it is done and what
 would show it wrong are as first written. Phase 7 was written on 2026-12-16,
