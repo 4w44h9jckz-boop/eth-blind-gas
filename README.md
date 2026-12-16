@@ -89,6 +89,7 @@ python3 contracts/measure7.py
 | --- | --- |
 | [docs/spec/](docs/spec/) | The specification draft: the ticket, the schemes, issuance, the escrow, the two routes, mempool admission, the threat model, paid reads, and the ticket checked by hashing alone. |
 | [docs/write-up.md](docs/write-up.md) | What was built, what was measured, what was shown wrong, and what is open. |
+| [docs/posts/](docs/posts/) | Two drafts for ethresear.ch, not posted: the ticket on BLS and its two routes, and the ticket checked by hashing alone. |
 | [docs/notes/](docs/notes/) | Notes for the authors of EIP-8141 and ERC-7562, the standards the routes run on, and a survey of blind post-quantum signatures. |
 | [docs/sources.md](docs/sources.md) | Where each piece was built before, at which commit, and under which licence. |
 | [crates/](crates/) | The Rust implementation: the ticket core, the issuer and its daemon, the wallet, frame transactions, the admission reference, the read server, the hash-based ticket and its retrievals, the tool the scripts call, and the crate that writes the vectors. |
