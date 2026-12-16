@@ -1,0 +1,346 @@
+{
+  "phase": 7,
+  "date": "2026-12-16",
+  "commit": "301bcf6ab8002f1fcb6d61ede1873e431501ffc3de7bde04d084787eb0726ab6",
+  "uncommitted_changes": false,
+  "command": "python3 contracts/pool7.py LOG, where LOG was written on 2026-12-16 in Pool's checkout by: cd build && timeout 600 ./oprf > LOG 2>&1",
+  "input": "Pool's log of that run; results/phase-7/retrievals.json for the sets and R4's PIR part",
+  "toolchain": {
+    "pool": {
+      "code": "github.com/tremblaythibaultl/ot-pq-oprf at 80e2e396e5fa883bd34f4b8262149f1a8d5108f0, main.cpp; MIT",
+      "libote": "github.com/osu-crypto/libOTe at e05696d14ec617debdec7aa7750c75d0fd89d34c, with ENABLE_IKNP, ENABLE_KKRT, ENABLE_SILENTOT and ENABLE_MR_KYBER",
+      "build": "CMake Release (-O3 -DNDEBUG), g++ 13.3.0",
+      "parameters_in_main_cpp": {
+        "n": 482,
+        "lg_q": 12,
+        "lg_p": 8,
+        "delta": 16,
+        "tau": 65536,
+        "kappa": 6144,
+        "num_rounds": 10
+      }
+    },
+    "machine": "4 threads, model name\t: Intel(R) Xeon(R) Processor @ 2.30GHz"
+  },
+  "output": {
+    "claim": "R4's oblivious PRF cost, from Pool's own benchmark, in place of the figures quoted from its paper",
+    "rows_per_128_bit_mask": 16,
+    "online_bits_per_row": 5916,
+    "online_bytes_per_128_bit_mask": 11864,
+    "online_bytes_per_128_bit_mask_as_quoted": 11900,
+    "online_bytes_measured": false,
+    "online_client_us_per_row_mean": 2.5,
+    "online_server_us_per_row_mean": 1.5,
+    "outputs_checked": false,
+    "preprocessing": {
+      "variant": "Silent OT (n OTs), the one Pool's paper quotes in its Table 2",
+      "rows_covered": 65536,
+      "masks_of_128_bits_covered": 4096,
+      "client_sent_bytes": 811069,
+      "server_sent_bytes": 870973,
+      "bytes": 1682042,
+      "ms_as_printed": {
+        "phase_one_each_side": 15,
+        "phase_one_extension_both_sides": 152,
+        "phase_two_receiver_client": 61,
+        "phase_two_sender_server": 39
+      },
+      "per": "one buyer and one PRF key: the server's correction bits are its key XOR the choice bits of phase one, so one preprocessing cannot serve two keys without showing their XOR"
+    },
+    "sets": {
+      "q8-k32-a12": {
+        "k": 32,
+        "oprf_bytes_per_ticket": 379648,
+        "oprf_bytes_per_ticket_as_quoted": 380800,
+        "r4_table_bytes_per_ticket": 379648,
+        "r4_pir_bytes_per_ticket": 1532800,
+        "oprf_client_s_per_ticket": 0.00128,
+        "oprf_server_s_per_ticket": 0.000768,
+        "preprocessing_bytes_per_buyer_and_key": {
+          "one_prf_key_per_tree": 53825344,
+          "one_prf_key_for_all_trees": 1682042,
+          "tickets_one_preprocessing_covers_with_one_key": 128
+        },
+        "r1_bytes_per_ticket": 4091904,
+        "r2_bytes_per_ticket": 3991680
+      },
+      "q8-k16-a16": {
+        "k": 16,
+        "oprf_bytes_per_ticket": 189824,
+        "oprf_bytes_per_ticket_as_quoted": 190400,
+        "r4_table_bytes_per_ticket": 189824,
+        "r4_pir_bytes_per_ticket": 2461376,
+        "oprf_client_s_per_ticket": 0.00064,
+        "oprf_server_s_per_ticket": 0.000384,
+        "preprocessing_bytes_per_buyer_and_key": {
+          "one_prf_key_per_tree": 26912672,
+          "one_prf_key_for_all_trees": 1682042,
+          "tickets_one_preprocessing_covers_with_one_key": 256
+        },
+        "r1_bytes_per_ticket": 20029440,
+        "r2_bytes_per_ticket": 5638464
+      },
+      "q10-k32-a14": {
+        "k": 32,
+        "oprf_bytes_per_ticket": 379648,
+        "oprf_bytes_per_ticket_as_quoted": 380800,
+        "r4_table_bytes_per_ticket": 379648,
+        "r4_pir_bytes_per_ticket": 2685824,
+        "oprf_client_s_per_ticket": 0.00128,
+        "oprf_server_s_per_ticket": 0.000768,
+        "preprocessing_bytes_per_buyer_and_key": {
+          "one_prf_key_per_tree": 53825344,
+          "one_prf_key_for_all_trees": 1682042,
+          "tickets_one_preprocessing_covers_with_one_key": 128
+        },
+        "r1_bytes_per_ticket": 11458560,
+        "r2_bytes_per_ticket": 6539392
+      },
+      "q10-k16-a18": {
+        "k": 16,
+        "oprf_bytes_per_ticket": 189824,
+        "oprf_bytes_per_ticket_as_quoted": 190400,
+        "r4_table_bytes_per_ticket": 189824,
+        "r4_pir_bytes_per_ticket": 4732928,
+        "oprf_client_s_per_ticket": 0.00064,
+        "oprf_server_s_per_ticket": 0.000384,
+        "preprocessing_bytes_per_buyer_and_key": {
+          "one_prf_key_per_tree": 26912672,
+          "one_prf_key_for_all_trees": 1682042,
+          "tickets_one_preprocessing_covers_with_one_key": 256
+        },
+        "r1_bytes_per_ticket": 76796928,
+        "r2_bytes_per_ticket": 10266240
+      },
+      "q12-k32-a16": {
+        "k": 32,
+        "oprf_bytes_per_ticket": 379648,
+        "oprf_bytes_per_ticket_as_quoted": 380800,
+        "r4_table_bytes_per_ticket": 379648,
+        "r4_pir_bytes_per_ticket": 5065344,
+        "oprf_client_s_per_ticket": 0.00128,
+        "oprf_server_s_per_ticket": 0.000768,
+        "preprocessing_bytes_per_buyer_and_key": {
+          "one_prf_key_per_tree": 53825344,
+          "one_prf_key_for_all_trees": 1682042,
+          "tickets_one_preprocessing_covers_with_one_key": 128
+        },
+        "r1_bytes_per_ticket": 40058880,
+        "r2_bytes_per_ticket": 11345792
+      },
+      "q12-k16-a20": {
+        "k": 16,
+        "oprf_bytes_per_ticket": 189824,
+        "oprf_bytes_per_ticket_as_quoted": 190400,
+        "r4_table_bytes_per_ticket": 189824,
+        "r4_pir_bytes_per_ticket": 9739968,
+        "oprf_client_s_per_ticket": 0.00064,
+        "oprf_server_s_per_ticket": 0.000384,
+        "preprocessing_bytes_per_buyer_and_key": {
+          "one_prf_key_per_tree": 26912672,
+          "one_prf_key_for_all_trees": 1682042,
+          "tickets_one_preprocessing_covers_with_one_key": 256
+        },
+        "r1_bytes_per_ticket": 303433728,
+        "r2_bytes_per_ticket": 19398976
+      }
+    },
+    "parsed": {
+      "sections": {
+        "0: phase one of preprocessing with \"unwasteful\" IKNP": {
+          "phase one iknp unwasteful receiver": {
+            "ms": 103,
+            "sent": 47808912,
+            "received": 327712
+          },
+          "phase one iknp unwasteful sender": {
+            "ms": 120,
+            "sent": 327712,
+            "received": 47808912
+          }
+        },
+        "1: phase two of preprocessing with IKNP/Naor-Pinkas": {
+          "phase two iknp receiver": {
+            "ms": 21,
+            "sent": 4620352,
+            "received": 327712
+          },
+          "phase two iknp sender": {
+            "ms": 24,
+            "sent": 327712,
+            "received": 4620352
+          }
+        },
+        "2: phase one of preprocessing with Silent OT (n OTs)": {
+          "phase one silent ot receiver": {
+            "ms": 15,
+            "sent": 439757,
+            "received": 351856
+          },
+          "phase one silent ot sender": {
+            "ms": 15,
+            "sent": 351856,
+            "received": 439757
+          },
+          "extension_ms": 152
+        },
+        "3: phase two of preprocessing with Silent OT/Naor-Pinkas": {
+          "phase two silent ot receiver": {
+            "ms": 61,
+            "sent": 459213,
+            "received": 431216
+          },
+          "phase two silent ot sender": {
+            "ms": 39,
+            "sent": 431216,
+            "received": 459213
+          }
+        },
+        "4: phase one of preprocessing with Silent OT (n * kappa OTs)": {
+          "phase one silent ot unwasteful receiver": {
+            "ms": 737,
+            "sent": 465357,
+            "received": 455024
+          },
+          "phase one silent ot unwasteful sender": {
+            "ms": 396,
+            "sent": 455024,
+            "received": 465357
+          }
+        },
+        "5: phase two of preprocessing with Silent OT/Naor-Pinkas": {
+          "phase two silent ot receiver": {
+            "ms": 57,
+            "sent": 459213,
+            "received": 431216
+          },
+          "phase two silent ot sender": {
+            "ms": 37,
+            "sent": 431216,
+            "received": 459213
+          }
+        },
+        "6: Computing preprocessing for online example": {}
+      },
+      "results": [
+        {
+          "z": 40,
+          "client_us": 11,
+          "server_us": 3,
+          "bytes_as_printed": 739
+        },
+        {
+          "z": 24,
+          "client_us": 1,
+          "server_us": 2,
+          "bytes_as_printed": 739
+        },
+        {
+          "z": 221,
+          "client_us": 2,
+          "server_us": 2,
+          "bytes_as_printed": 739
+        },
+        {
+          "z": 148,
+          "client_us": 2,
+          "server_us": 1,
+          "bytes_as_printed": 739
+        },
+        {
+          "z": 168,
+          "client_us": 1,
+          "server_us": 1,
+          "bytes_as_printed": 739
+        },
+        {
+          "z": 237,
+          "client_us": 1,
+          "server_us": 1,
+          "bytes_as_printed": 739
+        },
+        {
+          "z": 180,
+          "client_us": 2,
+          "server_us": 2,
+          "bytes_as_printed": 739
+        },
+        {
+          "z": 111,
+          "client_us": 2,
+          "server_us": 1,
+          "bytes_as_printed": 739
+        },
+        {
+          "z": 221,
+          "client_us": 1,
+          "server_us": 1,
+          "bytes_as_printed": 739
+        },
+        {
+          "z": 116,
+          "client_us": 2,
+          "server_us": 1,
+          "bytes_as_printed": 739
+        }
+      ]
+    },
+    "log": [
+      "Benchmarking alternative preprocessing procedures...",
+      "Client complexity is taken as phase one sender + phase two receiver, and vice-versa for the server complexity.",
+      "Benchmarking for phase one of preprocessing with \"unwasteful\" IKNP...",
+      "phase one iknp unwasteful receiver in 103ms, sent 47808912 bytes and received 327712 bytes",
+      "phase one iknp unwasteful sender in 120ms, sent 327712 bytes and received 47808912 bytes",
+      "",
+      "Benchmarking for phase two of preprocessing with IKNP/Naor-Pinkas...",
+      "phase two iknp receiver in 21ms, sent 4620352 bytes and received 327712 bytes",
+      "phase two iknp sender in 24ms, sent 327712 bytes and received 4620352 bytes",
+      "",
+      "",
+      "Benchmarking for phase one of preprocessing with Silent OT (n OTs)...",
+      "phase one silent ot receiver in 15ms, sent 439757 bytes and received 351856 bytes",
+      "phase one silent ot sender in 15ms, sent 351856 bytes and received 439757 bytes",
+      "Extending phase one results...",
+      "Extension took 152ms",
+      "",
+      "Benchmarking for phase two of preprocessing with Silent OT/Naor-Pinkas...",
+      "phase two silent ot receiver in 61ms, sent 459213 bytes and received 431216 bytes",
+      "phase two silent ot sender in 39ms, sent 431216 bytes and received 459213 bytes",
+      "",
+      "",
+      "Benchmarking for phase one of preprocessing with Silent OT (n * kappa OTs)...",
+      "phase one silent ot unwasteful receiver in 737ms, sent 465357 bytes and received 455024 bytes",
+      "phase one silent ot unwasteful sender in 396ms, sent 455024 bytes and received 465357",
+      "",
+      "Benchmarking for phase two of preprocessing with Silent OT/Naor-Pinkas...",
+      "phase two silent ot receiver in 57ms, sent 459213 bytes and received 431216 bytes",
+      "phase two silent ot sender in 37ms, sent 431216 bytes and received 459213 bytes",
+      "",
+      "",
+      "Computing preprocessing for online example...",
+      "phase one iknp receiver, sent 505843504 bytes and received 327712 bytes",
+      "phase one iknp sender, sent 327712 bytes and received 505843504 bytes",
+      "phase two kkrt receiver, sent 4522528 bytes and received 434240 bytes",
+      "phase two kkrt sender, sent 434240 bytes and received 4522528 bytes",
+      "",
+      "Computing 10 evaluations of the Pool OPRF...",
+      "Result: 40 computed in 11\u00b5s for the client and 3\u00b5s for the server with communication complexity 739B.",
+      "Result: 24 computed in 1\u00b5s for the client and 2\u00b5s for the server with communication complexity 739B.",
+      "Result: 221 computed in 2\u00b5s for the client and 2\u00b5s for the server with communication complexity 739B.",
+      "Result: 148 computed in 2\u00b5s for the client and 1\u00b5s for the server with communication complexity 739B.",
+      "Result: 168 computed in 1\u00b5s for the client and 1\u00b5s for the server with communication complexity 739B.",
+      "Result: 237 computed in 1\u00b5s for the client and 1\u00b5s for the server with communication complexity 739B.",
+      "Result: 180 computed in 2\u00b5s for the client and 2\u00b5s for the server with communication complexity 739B.",
+      "Result: 111 computed in 2\u00b5s for the client and 1\u00b5s for the server with communication complexity 739B.",
+      "Result: 221 computed in 1\u00b5s for the client and 1\u00b5s for the server with communication complexity 739B.",
+      "Result: 116 computed in 2\u00b5s for the client and 1\u00b5s for the server with communication complexity 739B."
+    ],
+    "notes": [
+      "the online bytes are Pool's formula, as its code prints them and its paper states them, with the paper's 256 bits of session values per 128-bit output; they were not counted on a channel",
+      "the online times are measured, one row at a time, both parties in one process; a 128-bit mask is 16 rows, so its times are 16 times a row's",
+      "the outputs were not checked: main.cpp checks each against the PRF computed in the clear with an assert, which the Release build's -DNDEBUG removes",
+      "the preprocessing serves one buyer and one PRF key, for up to 2^16 rows, 4,096 masks; with one PRF key per tree, as decisions/0026 on the branch plan chose, a buyer needs k of them for each key",
+      "a row is 8 bits of output; a buyer who spends 16 - u rows on each of several inputs and guesses the other 8u bits against the leaf hashes gets more leaves than it paid for; docs/spec/10-hash-ticket.md, section 5, bounds what that costs the forgery bound"
+    ]
+  }
+}

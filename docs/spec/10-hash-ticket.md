@@ -154,7 +154,8 @@ ways are compared, each measured per ticket and per key for each set
   kept for the key. Its $k$ masks come from $k$ evaluations of a
   post-quantum oblivious PRF, Pool (Davidson, Deo and Tremblay Thibault, ACM
   CCS 2025, ePrint 2025/1816). One PRF key per tree lets the issuer count
-  evaluations per tree, one per purchase.
+  evaluations per tree, one per purchase. A Pool evaluation is one row of 8
+  bits, so a mask of 128 bits, hashed to 18 bytes, takes 16 rows.
 
 The authentication paths come from the public leaf hashes: either all of
 them, downloaded once per key, or by SimplePIR on each height's nodes, a hint
@@ -163,32 +164,36 @@ downloads them checks them against the root; a buyer that fetches paths
 checks each path against the root.
 
 Bytes moved per ticket, up and down together, for one purchase at each set
-(`results/phase-7/retrievals.json`, commit `d16daf9`):
+(`results/phase-7/retrievals.json`, commit `d16daf9`; R3 measured from
+`ypir.json`, and R4's oblivious PRF from `pool.json`):
 
 | Set | R1 | R2 | R3, modelled | R4, table | R4, PIR |
 | --- | --- | --- | --- | --- | --- |
-| `q8-k32-a12` | 4.09 MB | 3.99 MB | 27.5 MB; 17.7 MB measured | 381 kB | 1.53 MB |
+| `q8-k32-a12` | 4.09 MB | 3.99 MB | 27.5 MB; 17.7 MB measured | 380 kB | 1.53 MB |
 | `q8-k16-a16` | 20.0 MB | 5.64 MB | 14.1 MB | 190 kB | 2.46 MB |
-| `q10-k32-a14` | 11.5 MB | 6.54 MB | 27.8 MB | 381 kB | 2.69 MB |
+| `q10-k32-a14` | 11.5 MB | 6.54 MB | 27.8 MB | 380 kB | 2.69 MB |
 | `q10-k16-a18` | 76.8 MB | 10.3 MB | 14.2 MB | 190 kB | 4.73 MB |
-| `q12-k32-a16` | 40.1 MB | 11.3 MB | 28.1 MB | 381 kB | 5.07 MB |
+| `q12-k32-a16` | 40.1 MB | 11.3 MB | 28.1 MB | 380 kB | 5.07 MB |
 | `q12-k16-a20` | 303 MB | 19.4 MB | 14.3 MB | 190 kB | 9.74 MB |
 
 Every retrieval takes one round trip a ticket. Beyond these, each buyer
 downloads once per key what the key's tickets share:
 - in R1 to R3, the leaf hashes, as large as the table (2.36 to 302 MB);
 - in R4 by table, twice that, the masked table and the leaf hashes;
-- in R4 by PIR, the leaf hashes and the hint (3.47 to 310 MB).
+- in R4 by PIR, the leaf hashes and the hint (3.47 to 310 MB);
+- in R4, also Pool's preprocessing with the issuer, 1.68 MB both ways for
+  each PRF key: with a key per tree, 26.9 MB at $k = 16$ and 53.8 MB at
+  $k = 32$.
 
 R1's bytes are mostly the table it sends; R2's are the hint and the
 queries, which grow as the square root of the table; R3's are YPIR's
 queries, one a tree, 487 kB each as measured at `q8-k32-a12` and 686 kB in
-its paper at 1 GB; R4's are the oblivious PRF's, 11.9 kB a tree. R2 moves fewer bytes than R1 at every set,
-and R4 fewer than R2. The issuer spends 0.04 to 4.7 s a ticket on R1 and
+its paper at 1 GB; R4's are the oblivious PRF's, 11,864 bytes a tree. R2
+moves fewer bytes than R1 at every set, and R4 fewer than R2. The issuer spends 0.04 to 4.7 s a ticket on R1 and
 0.23 to 25 s on R2, since the masked table, and in R2 its hint, are made
 afresh for each ticket. R4 builds its table once per key (0.01 to 1.6 s)
 and, by PIR, its hint (0.16 to 16 s), and then answers a ticket's queries in
-0.01 to 0.87 s, beside the oblivious PRF, which was not run. The buyer
+0.01 to 0.87 s, beside the oblivious PRF's 0.8 ms at most. The buyer
 spends at most 0.03 s on R1 and 0.22 to 2.1 s on R2. All on four threads of
 a Xeon at 2.30 GHz, in one process, with no network.
 
@@ -202,10 +207,20 @@ none at the two other sets.
 **What was measured, and what is quoted.** R1 and R2 run end to end in one
 process, every message serialized and counted, and each recovered leaf is
 checked against its leaf hash. R4's table and PIR are measured with
-keccak256 in place of the oblivious PRF; the PRF's bytes are Pool's as its
-paper states them, 11.9 kB online for a 128-bit output. Pool's benchmark
-was built at its pinned commit but not run (`decisions/0026` on the branch
-`plan`). R3 is measured at one set, `q8-k32-a12`, by YPIR's own benchmark at
+keccak256 in place of the oblivious PRF, and the PRF's cost comes from
+Pool's own benchmark at its pinned commit, run once (`results/phase-7/pool.json`).
+Its online bytes are not counted on a channel: Pool's code prints them from
+a formula, $n \log_2 q + \log_2 \Delta + \Delta \log_2 p = 5{,}916$ bits a
+row, and with the paper's 256 bits of session values a 128-bit mask is
+11,864 bytes, against the 11.9 kB its paper states. Its times are measured:
+2.5 microseconds for the client and 1.5 for the server a row, on average
+over 10 rows. Its preprocessing is counted on its sockets: 811,069 bytes
+from the client and 870,973 from the server, for $2^{16}$ rows, 4,096 masks,
+between one buyer and one PRF key. One preprocessing cannot serve two keys,
+since the server's correction bits are its key XOR its choice bits, and two
+of them would show the XOR of two keys. The benchmark checks its outputs
+with an assertion that its release build compiles out, so they were not
+checked. R3 is measured at one set, `q8-k32-a12`, by YPIR's own benchmark at
 its pinned commit, run once on a database of the table's size
 (`results/phase-7/ypir.json`): a query is 487,424 bytes up and 12,288 down,
 answered in 54 ms after an offline step of 1.03 s on the table. With R1's
@@ -261,6 +276,28 @@ than one output, and so more leaves than it paid for. R4 with Pool is
 therefore not a construction for an open market; a maliciously secure
 post-quantum OPRF would be needed, at a cost not measured here.
 
+**Eight bits a row.** Even a maliciously secure single-row OPRF would not
+be enough. The issuer counts rows, and it cannot tell whether a buyer's 16
+rows are those of one input. A buyer can instead spend $16 - u$ rows on each
+of several leaves and guess each leaf's other $8u$ bits, checking each guess
+against the leaf hash. It then knows up to $16 q / (16 - u)$ leaves of a tree,
+for $2^{8u}$ hashes each, and a digest query lands with probability at most
+$\left(16 q / ((16 - u) t)\right)^k$. The forger pays the larger of the
+guessing and the digest search, and chooses $u$ to make it smallest: about
+$2^{90}$ hashes at the sets with $k = 32$, at $u = 9$, and $2^{102}$ to
+$2^{105}$ at those with $k = 16$, rather than $2^{128}$. These figures are
+argued here, not measured. Closing the gap needs an oblivious PRF whose one
+evaluation gives the whole mask, or rows bound to one input.
+
+**One PRF key, or one per tree.** One key per tree lets the issuer count per
+tree, but the bound of section 4 needs only the total. If a buyer knows
+$|S_c|$ leaves of tree $c$, with $\sum_c |S_c| \le k q$, then
+$\prod_c |S_c| \le q^k$, by the inequality of arithmetic and geometric means,
+so one key for all trees, with the issuer counting $k$ masks a purchase,
+keeps the bound. It needs one preprocessing a buyer instead of $k$, and one
+covers 128 tickets at $k = 32$ and 256 at $k = 16$. The measurements keep
+one key per tree, as `decisions/0026` on the branch `plan` chose.
+
 ## 6. On chain
 
 On the ERC-4337 route a `0x05` ticket is checked in the paymaster's
@@ -304,8 +341,8 @@ carried 8,484 bytes of calldata. After it the payer had counted one
 redemption and recorded $\kappa$ as spent, the same `pay` found no unspent
 key, and the account held no ether. The plan asked for the spend to use the
 retrieval with the fewest bytes a ticket, which is R4; R4's oblivious PRF
-was not run here, so the ticket was fetched by R2, the fewest among the
-retrievals run end to end.
+was run only as Pool's own benchmark, not with a ticket, so the ticket was
+fetched by R2, the fewest among the retrievals run end to end.
 
 No frames payer for `0x05` was built. EIP-8288's leanSPHINCS dependency
 (Draft, `ethereum/EIPs` at `141441e`, read 2026-12-16) prices one leanSPHINCS
@@ -376,9 +413,11 @@ computation.
 
 ## 10. Open
 
-- A maliciously secure post-quantum OPRF for R4, and its cost.
-- R3 at the five other sets, and Pool, measured here, which needs their
-  benchmarks run.
+- A maliciously secure post-quantum OPRF for R4 whose one evaluation gives
+  a whole mask (section 5), and its cost.
+- R3 at the five other sets, which needs YPIR's benchmark run for each.
+- R4 end to end, with Pool in the buyer and the issuer, and one PRF key for
+  all trees (section 5).
 - A statistically receiver-private transfer for R1 (section 7).
 - A verifier generated as leanSPHINCS's is, to close the gas gap recorded in
   `results/phase-7/gas.json`.
