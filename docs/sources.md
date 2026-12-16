@@ -11,10 +11,10 @@ pieces are not vendored as they are.
 | Repository | Commit read | What is used | Licence |
 | --- | --- | --- | --- |
 | [kohaku-rs](https://github.com/4w44h9jckz-boop/kohaku-rs) | `master` at `e2c14ac` | `crates/frame-ticket`: threshold blind BLS on Commonware (`src/blind.rs`), the issuer committee and its shared count (`src/issuers.rs`), the frames ticket and its EIP-2537 encodings (`src/ticket.rs`), the bound ticket (`src/bound.rs`) and the paymaster bytecode (`contracts/`); `crates/ticket-read`, a private read paid with a ticket; `crates/frame-secrets`, derivation from a seed; `crates/userop-kit`, ERC-4337 operations | none declared at this commit: no licence file, and no licence field in its Cargo manifests. Nothing is copied from it; what is needed is written afresh from `docs/spec/` |
-| [exp-frames](https://github.com/4w44h9jckz-boop/exp-frames) | `main` at `4da238c` | experiment 36, blind tickets on the Hegota testnet (`experiments/36-blind-tickets/`, with `TicketPaymaster.yul` and its record); experiment 37, a read paid with a ticket; experiment 48, the bound ticket (`BoundTicketPaymaster.yul`); experiment 21, ERC-4337 v0.8 beside frames | Apache-2.0 |
+| [exp-frames](https://github.com/4w44h9jckz-boop/exp-frames) | `main` at `4da238c` | experiment 36, blind tickets on the Hegota testnet (`experiments/36-blind-tickets/`, with `TicketPaymaster.yul` and its record); experiment 37, a private read paid with a ticket (`experiments/37-ticket-paid-read/`); experiment 48, the bound ticket (`BoundTicketPaymaster.yul`); experiment 21, ERC-4337 v0.8 beside frames | Apache-2.0 |
 | [skandha](https://github.com/4w44h9jckz-boop/skandha) | `develop` at `0ebb0c1` | `packages/framepool/src/claimticket.ts`, a node's ticket check before simulation, with EIP-2537 decoding rules; the frame pool that plays the admission vectors; the ERC-4337 mempool that Phase 3 extends | MIT |
 | [exp-mempool-l2s](https://github.com/4w44h9jckz-boop/exp-mempool-l2s) | `main` at `c961f20` | `docs/spec/10-claim-gated-admission.md`, version 6, clauses CG-1 to CG-12; `conformance/vectors/claim-gated/`; the Python reference of the ticket check under `ref/python/` | Apache-2.0 |
-| [exp-e2e-frames](https://github.com/4w44h9jckz-boop/exp-e2e-frames) | `main` at `cb88193` | experiment 04, ticket-paid spends through two nodes with two issuer sets; experiment 08, a committee's key reshared each epoch; experiment 12, the bound ticket against copies | Apache-2.0 |
+| [exp-e2e-frames](https://github.com/4w44h9jckz-boop/exp-e2e-frames) | `main` at `cb88193` | experiment 04, ticket-paid spends through two nodes with two issuer sets; experiment 08, a committee's key reshared each epoch (`experiments/08-c3-epoch-reshare/`); experiment 12, the bound ticket against copies; experiment 16, a read server's tickets settled with attesters (`experiments/16-x11-paid-reads-settled/`) | Apache-2.0 |
 | [ethrex](https://github.com/lambdaclass/ethrex) | `eip-8141-proof-frames` at `a696cc0` (2026-11-26) | the execution client Phase 4 runs, with this repository's patches (`frames/README.md`); its Hegota genesis fixture, from which the run's genesis is made at run time | MIT OR Apache-2.0 |
 
 What these runs found, and this specification carries forward:
@@ -31,6 +31,14 @@ What these runs found, and this specification carries forward:
 - **A node can check a ticket before simulation, and needs no list to
   recognise a ticket paymaster.** Source: exp-mempool-l2s's claim-gated
   proposal, and skandha's frame pool.
+- **A read server can answer a private read having seen only a ticket.**
+  Three reads of testnet accounts each spent one ticket, and each answer
+  matched the node's; checking the ticket took about 1.1 milliseconds, more
+  than the PIR answer on a small table. Source: exp-frames experiment 37's
+  README, read 2026-12-15.
+- **A reshare keeps the key, and a committee that kept its shares still
+  signs.** Source: exp-e2e-frames experiment 08. Phase 5 measures both here
+  (`docs/spec/03-issuance.md`, section 3.3).
 
 ## Libraries the code depends on (from Phase 1)
 
@@ -83,6 +91,10 @@ lockfiles committed.
 - Benhamouda, Lepoint, Loss, Orru and Raykova, "On the (in)security of ROS",
   EUROCRYPT 2021.
 - Lysyanskaya, "Security Analysis of RSA-BSSA", PKC 2023.
+- Henzinger, Hong, Corrigan-Gibbs, Meiklejohn and Vaikuntanathan, "One
+  Server for the Price of Two: Simple and Fast Single-Server Private
+  Information Retrieval", USENIX Security 2023. SimplePIR, the read's PIR
+  scheme (`docs/spec/09-reads.md`, section 3).
 - Goldberg, Reyzin, Sagga and Baldimtsi, "Efficient Noninteractive
   Certification of RSA Moduli and Beyond", ASIACRYPT 2019.
 - Vitalik Buterin, "An incomplete guide to stealth addresses", vitalik.eth.limo,

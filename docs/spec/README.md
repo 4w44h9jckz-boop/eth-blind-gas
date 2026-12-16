@@ -1,6 +1,6 @@
 # Specification draft
 
-Version 4, Phase 4. The byte layouts of the message, $\chi$, the encodings,
+Version 5, Phase 5. The byte layouts of the message, $\chi$, the encodings,
 the hash to G1, the wallet's derivation, batch verification and the ERC-4337
 binding are fixed by the vectors in `vectors/`, which the Rust and TypeScript
 implementations agree on and the contracts in `contracts/` play. The issuer
@@ -10,10 +10,26 @@ with the admission profile in front of its simulation, and the profile's
 verdicts are fixed by `vectors/admission-4337.json` (`results/phase-3/`).
 The frames route runs on a local EIP-8141 chain through two skandha nodes
 with the frames profile, and the run's transactions are kept as fixtures in
-`vectors/frames-run.json` (`results/phase-4/`). Everything else is still a
+`vectors/frames-run.json` (`results/phase-4/`). A committee's daemon answers
+one key on both routes through two reshares, and a read server takes tickets
+of the same key; the run's tickets and evidence are kept in
+`vectors/phase5-run.json` (`results/phase-5/`). Everything else is still a
 proposal.
 
-Changes from version 3:
+Changes from version 4:
+- the committee's daemon, which answers in order and in batches
+  (`03-issuance.md`, section 3.1);
+- blame with evidence: a member signs its partial answer, and a signed wrong
+  answer is checkable by anyone (`03-issuance.md`, section 3.2);
+- resharing measured, and old shares shown to still sign, on chain
+  (`03-issuance.md`, section 3.3);
+- $B$ revisited against the daemon's speed, and kept (`03-issuance.md`,
+  section 2);
+- reads paid with a ticket of the same format under the same key, and the
+  server's checks (`09-reads.md`);
+- the adversaries and known limits these add (`08-threats.md`).
+
+Changes from version 3 to version 4:
 - the frames route as built: the transaction's seven frames, the payer's
   checks in order, `HASCLAIM` with `TXPARAM(0x08)` rather than a zero
   message, the spending window enforced by the expiry frame, and the count
@@ -82,6 +98,7 @@ Changes from version 0 to version 1:
 | [`06-route-4337.md`](06-route-4337.md) | The ERC-4337 route: the paymaster on EntryPoint v0.9, the credit of what is left, staking under ERC-7562, and the stealth EIP-7702 first spend. |
 | [`07-admission.md`](07-admission.md) | What a mempool node checks before it simulates, on both routes. |
 | [`08-threats.md`](08-threats.md) | Who the adversaries are, what each property rests on, what would show each wrong, and the known limits. |
+| [`09-reads.md`](09-reads.md) | A private read paid with a ticket: the read ticket, the server's checks, the PIR scheme, the crowd it shares with gas tickets, and how the server is paid. |
 
 Where this text says that a phase will do something, it refers to the plan:
 `PLAN.md` on the branch `plan`, which is never merged into `main`. The

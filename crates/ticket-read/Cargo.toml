@@ -1,0 +1,23 @@
+[package]
+name = "ticket-read"
+description = "Blind gas tickets for reads: a private read of account state, answered by single-server PIR after the server checks a ticket under the same key as gas tickets."
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+rust-version.workspace = true
+
+[dependencies]
+ticket-core = { workspace = true }
+rand_chacha = { workspace = true }
+rand_core = { workspace = true }
+serde_json = { workspace = true }
+hex = { workspace = true }
+thiserror = { workspace = true }
+
+[dev-dependencies]
+ticket-issuer = { workspace = true }
+ticket-wallet = { workspace = true }
+
+[lints]
+workspace = true

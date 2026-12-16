@@ -1,8 +1,12 @@
 //! The issuer side of a blind gas ticket.
 //!
 //! - [`dkg`]: a key generation for one key among $n$ issuers, run with
-//!   Commonware's Feldman-Desmedt protocol, so no one holds the secret whole
+//!   Commonware's Feldman-Desmedt protocol, so no one holds the secret whole,
+//!   and resharing it to a new committee under the same public key
 //!   (`docs/spec/03-issuance.md`, section 3);
+//! - [`blame`]: partial answers signed by their members, checked before they
+//!   are combined, with evidence against a member that answers wrongly;
+//! - [`chain`]: what the daemon `ticket-issuerd` needs of a local node;
 //! - [`Issuer`]: answers only the purchases recorded on chain, each once.
 //!
 //! A blinded request carries nothing that lets an issuer match it to another,
@@ -12,6 +16,8 @@
 //! identifier in the record every issuer reads, so a buyer gets one ticket
 //! per purchase, whoever answered (`docs/spec/03-issuance.md`, section 1).
 
+pub mod blame;
+pub mod chain;
 pub mod dkg;
 
 use std::collections::{BTreeMap, BTreeSet};

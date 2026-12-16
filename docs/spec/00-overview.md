@@ -54,6 +54,7 @@ where each meets this design.
 | issuer contract | one per chain: the key registry, the purchase records, the checked answers, the escrow, the bond, and the refills of the payers |
 | payer | one per key and route: a frames ticket paymaster or an ERC-4337 ticket paymaster, which checks a ticket and pays at most $D$ for the transaction carrying it |
 | mempool node | checks a ticket before it simulates the transaction that carries it, and holds at most one pending transaction per ticket |
+| read server | answers a private read of account state for a ticket of the same key that names it, instead of a payer (`09-reads.md`) |
 
 ## A ticket's life
 

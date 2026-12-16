@@ -69,8 +69,15 @@ bond falls below $b$ sells no more.
   batch of 16 used 53,421 a ticket (`results/phase-2/gas.json`, receipts,
   which move by tens of gas between runs with the random requests in their
   calldata). At 100 gwei, an answer alone costs 0.0279 ether, so $b$ above that makes
-  refusing a buyer cost the issuers more than answering. Phase 5 measures how
-  fast a committee answers, and revisits $B$.
+  refusing a buyer cost the issuers more than answering.
+- **$B$ is set by batching and outages, not by speed.** Phase 5 ran a
+  committee's daemon against a chain with a block a second. It answered each
+  purchase within 1 to 3 blocks, and a request waited at most about 3 seconds
+  from the daemon seeing it to its answer's inclusion, most of it the
+  daemon's own wait to fill a batch (`results/phase-5/committee.json`). So a
+  committee that is up answers far inside $B$ = 300 blocks. What $B$ buys is
+  time to fill a batch, which is what lowers the cost per ticket, and time to
+  ride out an outage without burning $b$. Phase 5 keeps the proposal.
 - **The bond comes back if nothing went wrong.** `withdrawBond` returns what
   is left of it to the registrant once `end` $+ G$ and a hold of seven days
   have passed and no request under the key is open. A shown forgery burns all
@@ -82,21 +89,115 @@ bond falls below $b$ sells no more.
 ## 3. The committee behind a key
 
 - **Key generation.** The issuers run a distributed key generation for each
-  key, so no one ever holds $x$ whole. Phase 1 uses Commonware's
-  (`commonware-cryptography`'s `dkg` module), as `kohaku-frame-ticket` does.
+  key, so no one ever holds $x$ whole. This repository uses Commonware's
+  (`commonware-cryptography`'s `dkg` module, its `feldman_desmedt`
+  protocol), as `kohaku-frame-ticket` does, with a quorum of
+  $n - \lfloor (n-1)/3 \rfloor$ of $n$ members
+  (`crates/ticket-issuer/src/dkg.rs`).
 - **Answering.** Each issuer watches the contract's purchases and answers the
   open requests in order: $S_i = x_i \cdot B$. Any issuer can combine $t$
-  answers and post them. Each partial answer is checkable against that
-  issuer's public share, so an issuer that answers wrongly is identified.
+  answers and post them. Section 3.1 describes the daemon that does this.
+- **Blame.** Each partial answer is checkable against that issuer's public
+  share, $e(S_i, g_2) = e(B, \mathrm{pk}_i)$, so an issuer that answers
+  wrongly is identified. Section 3.2 makes that evidence others can check.
 - **Handing the key on.** A committee can reshare $x$ to a new committee
   without changing $\mathrm{pk}$, so the payers and every node's check stay the
   same. With linear secret sharing, an old quorum that kept its shares can
   still sign after the handoff. Ephemerality then rests on the old members
-  erasing their shares, which nothing enforces. Phase 5 measures resharing and
-  records this.
+  erasing their shares, which nothing enforces. Section 3.3 measures both.
 - **Who registers.** The registrant is an account the committee controls
   jointly, such as a threshold or multisig account. It receives fees and
   posts nothing secret.
+
+### 3.1 The daemon
+
+`ticket-issuerd` (`crates/ticket-issuer/src/bin/ticket-issuerd.rs`) is one
+committee's answering loop. It is configured with the committee's history,
+the chains it watches, and for each the issuer contract and the $\chi$s it
+answers for. Then:
+1. it replays the history (a key generation and then each reshare, from
+   their seeds) into the current members' shares. A history that ended in
+   another key would show at once, since the contract checks every answer
+   against the registered one;
+2. it reads the contract's `Bought`, `Answered` and `Expired` logs, and keeps
+   the purchases still open, in the order they were bought;
+3. it drops a purchase from a buyer its policy refuses. The refusal costs the
+   committee $b$ once the request expires (section 2);
+4. each member computes its partial answer and signs it (section 3.2), and
+   the daemon checks every partial, blames the wrong ones, combines a quorum
+   of correct ones and checks the result against $\mathrm{pk}$;
+5. it posts the answers in one call to `answer` once it holds `batch_max` of
+   them, or once the oldest has waited `batch_wait`, and records the receipt.
+
+It logs each step as one JSON line, and never the poster's key. Here the
+members run in one process, one thread each; a deployment puts each on its
+own machine, and only the partials and their signatures cross between them.
+The same daemon answers the same key on two chains at once: Phase 5 ran it on
+the ERC-4337 chain and the frames chain with one public key registered on
+both (`results/phase-5/committee.json`).
+
+### 3.2 Blame with evidence
+
+A member signs its partial answer with its identity key, the Ed25519 key
+Commonware's key generation already names it by, over
+
+$$\chi \Vert \mathrm{id} \Vert B \Vert i \Vert S_i$$
+
+under the namespace `ETH_BLIND_GAS_PARTIAL_V1`, with `id` the purchase's 8
+bytes, $B$ the 128-byte request, $i$ the member's 4-byte index and $S_i$ its
+128-byte answer (`crates/ticket-issuer/src/blame.rs`). Anyone holding the
+committee's public output, which the key generation publishes, can check a
+signed partial:
+- a valid signature over an answer that fails $e(S_i, g_2) = e(B, \mathrm{pk}_i)$
+  is evidence that member $i$ answered wrongly (`WrongAnswer`);
+- a signature that does not verify blames no one (`Unsigned`), so evidence
+  cannot be made against a member by relabelling another's partial.
+
+The daemon checks every partial before it combines, and combines only
+correct ones. A wrong member costs a request nothing while a quorum of
+correct members answers. Phase 5 made one member of the second committee
+answer wrongly every time: the daemon blamed it on each request it saw, and
+every batch was still accepted. The evidence is kept in
+`vectors/phase5-run.json`, and `crates/ticket-read/tests/phase5_run.rs`
+checks it offline. What a blamed member loses is open (section 6).
+
+### 3.3 Resharing, measured
+
+A reshare runs the same protocol with the old members as dealers, each
+dealing from its old share, and the new members as players. Phase 5 ran a key
+generation and then a reshare for several sizes, five runs each, all members
+in one process with no network (`results/phase-5/reshare.json`):
+
+| Committee | Quorum after | Messages | Bytes | Bytes, commitments broadcast once | A member's work, ms | One process, ms |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| 4 to 4 | 3 | 48 | 9,264 | 5,796 | 7.4 | 24 |
+| 4 to 7 | 5 | 84 | 21,192 | 9,648 | 9.5 | 52 |
+| 7 to 7 | 5 | 147 | 37,086 | 16,884 | 16.6 | 87 |
+| 7 to 10 | 7 | 210 | 66,024 | 23,625 | 19.8 | 150 |
+| 10 to 16 | 11 | 480 | 211,560 | 53,010 | 37.0 | 446 |
+| 16 to 16 | 11 | 768 | 338,496 | 84,816 | 62.8 | 699 |
+| 16 to 31 | 21 | 1,488 | 1,130,016 | 161,856 | 91.6 | 2,146 |
+
+Messages are counted between members: from each dealer to each player, a
+public commitment and a private share, and from each player an
+acknowledgement back; each dealer then publishes one signed log. A member's
+work is the slowest dealer's plus the slowest player's, plus checking every
+log once, which is what a member waits on when the members run in parallel.
+Times are the median of the five runs, on one core of the machine the run
+names; the network's round trips come on top.
+
+In every run:
+- **the key did not change**, and the new committee signed;
+- **an old quorum still signed** after the reshare, under the same key;
+- **a quorum mixing old and new shares did not.**
+
+So the handoff is cheap, and it does not take signing power from the old
+committee. Phase 5 showed this on chain too: after the key had passed from
+the first committee to the second and then the third, the first committee
+answered a new purchase on each chain, and both tickets were spent, one on
+each route (`results/phase-5/committee.json`). Nothing on chain tells its
+answers from the current committee's. An old quorum that kept its shares is
+one more set of $t$ colluding issuers, bounded as `08-threats.md` says.
 
 ## 4. What issuance reveals
 
@@ -137,5 +238,10 @@ answers only requests recorded there.
 - The bond's size. Since a shown forgery burns it, a bond at least the key's
   pot makes a forgery cost the issuers at least what it can take
   (`04-escrow-and-caps.md`, section 3). Whether the contract caps the pot at
-  the bond, or a wallet refuses to buy past it, is left to Phase 5.
-- $B$, against how fast a committee answers, in Phase 5.
+  the bond, or a wallet refuses to buy past it, is still open: Phase 5 did
+  not decide it.
+- What a blamed member loses. The evidence of section 3.2 is checkable by
+  anyone, but nothing on chain takes it: the contract knows the committee's
+  key, not its members. A bond per member, slashed on evidence, would need
+  the members' public shares registered with the key.
+- Erasing old shares after a reshare (section 3.3). Nothing enforces it.

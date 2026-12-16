@@ -7,6 +7,8 @@
 | the issuers, all of them colluding | to link a ticket to its purchase | perfect blindness (`02-schemes.md`): requests are uniform whatever the message, and the buyer checks the key and the answer itself. They still see every purchase and its timing |
 | $t$ issuers colluding | to mint tickets for themselves | refills are at most $K \cdot D$ per payer and once a block, so a forger takes at most that per block. The circuit breaker trips by the redemption count or on evidence of unspent tickets, and burns the whole bond (`04-escrow-and-caps.md`, section 3). The loss is bounded by the key's pot, not by $K \cdot D$: Phase 2 showed the count alone trips only once the pot is empty (`results/phase-2/forgery.json`) |
 | the issuers | to refuse a buyer | the refusal is public: the request expires, the buyer is refunded, and $b$ of the bond burns (`03-issuance.md`) |
+| one issuer | to make the committee's answers fail by answering wrongly | each partial answer is signed and checked before it is combined; a wrong one is left out and blamed with evidence anyone can check (`03-issuance.md`, section 3.2) |
+| an old committee that kept its shares | to sign after its key was handed on | nothing on chain: an old quorum still signs, which Phase 5 showed on both routes. It counts as one more set of $t$ colluding issuers, and its members' erasing their shares is trusted (`03-issuance.md`, section 3.3) |
 | a buyer | more tickets than it paid for | one answer settles one paid request recorded on chain |
 | a ticket's holder | to spend it twice | slot mode: the protocol's nonce. Key mode: the payer's spent record. Across payers: $m$ names its payer (`01-ticket.md`) |
 | a ticket's holder | to grief a payer, and everyone bundled with it, with duplicates | one pending transaction per ticket at a node (A-4), and slot mode for a wallet that can wait. Without A-4, one duplicate made skandha cancel every operation bundled with it (`06-route-4337.md`, section 5) |
@@ -15,6 +17,7 @@
 | a key chosen to break blindness | to make requests linkable | `checkKey` and the wallet check that the key is in its subgroup, and the wallet accepts only schemes on its own list |
 | an observer of the chain | to link by timing, by $D$ or by crowd size | a random delay between purchase and spend, a stock bought in the background, and one key per scheme, $D$ and window. The crowd is the buyers under one key, and no more |
 | a node or bundler | to link a spend to the network address that sent it | out of scope: transport privacy, such as sending through Tor |
+| a read server | to learn who reads, and what | PIR hides what is read, under LWE. The ticket hides who, among every purchase under $\chi$, gas and read alike (`09-reads.md`, section 4). The server sees when, and the network address, as a node does |
 | a quantum adversary | to forge tickets | BLS unforgeability falls, and blindness does not. Past purchases stay unlinkable, and the loss is bounded as for $t$ colluding issuers. A key lives for one window, and the zero-knowledge successor is reserved |
 
 ## 2. What would show it wrong
@@ -46,6 +49,12 @@ Each is written before any code, and is not edited after a result is seen.
   `MAX_VERIFICATION_GAS`. On the frames route, it exceeds the budget of the
   chain it runs on (already known: it exceeds EIP-8141's 100,000).
 
+Phase 5 added two, from the plan, written before its code:
+- **Resharing.** A reshare changes the key, or the new committee cannot
+  sign.
+- **Reads.** A read server can tell a read ticket from a gas ticket's buyer
+  beyond the shared crowd.
+
 ## 3. Known limits
 
 - The crowd is the buyers under one key in one window. A new key, a small
@@ -61,4 +70,9 @@ Each is written before any code, and is not edited after a result is seen.
   non-canonical payer sponsors one pending transaction at a time
   (`05-route-frames.md`, section 4).
 - Resharing a key to a new committee leaves the old shares able to sign,
-  unless their holders erase them (`03-issuance.md`, section 3).
+  unless their holders erase them. Phase 5 measured it: after two reshares,
+  the first committee's answers were accepted and its tickets spent on both
+  routes (`03-issuance.md`, section 3.3).
+- A blamed issuer loses nothing on chain yet (`03-issuance.md`, section 6).
+- A read server is not paid on chain in this build (`09-reads.md`,
+  section 5).

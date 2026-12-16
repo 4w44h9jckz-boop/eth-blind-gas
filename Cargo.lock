@@ -2804,14 +2804,32 @@ dependencies = [
 name = "ticket-issuer"
 version = "0.1.0"
 dependencies = [
+ "commonware-codec",
  "commonware-cryptography",
  "commonware-math",
  "commonware-parallel",
  "commonware-utils",
+ "hex",
  "rand_chacha 0.10.0",
  "rand_core 0.10.1",
+ "serde_json",
  "thiserror",
  "ticket-core",
+ "ticket-frames",
+ "ticket-wallet",
+]
+
+[[package]]
+name = "ticket-read"
+version = "0.1.0"
+dependencies = [
+ "hex",
+ "rand_chacha 0.10.0",
+ "rand_core 0.10.1",
+ "serde_json",
+ "thiserror",
+ "ticket-core",
+ "ticket-issuer",
  "ticket-wallet",
 ]
 

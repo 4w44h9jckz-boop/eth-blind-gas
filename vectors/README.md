@@ -5,8 +5,9 @@ string is lowercase hex with a `0x` prefix. Every file that the code writes
 has a `version` and a `description`: `admission-4337.json` is at version 2,
 the others at 1. A case with `"error": null` must be accepted; a case with
 an error code must be refused with that code. Two files are not written
-cases but a build and a record: `frames-payer.json`, the frames payer's
-bytecode, and `frames-run.json`, the transactions of Phase 4's run.
+cases but a build and records: `frames-payer.json`, the frames payer's
+bytecode, `frames-run.json`, the transactions of Phase 4's run, and
+`phase5-run.json`, the tickets and evidence of Phase 5's run.
 
 ## Who writes them
 
@@ -35,6 +36,8 @@ bytecode, and `frames-run.json`, the transactions of Phase 4's run.
 - `frames-run.json` is written by `python3 frames/run.py all`, from a run on
   local chains (`frames/README.md`). It records what happened, so a new run
   writes new keys, tickets and transactions.
+- `phase5-run.json` is written by `python3 committee/run.py all`, from a run
+  on local chains (`committee/README.md`). It too records what happened.
 
 ## Who plays them
 
@@ -56,6 +59,11 @@ bytecode, and `frames-run.json`, the transactions of Phase 4's run.
   the payer does, and by skandha's frame pool, whose test rebuilds every
   signature hash, checks every transaction's shape (A-9), and replays node
   A's verdict on the view it recorded (`skandha/`).
+- `phase5-run.json` is played offline by
+  `crates/ticket-read/tests/phase5_run.rs`: every ticket spent in the run
+  verifies under the one public key, for its own payer and slot and for no
+  other; every blamed partial answer is signed by its member and fails its
+  check; and every read ticket verifies for its server and for no payer.
 
 ## The files
 
@@ -70,6 +78,7 @@ bytecode, and `frames-run.json`, the transactions of Phase 4's run.
 | `admission-4337.json` | a node's state (the chain, the key, the payer, its pending and used tickets), an operation with its maximum cost, and the verdict before simulation, with what the node records after it (`docs/spec/07-admission.md`) | `ErrTicketShape`, `ErrTicketWindow`, `ErrPayerUnstaked`, `ErrTicketUsed`, `ErrTicketSpent`, `ErrTicketPending`, `ErrPayerReserved`, `ErrTicketInvalid`, `ErrTicketUnbound` |
 | `frames-payer.json` | the frames payer's source digest, the solc it was built with, its layout, and for each profile its bytecode and template (`docs/spec/05-route-frames.md`, section 2) | none |
 | `frames-run.json` | Phase 4's frame transactions with their inputs: those sent to the client alone, with its verdicts, and those sent to skandha node A, with the view its profile read and its verdict (`docs/spec/07-admission.md`, section 2) | the frames profile's codes, as in `admission-4337.json` without `ErrTicketSpent` and `ErrPayerUnstaked` |
+| `phase5-run.json` | Phase 5's public key and the three committees' histories; every ticket spent, with its route, committee, payer, `pay`, slot and transaction; the blamed partial answers, with their committee's history; the read tickets with their server (`docs/spec/03-issuance.md`, section 3; `docs/spec/09-reads.md`) | none |
 | `ts-made.json` | tickets, a batch and a binding made by `ts/ticket` alone, under a key of five issuers, quorum three | none |
 
 A refusal's code names the first rule the input breaks, in the order the

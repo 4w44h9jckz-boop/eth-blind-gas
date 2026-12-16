@@ -8,6 +8,7 @@ members = [
     "crates/ticket-tool",
     "crates/ticket-admission",
     "crates/ticket-frames",
+    "crates/ticket-read",
 ]
 
 [workspace.package]
@@ -23,6 +24,7 @@ ticket-issuer = { path = "crates/ticket-issuer" }
 ticket-wallet = { path = "crates/ticket-wallet" }
 ticket-admission = { path = "crates/ticket-admission" }
 ticket-frames = { path = "crates/ticket-frames" }
+ticket-read = { path = "crates/ticket-read" }
 commonware-cryptography = "=2026.11.0"
 commonware-codec = "=2026.11.0"
 commonware-math = "=2026.11.0"
