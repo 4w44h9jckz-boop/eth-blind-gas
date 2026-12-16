@@ -29,6 +29,9 @@ Changes from version 4:
   server's checks (`09-reads.md`);
 - the adversaries and known limits these add (`08-threats.md`).
 
+Since version 5, Phase 6 added one open item: the frames payer's terms under
+EIP-8298's scan for `SETCODEFROM` (`05-route-frames.md`, section 7).
+
 Changes from version 3 to version 4:
 - the frames route as built: the transaction's seven frames, the payer's
   checks in order, `HASCLAIM` with `TXPARAM(0x08)` rather than a zero

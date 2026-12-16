@@ -1,0 +1,74 @@
+{
+  "command": "python3 scripts/scan-setcodefrom.py 100000 1",
+  "commit": "5716f9bcd2fe54933c20d00eb6439a6ea297bf8a191b3b2e0e24ddd36d421879",
+  "date": "2026-12-16",
+  "input": "vectors/frames-payer.json (the templates), vectors/frames-run.json (Phase 4's four deployed payers), and 100000 random keys from Python's random.Random(1)",
+  "output": {
+    "claim": "a scan of the whole payer code for SETCODEFROM, excluding PUSH immediates, as EIP-8141 scans a proof frame's verifier, flags a share of ticket payers through their terms alone",
+    "deployed_payers": [
+      {
+        "code_length": 2388,
+        "hits": [],
+        "part": "client",
+        "payer": "0x6a8b3796daed6db306487773b712516e50cf21fa"
+      },
+      {
+        "code_length": 2388,
+        "hits": [
+          {
+            "in": "pk",
+            "offset": 2273
+          }
+        ],
+        "part": "client",
+        "payer": "0xba3c2da2d9cfedcebf39c05a3ffccf215e2118d2"
+      },
+      {
+        "code_length": 2388,
+        "hits": [],
+        "part": "admission",
+        "payer": "0xd688068bfc145d969b4b6b182fe70ed5aedf0c16"
+      },
+      {
+        "code_length": 2388,
+        "hits": [
+          {
+            "in": "pk",
+            "offset": 2273
+          }
+        ],
+        "part": "admission",
+        "payer": "0x304b6687ebb2adc1d5ad8cc0d2faba9869624e53"
+      }
+    ],
+    "how": "a linear scan from the first byte that skips the immediates of PUSH1 to PUSH32 and reports every other 0xA7",
+    "random_keys": {
+      "flagged": 27106,
+      "flagged_by_part": {
+        "chi": 3891,
+        "pk": 24162
+      },
+      "n": 100000,
+      "seed": 1,
+      "share_flagged": 0.27106
+    },
+    "templates": {
+      "eip-8141-2026-12-11": {
+        "hits": [],
+        "keccak": "0xf597418b5cd2e9138c6fa376ab118f69b9c26b54ec9581043ae564f1a0db426e",
+        "length": 2037
+      },
+      "ethrex-a696cc0d": {
+        "hits": [],
+        "keccak": "0x20b88151359bc49fbf3b37d02ad6cb1764e944ae0b389349b99c4caf9a18243c",
+        "length": 2036
+      }
+    }
+  },
+  "phase": 6,
+  "toolchain": {
+    "cast": "cast Version: 1.7.1",
+    "python": "3.13.18"
+  },
+  "uncommitted_changes": false
+}

@@ -23,8 +23,8 @@ chain through the EIP-2537 precompiles.
 
 ## Status
 
-**Phase 5 of 6: both routes built and run on local chains, with a
-committee that hands its key on, and reads paid with tickets.**
+**Phase 6 of 6, the write-up: both routes built and run on local chains,
+with a committee that hands its key on, and reads paid with tickets.**
 - Phase 1: the ticket format, built twice, in Rust on Commonware and in
   TypeScript on `@noble/curves`, both playing the same vectors.
 - Phase 2: the issuer contract and the ERC-4337 paymaster, measured on a
@@ -38,8 +38,11 @@ committee that hands its key on, and reads paid with tickets.**
   reshares, blame for a wrong answer, expiry and the bond's burn, and a
   private read paid with a ticket of the same key.
 
-Phase 6, the write-up, is next. What each phase measured, and what showed a
-claim wrong, is in [`results/README.md`](results/README.md). The mechanism has been built
+Phase 6 is the write-up, [`docs/write-up.md`](docs/write-up.md), with notes
+for the authors of EIP-8141 and ERC-7562 in [`docs/notes/`](docs/notes/). No
+public deployment has been made; each is the research owner's decision. What
+each phase measured, and what showed a claim wrong, is in
+[`results/README.md`](results/README.md). The mechanism has been built
 and run before, in parts, in the public repositories listed in
 [`docs/sources.md`](docs/sources.md); this repository brings it together
 under one ticket format for both routes, and rebuilds it here.
@@ -63,7 +66,8 @@ cd contracts && ./fetch-deps.sh && forge test --no-match-contract MeasureTest
 | Path | What it holds |
 | --- | --- |
 | [docs/spec/](docs/spec/) | The specification draft: the ticket, the schemes, issuance, the escrow, the two routes, mempool admission, the threat model, and paid reads. |
-| [docs/notes/](docs/notes/) | Notes for the authors of the standards the routes run on. |
+| [docs/write-up.md](docs/write-up.md) | What was built, what was measured, what was shown wrong, and what is open. |
+| [docs/notes/](docs/notes/) | Notes for the authors of EIP-8141 and ERC-7562, the standards the routes run on. |
 | [docs/sources.md](docs/sources.md) | Where each piece was built before, at which commit, and under which licence. |
 | [crates/](crates/) | The Rust implementation: the ticket core, the issuer and its daemon, the wallet, frame transactions, the admission reference, the read server, the tool the scripts call, and the crate that writes the vectors. |
 | [ts/ticket/](ts/ticket/) | The TypeScript implementation. |
@@ -74,7 +78,7 @@ cd contracts && ./fetch-deps.sh && forge test --no-match-contract MeasureTest
 | [ts/e2e-4337/](ts/e2e-4337/) | The ERC-4337 client of the Phase 3 run. |
 | [vectors/](vectors/) | The JSON vectors every implementation plays, and the transactions of the runs. |
 | [results/](results/) | Every measured number, with its commit, command and input. |
-| [scripts/](scripts/) | The checks CI runs on every pull request, and the frames payer's build. |
+| [scripts/](scripts/) | The checks CI runs on every pull request, the frames payer's build, and its scan against EIP-8298. |
 
 The plan, with its phases and checkpoints, the records of each decision, and
 the dated log are on the branch [`plan`](../../tree/plan), which is never

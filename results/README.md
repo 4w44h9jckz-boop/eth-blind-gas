@@ -127,3 +127,15 @@ and slot and no other, that every blamed partial is signed by its member and
 fails its check under the committee it came from, and that the read tickets
 verify for the read server and for no payer. The read server is not paid on
 chain: how a server is paid is open (`docs/spec/09-reads.md`, section 5).
+
+## Phase 6
+
+Phase 6 is the write-up (`docs/write-up.md`) and the notes for the authors of
+EIP-8141 and ERC-7562 (`docs/notes/`). It deploys nothing. One measurement
+was made for the EIP-8141 note, offline, by
+`python3 scripts/scan-setcodefrom.py 100000 1` at commit `5716f9b`, with no
+uncommitted changes, on 2026-12-16.
+
+| File | Claim | Outcome |
+| --- | --- | --- |
+| `phase-6/setcodefrom-scan.json` | a scan of the whole payer code for `SETCODEFROM` (`0xA7`), skipping `PUSH` immediates, as EIP-8141 scans a proof frame's verifier once EIP-8298 is active, flags ticket payers through their terms alone | holds. Neither profile's template has an `0xA7` read as an instruction. Of Phase 4's four deployed payers, the two under one of its two keys have one, at offset 2,273, inside the public key. Of 100,000 payers under random keys, encoded as EIP-2537 encodes them, 27,106 (27.1%) are flagged: 24,162 with a hit in the public key and 3,891 in $\chi$. Neither draft applies the scan to a `pay` frame's target today; the note says what a rule that did would need |

@@ -209,3 +209,11 @@ and ran two nodes with it (`results/phase-4/skandha.json`).
   spent record, but the payer must refuse a spent ticket in `VERIFY`, where
   the public mempool lets it read only the sender's storage.
 - The contract-verifier build of section 2, once the draft settles it.
+- The payer's terms under EIP-8298. A node that scanned the payer's whole
+  code for `SETCODEFROM` (`0xA7`), skipping only `PUSH` immediates, as the
+  draft scans a proof frame's verifier, would read the 352 bytes of terms as
+  instructions. 27.1% of random keys put an `0xA7` there
+  (`results/phase-6/setcodefrom-scan.json`). Neither draft applies the scan
+  to a `pay` frame's target today. If one does, either the scan covers the
+  template alone, or the template lays out its terms as `PUSH32` immediates
+  after a final `STOP` (`docs/notes/eip-8141.md`, section 3).
