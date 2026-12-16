@@ -44,6 +44,18 @@ are not on the branch `plan` are the files on `main` and its phase branches.
   costs its ticket, as A-6 chooses. The check uses 138,161 gas, over the
   draft's 100,000. The run's transactions are fixtures checked offline, and
   the note for EIP-8141's authors is a draft in `docs/notes/eip-8141.md`.
+- **Phase 5:** built and run on local anvil and ethrex
+  (`results/phase-5/` on the working branch, `decisions/0020` to `0023`).
+  Three successive committees, 4, 5 and 7 members, issued under one key, and
+  each one's tickets were spent on both routes. Reshares from 4 to 31
+  members kept the key, and the new committee signed. Old shares still sign:
+  offline after every reshare, and on chain, where the first committee
+  answered after the handoff to the third and both its tickets were spent. A
+  wrong member was blamed with signed evidence while its batches went
+  through; expiry refunded the buyer exactly and burned $b$. One read was
+  answered by a server that saw only a ticket, and 20,000 requests of each
+  kind did not tell read tickets from gas tickets. Neither "would show it
+  wrong" happened. The read server is not paid on chain: left open.
 
 The phases below are unchanged: what each delivers, when it is done and what
 would show it wrong are as first written.

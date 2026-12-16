@@ -25,3 +25,7 @@ to add a dated note that points to the record that supersedes it.
 | [0017](0017-the-frames-payer-as-built.md) | The frames payer: the count in a post-op, the window in the expiry frame, `HASCLAIM` over the signature hash, slot mode only, the fresh sender's state gas |
 | [0018](0018-a-9-the-shape-before-the-ticket.md) | After the first Phase 4 run refused valid tickets: A-9 checks the payer's shape before the ticket, on both routes |
 | [0019](0019-the-frames-profile-in-skandha.md) | The frames profile in skandha: a proof envelope, A-8 and A-5 empty, the check before the client, no Rust reference yet |
+| [0020](0020-the-issuer-daemon.md) | The issuer daemon: a thread per member, every partial checked, batches by count or wait, one daemon on two chains, the run's own $B$ and $b$ |
+| [0021](0021-blame-with-signed-partials.md) | Blame: partials signed with the members' Ed25519 identity keys; a signed wrong answer is evidence; nothing on chain acts on it yet |
+| [0022](0022-resharing-measured.md) | Resharing with Commonware's protocol, measured in one process; old shares recorded offline and on chain |
+| [0023](0023-the-read-ticket.md) | The read ticket as a key-mode ticket naming the server; $\kappa$ signs the read; SimplePIR written afresh; payment left open |
