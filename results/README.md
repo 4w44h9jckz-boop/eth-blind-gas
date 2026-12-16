@@ -99,3 +99,31 @@ recorded (`skandha/README.md`). The plan's second build, in which a contract
 verifier asserts the ticket as a claim, was not made: the draft's text on
 contract verifiers had not settled (`docs/spec/05-route-frames.md`,
 section 2).
+
+## Phase 5
+
+The claims and what would show them wrong are in the plan's Phase 5, written
+before this run. `python3 committee/run.py all`, after `frames/setup.sh` and
+`cargo build --release -p ticket-tool -p ticket-issuer -p ticket-read -p ticket-vectors`,
+made every file of `phase-5/` at commit `6589a08`, with no uncommitted
+changes, on 2026-12-16 (`committee/README.md`). It runs on a fresh anvil for
+the ERC-4337 route and a fresh local ethrex for the frames route, with one
+public key registered on both. The key comes from a key generation among
+four, reshared to five and then to seven. Each file names the toolchain and
+the machine: four cores of an Intel Xeon at 2.30 GHz.
+
+| File | Claim | Outcome |
+| --- | --- | --- |
+| `phase-5/committee.json` | tickets issued by three successive committees under one key are spent on both routes | holds. The public key was the same for the three committees. Each committee's daemon answered its purchases on both chains, and a ticket of each committee was spent on each route in its turn and again after the last reshare: 12 spends, all included and successful. The ERC-4337 spends used 305,951 to 305,965 gas, the first 340,115; the frames spends 388,035 to 388,047, the first 485,955. The second committee's member 1 answered wrongly every time: it was blamed on each of its 4 requests, 2 on each chain, and every batch was accepted. The daemons answered within 1 to 3 blocks of the purchase, at most 3,027 ms from seeing a purchase to its answer's inclusion. A batch of 16 used 53,414 gas a ticket on anvil, a batch of 2 on ethrex 205,005 |
+| `phase-5/reshare.json` | each reshare's time and messages, for several committee sizes; a reshare keeps the key and the new committee signs; whether old shares still sign | holds, for 4 to 4, 4 to 7, 7 to 7, 7 to 10, 10 to 16, 16 to 16 and 16 to 31, five runs each: the key never changed and the new committee always signed. A member's work went from 6.8 ms (4 to 4) to 84.4 ms (16 to 31), and the bytes between members from 9,264 to 1,130,016, all in one process with no network. **Old shares still sign:** an old quorum signed after every reshare, and a quorum mixing old and new shares never did. On chain, `committee.json` records the same: after the handoff to the third committee, the first answered a purchase on each chain, and both tickets were spent, one per route |
+| `phase-5/expiry.json` | a request left unanswered for more than $B$ blocks is refunded exactly and burns $b$; a key whose bond falls below $b$ sells no more | holds. The buyer the daemon refused by policy got back exactly 0.0101 ether, and the bond went from 1 ether to 0.95. The second key, bonded with exactly $b$, lost its bond on its one expiry, and its next purchase reverted with `KeyUnbonded` |
+| `phase-5/read.json` | one read is answered by a server that saw only a ticket | holds. Two reads, of the buyer's own account and of a sender's, were answered, and both matched the node's balance and nonce. A forged ticket, a signature over another query, the same ticket again, a ticket for another server and a gas ticket were refused with the codes expected, before any PIR work. The table held 22 accounts, 5,632 bytes; the hint was 1,441,792 bytes, a query 64 and an answer 1,408. The server checked a passing ticket in 929 to 938 microseconds and answered in 3. The read tickets' purchases and the gas tickets' had the same target, value, selector and input length |
+| `phase-5/read-crowd.json` | a read server cannot tell a read ticket from a gas ticket's buyer beyond the shared crowd | holds. 20,000 requests for read tickets and 20,000 for gas tickets, each from a wallet seed of its own, were not told apart by Phase 1's family of 384 tests: the smallest p-value was 0.0019, 0.72 after Bonferroni's correction, against a threshold of 0.001 |
+
+The tickets spent, the blame evidence and the read tickets are kept in
+`vectors/phase5-run.json`. `crates/ticket-read/tests/phase5_run.rs` checks
+offline that every spent ticket verifies under the one key for its own payer
+and slot and no other, that every blamed partial is signed by its member and
+fails its check under the committee it came from, and that the read tickets
+verify for the read server and for no payer. The read server is not paid on
+chain: how a server is paid is open (`docs/spec/09-reads.md`, section 5).

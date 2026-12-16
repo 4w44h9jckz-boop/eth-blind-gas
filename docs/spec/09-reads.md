@@ -124,9 +124,10 @@ What tells read tickets apart, and where:
   payer's redemptions. So $\mathrm{issued}_\chi$ minus the redemptions counts
   unspent gas tickets and read tickets together, and does not tell them apart.
 
-Phase 5 measures both halves: the purchases' shapes in its run, and a test of
-20,000 requests of each kind under Phase 1's statistical tests
-(`results/phase-5/read.json`, `results/phase-5/read-crowd.json`).
+Phase 5 measured that the purchases do not split the crowd: the read
+tickets' purchases had the same shape as the gas tickets', and 20,000
+requests of each kind were not told apart by Phase 1's statistical tests (`results/phase-5/read.json`,
+`results/phase-5/read-crowd.json`).
 
 ## 5. Paying the server: open
 

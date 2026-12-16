@@ -1,0 +1,49 @@
+{
+  "claim": "a request left unanswered for more than B blocks is refunded exactly and burns b of the bond; a key whose bond falls below b sells no more",
+  "command": "cargo build --release -p ticket-tool -p ticket-issuer -p ticket-read -p ticket-vectors && python3 committee/run.py all (after frames/setup.sh)",
+  "commit": "6589a0874f60e724b21d64ad4819d4185947ce2513e0a40ed759034541732c40",
+  "date": "2026-12-16",
+  "input": "a fresh anvil (Prague, a block a second, chain 31337) for the ERC-4337 route and a fresh local ethrex (frames/setup.sh, chain 9) for the frames route; contracts/script/Phase5.s.sol registers one public key on both, D = 0.01 ether, f = 0.0001 ether, B = 20 blocks, b = 0.05 ether, bond 1 ether; the daemon refuses one buyer by policy; a second key under the same public key, bond 0.05 ether, is watched by no committee",
+  "output": {
+    "burn_exact": true,
+    "burn_wei": 50000000000000000,
+    "expected_refund_wei": 10100000000000000,
+    "refund_exact": true,
+    "refused_buyer": {
+      "bond_after_wei": 950000000000000000,
+      "bond_before_wei": 1000000000000000000,
+      "burned_wei": 50000000000000000,
+      "buyer_balance_change_wei": 10100000000000000,
+      "gas_used": 64586,
+      "purchase": 2,
+      "tx": "0x998819ea7ff8748e71ac89ab96b7f4939de6213397fb207e6d80faf8f9920f1f"
+    },
+    "small_key": {
+      "bond_after_wei": 0,
+      "bond_before_wei": 50000000000000000,
+      "burned_wei": 50000000000000000,
+      "buyer_balance_change_wei": 10100000000000000,
+      "gas_used": 59786,
+      "purchase": 3,
+      "tx": "0x0fa276fa32094273fe9d9e8001073104bc98c185e3c371ac9f6530d40ed60226"
+    },
+    "small_key_after": {
+      "buy_reverts": true,
+      "is_key_unbonded": true,
+      "revert_data": "0xaea309b0f43064a0070dab54736ee24864d8728bd4630773857d41d5eaff7e8c1250e24c"
+    }
+  },
+  "phase": 5,
+  "toolchain": {
+    "anvil": "anvil Version: 1.7.1",
+    "ethrex": "https://github.com/lambdaclass/ethrex at a696cc0dca8c5d0378ccb1ef85ff4c62005f7ef5, with frames/patches/*.patch",
+    "forge": "forge Version: 1.7.1",
+    "machine": {
+      "cores": 4,
+      "cpu": "Intel(R) Xeon(R) Processor @ 2.30GHz"
+    },
+    "rustc": "rustc 1.97.0 (2d8144b78 2026-07-07)",
+    "solc": "0.8.28"
+  },
+  "uncommitted_changes": false
+}

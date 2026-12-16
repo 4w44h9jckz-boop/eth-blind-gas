@@ -1,0 +1,473 @@
+{
+  "claim": "tickets issued by three successive committees under one key are spent on both routes",
+  "command": "cargo build --release -p ticket-tool -p ticket-issuer -p ticket-read -p ticket-vectors && python3 committee/run.py all (after frames/setup.sh)",
+  "commit": "6589a0874f60e724b21d64ad4819d4185947ce2513e0a40ed759034541732c40",
+  "date": "2026-12-16",
+  "input": "a fresh anvil (Prague, a block a second, chain 31337) for the ERC-4337 route and a fresh local ethrex (frames/setup.sh, chain 9) for the frames route; contracts/script/Phase5.s.sol registers one public key on both, D = 0.01 ether, f = 0.0001 ether, B = 20 blocks, b = 0.05 ether, bond 1 ether; committees 4:1:71, 4:1:71/5:2:72, 4:1:71/5:2:72/7:3:73 (N:ROUND:SEED, a key generation then reshares); the second committee's member 1 answers wrongly",
+  "output": {
+    "answer_gas": {
+      "batches": 8,
+      "per_ticket_by_batch_size": [
+        [
+          "anvil",
+          2,
+          145983
+        ],
+        [
+          "anvil",
+          2,
+          145995
+        ],
+        [
+          "anvil",
+          2,
+          163083
+        ],
+        [
+          "anvil",
+          3,
+          105238
+        ],
+        [
+          "anvil",
+          16,
+          53414
+        ],
+        [
+          "ethrex",
+          2,
+          205005
+        ],
+        [
+          "ethrex",
+          2,
+          205011
+        ],
+        [
+          "ethrex",
+          2,
+          302919
+        ]
+      ]
+    },
+    "committees": [
+      {
+        "blamed": [],
+        "committee": 1,
+        "daemon": {
+          "batches": [
+            {
+              "all_accepted": true,
+              "chain": "anvil",
+              "compute_ms": 11.136,
+              "gas_per_ticket": 163083,
+              "gas_used": 326167,
+              "ms_send_to_receipt": 905,
+              "size": 2,
+              "tx": "0xf72b0aacd43c94d00d81becf2dda6ebefacbb8015125901dcf1840f12ba7285e"
+            },
+            {
+              "all_accepted": true,
+              "chain": "ethrex",
+              "compute_ms": 9.193,
+              "gas_per_ticket": 302919,
+              "gas_used": 605839,
+              "ms_send_to_receipt": 808,
+              "size": 2,
+              "tx": "0x80a021974fac237dc7906844b93e44fccab501eb0737b3369cd571742967b15f"
+            }
+          ],
+          "blocks_bought_to_answered": {
+            "max": 3,
+            "median": 2.5,
+            "min": 2,
+            "n": 4
+          },
+          "errors": [],
+          "ms_seen_to_included": {
+            "max": 3027,
+            "median": 2454.5,
+            "min": 1576,
+            "n": 4
+          },
+          "refused_by_policy": [
+            2
+          ]
+        },
+        "faulty_members": [],
+        "history": "4:1:71",
+        "pk": "0x000000000000000000000000000000000f680491c0b81d698a31f29fc0c7e01829a27bc5296f634ff513206704a741dc9ca8167083d93707779bd846ddc6f5200000000000000000000000000000000011f86a4be453d3ef798b223da3bef57f91e231775177dbd8aff0b61cadfbf2c7a2b74fbfeef6fa25d68a04982f2c44270000000000000000000000000000000001be5469fc29b205247d7bb16503a0b434e739ca4fa7ae780ff8c69675c7f0c50aa0999f2ff2a951ebaf69a4e154260d0000000000000000000000000000000006a5bd3542b0369227dcbbe80050f687cef5152dd957e9b41d7998db5c947f3de468caa265cd66521ded573483bebfc6",
+        "quorum": 3,
+        "replay_ms": 16,
+        "size": 4
+      },
+      {
+        "blamed": [
+          {
+            "chain": "anvil",
+            "chi": "0x210c69e1ecd6b073896192bcebd6e371328bfa6a84c242b03fbffbdcfc146031",
+            "id": 4,
+            "member": 1,
+            "request": "0x0000000000000000000000000000000014b4d07c4695dfacdf43cb12627d158399ef71f888cdc64b91fbfae61822d871433e36180230c12a89bc3361d6b0ebd5000000000000000000000000000000001126426e950550e4624aec2c761e0014b0f187df81e8cb4ff5cd014cc79b2ac39bfa49906f317b953d1be77b50cb11e8",
+            "signature": "0xfb6812e9a72b368af2b4bdce917881f333ac4a7ffac65f625e33832ebd8481517618d42f46251fe9c264afb8ba5b975364cc5e7b5f255330fee92d5c6978c203",
+            "value": "0x0000000000000000000000000000000016c942ba5788d1e980afe9b2a1ee4641aa02d8111416c82696415e41431ed312702a613e70788d3ccfa87d9f2982ae6c0000000000000000000000000000000005936932864ef9ec4f0f3a546d1f10c95bc21b2198cac4b2ec3c1d344551d93ac1c5347e510cb8d04fcc146aff7667b9"
+          },
+          {
+            "chain": "anvil",
+            "chi": "0x210c69e1ecd6b073896192bcebd6e371328bfa6a84c242b03fbffbdcfc146031",
+            "id": 5,
+            "member": 1,
+            "request": "0x000000000000000000000000000000001054a6cf9be49a893c15c566bfbf455482a8b9c8ed0044d35eefff467cf908201005ad8e8bfd7af655f6141cb80b22c5000000000000000000000000000000001985b9c9e3694f517520d2c8c77633e49d91122973054733bda6097b4a48dc2c298407c5e43873b6a1205a3cc9ea4e08",
+            "signature": "0x53214ab99df56112ef13d0dc408d9d197335b69464b3bce83dfcc90fe1da76953004e24c70f6aba773517fd9b60dd05a7b16713852b0a28443e82f73b08ea30a",
+            "value": "0x0000000000000000000000000000000016c942ba5788d1e980afe9b2a1ee4641aa02d8111416c82696415e41431ed312702a613e70788d3ccfa87d9f2982ae6c0000000000000000000000000000000005936932864ef9ec4f0f3a546d1f10c95bc21b2198cac4b2ec3c1d344551d93ac1c5347e510cb8d04fcc146aff7667b9"
+          },
+          {
+            "chain": "ethrex",
+            "chi": "0x66e4da6cf0b7ce213a0328bb200adf2e7803a58a8766bf50aba31bfc4a3c7e04",
+            "id": 2,
+            "member": 1,
+            "request": "0x0000000000000000000000000000000016a975a057eb9e719064a800c27c1291975fd3d0b4d0b50b61b908674288869e3e85faa0c4a30d915c5ffe4ac6179108000000000000000000000000000000000e7e60f6271cc1b02a3543f36c2004e0b04a9e214d99b5e0d0e2abb74bee1441d7bc454a79b6914a1380b2157c8b9354",
+            "signature": "0xc6ed04a54bb8fe714e4be3697672585e695c477014a46c3af0a0d529162254c51afb3b8ba7726215d7ed0d9ce21e21aabf1b706b236c1372dca457ecef73b80c",
+            "value": "0x0000000000000000000000000000000016c942ba5788d1e980afe9b2a1ee4641aa02d8111416c82696415e41431ed312702a613e70788d3ccfa87d9f2982ae6c0000000000000000000000000000000005936932864ef9ec4f0f3a546d1f10c95bc21b2198cac4b2ec3c1d344551d93ac1c5347e510cb8d04fcc146aff7667b9"
+          },
+          {
+            "chain": "ethrex",
+            "chi": "0x66e4da6cf0b7ce213a0328bb200adf2e7803a58a8766bf50aba31bfc4a3c7e04",
+            "id": 3,
+            "member": 1,
+            "request": "0x00000000000000000000000000000000028d53f8ac81378955b8ddcb3c120cbe388ad01f74a5a76236b275fa57dfa04f550686aea22eee5f865292f6b5d82bb3000000000000000000000000000000000cb49ef4e55478389e2aa4faff18c7334c65639d9c82915a2b542951bf1b8f6bafdcdc88c76ed5f363d1910764f7fc51",
+            "signature": "0x419a3cc011b4be0376545117e789fef2fd09f780745989c5dd8922975669a3adcb26f079b5d4ba97b49628a0024c7a61a7389f7e888e58f671a414648ea3fe03",
+            "value": "0x0000000000000000000000000000000016c942ba5788d1e980afe9b2a1ee4641aa02d8111416c82696415e41431ed312702a613e70788d3ccfa87d9f2982ae6c0000000000000000000000000000000005936932864ef9ec4f0f3a546d1f10c95bc21b2198cac4b2ec3c1d344551d93ac1c5347e510cb8d04fcc146aff7667b9"
+          }
+        ],
+        "committee": 2,
+        "daemon": {
+          "batches": [
+            {
+              "all_accepted": true,
+              "chain": "anvil",
+              "compute_ms": 13.021,
+              "gas_per_ticket": 145983,
+              "gas_used": 291967,
+              "ms_send_to_receipt": 804,
+              "size": 2,
+              "tx": "0x0a82b447f165dac8c9433a391f7654fa2c7c17af8e1ad5d18f11b09bc2b390af"
+            },
+            {
+              "all_accepted": true,
+              "chain": "ethrex",
+              "compute_ms": 10.904,
+              "gas_per_ticket": 205005,
+              "gas_used": 410011,
+              "ms_send_to_receipt": 705,
+              "size": 2,
+              "tx": "0xc3f90ad114fa4e222c7c28fa7282c34160931cd4cb4288b1add4507e35e9c567"
+            }
+          ],
+          "blocks_bought_to_answered": {
+            "max": 3,
+            "median": 2.5,
+            "min": 2,
+            "n": 4
+          },
+          "errors": [],
+          "ms_seen_to_included": {
+            "max": 2856,
+            "median": 2339.0,
+            "min": 1727,
+            "n": 4
+          },
+          "refused_by_policy": [
+            2
+          ]
+        },
+        "faulty_members": [
+          1
+        ],
+        "history": "4:1:71/5:2:72",
+        "pk": "0x000000000000000000000000000000000f680491c0b81d698a31f29fc0c7e01829a27bc5296f634ff513206704a741dc9ca8167083d93707779bd846ddc6f5200000000000000000000000000000000011f86a4be453d3ef798b223da3bef57f91e231775177dbd8aff0b61cadfbf2c7a2b74fbfeef6fa25d68a04982f2c44270000000000000000000000000000000001be5469fc29b205247d7bb16503a0b434e739ca4fa7ae780ff8c69675c7f0c50aa0999f2ff2a951ebaf69a4e154260d0000000000000000000000000000000006a5bd3542b0369227dcbbe80050f687cef5152dd957e9b41d7998db5c947f3de468caa265cd66521ded573483bebfc6",
+        "quorum": 4,
+        "replay_ms": 50,
+        "size": 5
+      },
+      {
+        "blamed": [],
+        "committee": 3,
+        "daemon": {
+          "batches": [
+            {
+              "all_accepted": true,
+              "chain": "anvil",
+              "compute_ms": 18.179,
+              "gas_per_ticket": 145995,
+              "gas_used": 291991,
+              "ms_send_to_receipt": 805,
+              "size": 2,
+              "tx": "0x16290685afd2aa89701e065288426ea761494060850a2e3f2eacd05f3b1f0c84"
+            },
+            {
+              "all_accepted": true,
+              "chain": "ethrex",
+              "compute_ms": 14.353,
+              "gas_per_ticket": 205011,
+              "gas_used": 410023,
+              "ms_send_to_receipt": 708,
+              "size": 2,
+              "tx": "0x10326622eddeaf6628b4d2a63214d073cb9790540fa6d084780bf88453571b71"
+            },
+            {
+              "all_accepted": true,
+              "chain": "anvil",
+              "compute_ms": 20.511,
+              "gas_per_ticket": 105238,
+              "gas_used": 315716,
+              "ms_send_to_receipt": 402,
+              "size": 3,
+              "tx": "0x667cd750a0f35e2c06121f4c8019c427bf649e3e1d29e776de2135db7fe5b71e"
+            },
+            {
+              "all_accepted": true,
+              "chain": "anvil",
+              "compute_ms": 111.613,
+              "gas_per_ticket": 53414,
+              "gas_used": 854637,
+              "ms_send_to_receipt": 603,
+              "size": 16,
+              "tx": "0xc0ccbf768ac796fa0d8fe1a60440757a95e163c0dc79722b1f90e80a5d7408f5"
+            }
+          ],
+          "blocks_bought_to_answered": {
+            "max": 3,
+            "median": 1,
+            "min": 1,
+            "n": 23
+          },
+          "errors": [],
+          "ms_seen_to_included": {
+            "max": 2863,
+            "median": 801,
+            "min": 801,
+            "n": 23
+          },
+          "refused_by_policy": [
+            2
+          ]
+        },
+        "faulty_members": [],
+        "history": "4:1:71/5:2:72/7:3:73",
+        "pk": "0x000000000000000000000000000000000f680491c0b81d698a31f29fc0c7e01829a27bc5296f634ff513206704a741dc9ca8167083d93707779bd846ddc6f5200000000000000000000000000000000011f86a4be453d3ef798b223da3bef57f91e231775177dbd8aff0b61cadfbf2c7a2b74fbfeef6fa25d68a04982f2c44270000000000000000000000000000000001be5469fc29b205247d7bb16503a0b434e739ca4fa7ae780ff8c69675c7f0c50aa0999f2ff2a951ebaf69a4e154260d0000000000000000000000000000000006a5bd3542b0369227dcbbe80050f687cef5152dd957e9b41d7998db5c947f3de468caa265cd66521ded573483bebfc6",
+        "quorum": 5,
+        "replay_ms": 113,
+        "size": 7
+      }
+    ],
+    "every_committee_on_both_routes": true,
+    "frames_payer_redeemed": 7,
+    "issued": {
+      "erc-4337 key": 26,
+      "frames key": 7
+    },
+    "key_on_both_chains": "0x000000000000000000000000000000000f680491c0b81d698a31f29fc0c7e01829a27bc5296f634ff513206704a741dc9ca8167083d93707779bd846ddc6f5200000000000000000000000000000000011f86a4be453d3ef798b223da3bef57f91e231775177dbd8aff0b61cadfbf2c7a2b74fbfeef6fa25d68a04982f2c44270000000000000000000000000000000001be5469fc29b205247d7bb16503a0b434e739ca4fa7ae780ff8c69675c7f0c50aa0999f2ff2a951ebaf69a4e154260d0000000000000000000000000000000006a5bd3542b0369227dcbbe80050f687cef5152dd957e9b41d7998db5c947f3de468caa265cd66521ded573483bebfc6",
+    "old_committee_after_handoff": {
+      "answered": [
+        {
+          "all_accepted": true,
+          "chain": "anvil",
+          "compute_ms": 6.343,
+          "gas_per_ticket": 228103,
+          "gas_used": 228103,
+          "ms_send_to_receipt": 1006,
+          "size": 1,
+          "tx": "0x6e1cab0e58af18544da9ad5b802f89478c5786c24f7e138224da3687c4aa7ec4"
+        },
+        {
+          "all_accepted": true,
+          "chain": "ethrex",
+          "compute_ms": 4.948,
+          "gas_per_ticket": 258091,
+          "gas_used": 258091,
+          "ms_send_to_receipt": 808,
+          "size": 1,
+          "tx": "0xc818fe62b3f1af963331b9a6114db68aba125af2274100d4430257d17c08b3af"
+        }
+      ],
+      "history": "4:1:71",
+      "its_tickets_spent": [
+        {
+          "committee": 1,
+          "gas_used": 305965,
+          "included": true,
+          "route": "erc-4337",
+          "succeeded": true,
+          "tx": "0x842882cc5214e5a249e2848df60060ac2ac9f57d9c549eedf4e34ffd350ed851",
+          "when": "by the first committee, after the handoff to the third"
+        },
+        {
+          "committee": 1,
+          "gas_used": 388023,
+          "included": true,
+          "route": "frames",
+          "succeeded": true,
+          "tx": "0x1f0825d49e05bc0acfbf660441a06a536816ee85b43c8ee4f1e9a5d3aa9e5142",
+          "when": "by the first committee, after the handoff to the third"
+        }
+      ],
+      "size": 4
+    },
+    "pk_the_same_for_every_committee": true,
+    "spends": [
+      {
+        "committee": 1,
+        "gas_used": 340115,
+        "included": true,
+        "route": "erc-4337",
+        "succeeded": true,
+        "tx": "0x45ec624a54818b3e86ae1cc0233c41c453f4b2c60969f942fb3a665533557e15",
+        "when": "in its committee's turn"
+      },
+      {
+        "committee": 1,
+        "gas_used": 485955,
+        "included": true,
+        "route": "frames",
+        "succeeded": true,
+        "tx": "0x5406210724fadf4b0262cd5e1dd856408cdbec0831435371082694355a9d41e8",
+        "when": "in its committee's turn"
+      },
+      {
+        "committee": 2,
+        "gas_used": 305953,
+        "included": true,
+        "route": "erc-4337",
+        "succeeded": true,
+        "tx": "0x6159f01ed463122ec17520651a6eeefcc3c210830146e19c4c6d5a00490acf4f",
+        "when": "in its committee's turn"
+      },
+      {
+        "committee": 2,
+        "gas_used": 388035,
+        "included": true,
+        "route": "frames",
+        "succeeded": true,
+        "tx": "0x39029216d036b36b47890584472f58e3f6ee079af990c32b9afb3e7a73343763",
+        "when": "in its committee's turn"
+      },
+      {
+        "committee": 3,
+        "gas_used": 305951,
+        "included": true,
+        "route": "erc-4337",
+        "succeeded": true,
+        "tx": "0x88c7d43e7c05501a7828c2570151f372b3f1085bb4aa1ee504d396cb19455901",
+        "when": "in its committee's turn"
+      },
+      {
+        "committee": 3,
+        "gas_used": 388035,
+        "included": true,
+        "route": "frames",
+        "succeeded": true,
+        "tx": "0xe0381f18d30a2ea9cf4665ced947f0434d8c8169bda6a3df25f2824c3433e522",
+        "when": "in its committee's turn"
+      },
+      {
+        "committee": 1,
+        "gas_used": 305965,
+        "included": true,
+        "route": "erc-4337",
+        "succeeded": true,
+        "tx": "0x1995ef5f2bddbbb983d51071055124141635cab74eba6c28c191977aaa6f5dce",
+        "when": "after the last reshare"
+      },
+      {
+        "committee": 2,
+        "gas_used": 305965,
+        "included": true,
+        "route": "erc-4337",
+        "succeeded": true,
+        "tx": "0x42aae8380727db8ba071986404dd8c08f708d1d7301df99da7850b470dafb3a8",
+        "when": "after the last reshare"
+      },
+      {
+        "committee": 3,
+        "gas_used": 305951,
+        "included": true,
+        "route": "erc-4337",
+        "succeeded": true,
+        "tx": "0xdd42bfded623a9af1f99e23bd719846010a0c4e8b5844e986e8f4bfdf4c7ba16",
+        "when": "after the last reshare"
+      },
+      {
+        "committee": 1,
+        "gas_used": 388035,
+        "included": true,
+        "route": "frames",
+        "succeeded": true,
+        "tx": "0x7cb205b9a2e9656f44f25f7e53d43ffd2767c6a7e533fb63588d7f2970edf537",
+        "when": "after the last reshare"
+      },
+      {
+        "committee": 2,
+        "gas_used": 388047,
+        "included": true,
+        "route": "frames",
+        "succeeded": true,
+        "tx": "0xe2a7a85328a2cf8561bcdf13bb1a284f0adbcb4363da4404342bebabd0d3718b",
+        "when": "after the last reshare"
+      },
+      {
+        "committee": 3,
+        "gas_used": 388047,
+        "included": true,
+        "route": "frames",
+        "succeeded": true,
+        "tx": "0xc81ce30a284a903a93cda3245faa9508f238b8d81e81cc7dc0dc69df65e5a174",
+        "when": "after the last reshare"
+      },
+      {
+        "committee": 1,
+        "gas_used": 305965,
+        "included": true,
+        "route": "erc-4337",
+        "succeeded": true,
+        "tx": "0x842882cc5214e5a249e2848df60060ac2ac9f57d9c549eedf4e34ffd350ed851",
+        "when": "by the first committee, after the handoff to the third"
+      },
+      {
+        "committee": 1,
+        "gas_used": 388023,
+        "included": true,
+        "route": "frames",
+        "succeeded": true,
+        "tx": "0x1f0825d49e05bc0acfbf660441a06a536816ee85b43c8ee4f1e9a5d3aa9e5142",
+        "when": "by the first committee, after the handoff to the third"
+      }
+    ],
+    "spent_on_both_routes_by_committee": {
+      "erc-4337": [
+        1,
+        2,
+        3
+      ],
+      "frames": [
+        1,
+        2,
+        3
+      ]
+    }
+  },
+  "phase": 5,
+  "toolchain": {
+    "anvil": "anvil Version: 1.7.1",
+    "ethrex": "https://github.com/lambdaclass/ethrex at a696cc0dca8c5d0378ccb1ef85ff4c62005f7ef5, with frames/patches/*.patch",
+    "forge": "forge Version: 1.7.1",
+    "machine": {
+      "cores": 4,
+      "cpu": "Intel(R) Xeon(R) Processor @ 2.30GHz"
+    },
+    "rustc": "rustc 1.97.0 (2d8144b78 2026-07-07)",
+    "solc": "0.8.28"
+  },
+  "uncommitted_changes": false,
+  "would_show_it_wrong": "a reshare changes the key, or the new committee cannot sign"
+}

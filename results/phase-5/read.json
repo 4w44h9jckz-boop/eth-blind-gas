@@ -1,0 +1,281 @@
+{
+  "claim": "one read is answered by a server that saw only a ticket",
+  "command": "cargo build --release -p ticket-tool -p ticket-issuer -p ticket-read -p ticket-vectors && python3 committee/run.py all (after frames/setup.sh)",
+  "commit": "6589a0874f60e724b21d64ad4819d4185947ce2513e0a40ed759034541732c40",
+  "date": "2026-12-16",
+  "input": "a fresh anvil (Prague, a block a second, chain 31337) for the ERC-4337 route and a fresh local ethrex (frames/setup.sh, chain 9) for the frames route; contracts/script/Phase5.s.sol registers one public key on both, D = 0.01 ether, f = 0.0001 ether, B = 20 blocks, b = 0.05 ether, bond 1 ether; read tickets bought under the ERC-4337 chain's key and answered by the third committee; the table: 22 accounts at block 106",
+  "output": {
+    "answers_match_the_node": true,
+    "cases": [
+      {
+        "account": null,
+        "bytes": {
+          "hint": 1441792,
+          "query": 64
+        },
+        "expected": "ErrReadNotForThisServer",
+        "matches_node": null,
+        "ms_request": 1.094,
+        "name": "a forged ticket, the read ticket's kappa",
+        "node": null,
+        "refusal": "ErrReadNotForThisServer",
+        "status": 403,
+        "variant": "forged",
+        "verdict": "refused"
+      },
+      {
+        "account": null,
+        "bytes": {
+          "hint": 1441792,
+          "query": 64
+        },
+        "expected": "ErrReadBinding",
+        "matches_node": null,
+        "ms_request": 0.414,
+        "name": "kappa's signature over another query",
+        "node": null,
+        "refusal": "ErrReadBinding",
+        "status": 403,
+        "variant": "other_query",
+        "verdict": "refused"
+      },
+      {
+        "account": {
+          "address": "0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266",
+          "balance": "9997729940004311486931",
+          "nonce": 58
+        },
+        "bytes": {
+          "answer": 1408,
+          "hint": 1441792,
+          "query": 64
+        },
+        "expected": "answered",
+        "matches_node": true,
+        "ms_request": 1.088,
+        "name": "the read: the buyer's own account",
+        "node": {
+          "balance": "9997729940004311486931",
+          "nonce": 58
+        },
+        "refusal": null,
+        "status": 200,
+        "variant": "valid",
+        "verdict": "answered"
+      },
+      {
+        "account": null,
+        "bytes": {
+          "hint": 1441792,
+          "query": 64
+        },
+        "expected": "ErrReadSpent",
+        "matches_node": null,
+        "ms_request": 0.126,
+        "name": "the same ticket again",
+        "node": null,
+        "refusal": "ErrReadSpent",
+        "status": 403,
+        "variant": "replay",
+        "verdict": "refused"
+      },
+      {
+        "account": null,
+        "bytes": {
+          "hint": 1441792,
+          "query": 64
+        },
+        "expected": "ErrReadNotForThisServer",
+        "matches_node": null,
+        "ms_request": 1.217,
+        "name": "a ticket naming another server",
+        "node": null,
+        "refusal": "ErrReadNotForThisServer",
+        "status": 403,
+        "variant": "valid",
+        "verdict": "refused"
+      },
+      {
+        "account": null,
+        "bytes": {
+          "hint": 1441792,
+          "query": 64
+        },
+        "expected": "ErrReadNotKeyMode",
+        "matches_node": null,
+        "ms_request": 0.112,
+        "name": "a gas ticket",
+        "node": null,
+        "refusal": "ErrReadNotKeyMode",
+        "status": 403,
+        "variant": "valid",
+        "verdict": "refused"
+      },
+      {
+        "account": {
+          "address": "0xb93b60bb6565bb588527ed34733c1f44d89bd824",
+          "balance": "0",
+          "nonce": 1
+        },
+        "bytes": {
+          "answer": 1408,
+          "hint": 1441792,
+          "query": 64
+        },
+        "expected": "answered",
+        "matches_node": true,
+        "ms_request": 1.231,
+        "name": "the second read ticket: a sender's account",
+        "node": {
+          "balance": "0",
+          "nonce": 1
+        },
+        "refusal": null,
+        "status": 200,
+        "variant": "valid",
+        "verdict": "answered"
+      }
+    ],
+    "every_case_as_expected": true,
+    "purchases_on_chain": {
+      "same_shape": true,
+      "shapes": {
+        "gas": [
+          [
+            228,
+            10100000000000000,
+            "0xe7f1725e7734ce288f8367e1bb143e90bb3f0512",
+            "0x9b6ec0db"
+          ]
+        ],
+        "read": [
+          [
+            228,
+            10100000000000000,
+            "0xe7f1725e7734ce288f8367e1bb143e90bb3f0512",
+            "0x9b6ec0db"
+          ]
+        ]
+      },
+      "what": "each purchase's call data length, value, target and selector, for gas tickets and read tickets under the same key"
+    },
+    "what_the_server_logged": [
+      {
+        "accounts": 22,
+        "build_ms": 2.382,
+        "cols": 16,
+        "database_bytes": 5632,
+        "event": "start",
+        "hint_bytes": 1441792,
+        "rows": 352
+      },
+      {
+        "bytes": 1441792,
+        "event": "hint"
+      },
+      {
+        "check_us": 961,
+        "event": "read",
+        "kappa": "0x0ae7e3bad3fb37908085aade254801c7b9489ee5",
+        "query_bytes": 64,
+        "refusal": "ErrReadNotForThisServer",
+        "verdict": "refused",
+        "why": "no ticket for this server"
+      },
+      {
+        "bytes": 1441792,
+        "event": "hint"
+      },
+      {
+        "check_us": 146,
+        "event": "read",
+        "kappa": "0x0ae7e3bad3fb37908085aade254801c7b9489ee5",
+        "query_bytes": 64,
+        "refusal": "ErrReadBinding",
+        "verdict": "refused",
+        "why": "kappa did not sign this read"
+      },
+      {
+        "bytes": 1441792,
+        "event": "hint"
+      },
+      {
+        "answer_bytes": 1408,
+        "answer_us": 3,
+        "check_us": 938,
+        "event": "read",
+        "kappa": "0x0ae7e3bad3fb37908085aade254801c7b9489ee5",
+        "query_bytes": 64,
+        "spent": 1,
+        "verdict": "answered"
+      },
+      {
+        "bytes": 1441792,
+        "event": "hint"
+      },
+      {
+        "check_us": 0,
+        "event": "read",
+        "kappa": "0x0ae7e3bad3fb37908085aade254801c7b9489ee5",
+        "query_bytes": 64,
+        "refusal": "ErrReadSpent",
+        "verdict": "refused",
+        "why": "a spent ticket"
+      },
+      {
+        "bytes": 1441792,
+        "event": "hint"
+      },
+      {
+        "check_us": 916,
+        "event": "read",
+        "kappa": "0x7f28b46142454f8ccb95bf51209dbee65437a968",
+        "query_bytes": 64,
+        "refusal": "ErrReadNotForThisServer",
+        "verdict": "refused",
+        "why": "no ticket for this server"
+      },
+      {
+        "bytes": 1441792,
+        "event": "hint"
+      },
+      {
+        "check_us": 0,
+        "event": "read",
+        "kappa": "0x5b50841ed109c39e363b8a19f83ed50e1cfede5e",
+        "query_bytes": 64,
+        "refusal": "ErrReadNotKeyMode",
+        "verdict": "refused",
+        "why": "not a key-mode ticket"
+      },
+      {
+        "bytes": 1441792,
+        "event": "hint"
+      },
+      {
+        "answer_bytes": 1408,
+        "answer_us": 3,
+        "check_us": 929,
+        "event": "read",
+        "kappa": "0x081c56546946819c8064df7a39b561fa7ebb3308",
+        "query_bytes": 64,
+        "spent": 2,
+        "verdict": "answered"
+      }
+    ]
+  },
+  "phase": 5,
+  "toolchain": {
+    "anvil": "anvil Version: 1.7.1",
+    "ethrex": "https://github.com/lambdaclass/ethrex at a696cc0dca8c5d0378ccb1ef85ff4c62005f7ef5, with frames/patches/*.patch",
+    "forge": "forge Version: 1.7.1",
+    "machine": {
+      "cores": 4,
+      "cpu": "Intel(R) Xeon(R) Processor @ 2.30GHz"
+    },
+    "rustc": "rustc 1.97.0 (2d8144b78 2026-07-07)",
+    "solc": "0.8.28"
+  },
+  "uncommitted_changes": false,
+  "would_show_it_wrong": "a read server can tell a read ticket from a gas ticket's buyer beyond the shared crowd"
+}

@@ -1,0 +1,37 @@
+{
+  "command": "cargo build --release -p ticket-vectors && ./target/release/ticket-vectors read-crowd 20000 5",
+  "commit": "6589a0874f60e724b21d64ad4819d4185947ce2513e0a40ed759034541732c40",
+  "date": "2026-12-16",
+  "input": "20000 requests of each kind, wallet seeds from ChaCha20 seeded with 5; the family of tests and its threshold are Phase 1's",
+  "output": {
+    "bonferroni_p": 0.7183995402838959,
+    "claim": "a request for a read ticket cannot be told from a request for a gas ticket under the same key",
+    "family_size": 384,
+    "how": "each request from a wallet seed of its own, with r derived as the wallet derives it: read tickets in key mode naming the read server, gas tickets in slot mode naming the payer and a random fresh sender",
+    "requests_per_kind": 20000,
+    "seed": 5,
+    "smallest_p": 0.0018708321361559789,
+    "statistics": {
+      "min_p_over_381_bits_of_x": 0.0018708321361559789,
+      "p_ks_low_64_bits_of_x": 0.7014695539082572,
+      "p_ks_top_64_bits_of_x": 0.3448111890305606,
+      "p_parity_of_y": 0.7188369454542437
+    },
+    "threshold": "the smallest p-value times the family size below 0.001 (Bonferroni), the family of Phase 1",
+    "told_apart": false,
+    "would_show_it_wrong": "a read server can tell a read ticket from a gas ticket's buyer beyond the shared crowd"
+  },
+  "phase": 5,
+  "toolchain": {
+    "anvil": "anvil Version: 1.7.1",
+    "ethrex": "https://github.com/lambdaclass/ethrex at a696cc0dca8c5d0378ccb1ef85ff4c62005f7ef5, with frames/patches/*.patch",
+    "forge": "forge Version: 1.7.1",
+    "machine": {
+      "cores": 4,
+      "cpu": "Intel(R) Xeon(R) Processor @ 2.30GHz"
+    },
+    "rustc": "rustc 1.97.0 (2d8144b78 2026-07-07)",
+    "solc": "0.8.28"
+  },
+  "uncommitted_changes": false
+}

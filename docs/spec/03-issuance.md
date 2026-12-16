@@ -76,8 +76,10 @@ bond falls below $b$ sells no more.
   from the daemon seeing it to its answer's inclusion, most of it the
   daemon's own wait to fill a batch (`results/phase-5/committee.json`). So a
   committee that is up answers far inside $B$ = 300 blocks. What $B$ buys is
-  time to fill a batch, which is what lowers the cost per ticket, and time to
-  ride out an outage without burning $b$. Phase 5 keeps the proposal.
+  time to fill a batch, which is what lowers the cost per ticket: the
+  daemon's batch of 16 used 53,414 gas a ticket, and its batches of 2 from
+  145,983. It also buys time to ride out an outage without burning $b$.
+  Phase 5 keeps the proposal.
 - **The bond comes back if nothing went wrong.** `withdrawBond` returns what
   is left of it to the registrant once `end` $+ G$ and a hold of seven days
   have passed and no request under the key is open. A shown forgery burns all
@@ -170,13 +172,13 @@ in one process with no network (`results/phase-5/reshare.json`):
 
 | Committee | Quorum after | Messages | Bytes | Bytes, commitments broadcast once | A member's work, ms | One process, ms |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| 4 to 4 | 3 | 48 | 9,264 | 5,796 | 7.4 | 24 |
-| 4 to 7 | 5 | 84 | 21,192 | 9,648 | 9.5 | 52 |
-| 7 to 7 | 5 | 147 | 37,086 | 16,884 | 16.6 | 87 |
-| 7 to 10 | 7 | 210 | 66,024 | 23,625 | 19.8 | 150 |
-| 10 to 16 | 11 | 480 | 211,560 | 53,010 | 37.0 | 446 |
-| 16 to 16 | 11 | 768 | 338,496 | 84,816 | 62.8 | 699 |
-| 16 to 31 | 21 | 1,488 | 1,130,016 | 161,856 | 91.6 | 2,146 |
+| 4 to 4 | 3 | 48 | 9,264 | 5,796 | 6.8 | 22 |
+| 4 to 7 | 5 | 84 | 21,192 | 9,648 | 8.9 | 48 |
+| 7 to 7 | 5 | 147 | 37,086 | 16,884 | 15.4 | 82 |
+| 7 to 10 | 7 | 210 | 66,024 | 23,625 | 18.2 | 138 |
+| 10 to 16 | 11 | 480 | 211,560 | 53,010 | 34.6 | 417 |
+| 16 to 16 | 11 | 768 | 338,496 | 84,816 | 57.6 | 647 |
+| 16 to 31 | 21 | 1,488 | 1,130,016 | 161,856 | 84.4 | 1,979 |
 
 Messages are counted between members: from each dealer to each player, a
 public commitment and a private share, and from each player an
