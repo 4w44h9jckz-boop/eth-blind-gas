@@ -62,9 +62,12 @@ are not on the branch `plan` are the files on `main` and its phase branches.
   `results/phase-6/setcodefrom-scan.json`. Nothing deployed and nothing
   posted; the Sepolia and Hegota deployments and the notes' posting wait for
   the owner.
+- **Phase 7:** approved by the owner on 2026-12-16 as an exploration
+  (`decisions/0025`), and started on the working branch.
 
 The phases below are unchanged: what each delivers, when it is done and what
-would show it wrong are as first written.
+would show it wrong are as first written. Phase 7 was written on 2026-12-16,
+before any of its work.
 
 ## Where the pieces come from
 
@@ -101,6 +104,7 @@ TypeScript package and play its vectors.
 | `vectors/` | JSON vectors every implementation plays | 1 |
 | `results/` | every measured number, with its commit, command and input | 1 |
 | `fixtures/` | transactions worth keeping, checked offline | 2 |
+| `crates/ticket-hash` | the blind hash-based ticket, `0x05`, and the private retrievals it is fetched by | 7 |
 
 ## Phase 0: the specification and the plan
 
@@ -274,6 +278,95 @@ Each deployment is the owner's decision, made at the time it would happen.
   - notes for the authors of ERC-7562 and EIP-8141;
   - a write-up.
 - **Done when:** the owner says.
+
+## Phase 7: a blind hash-based ticket, and which private retrieval fits
+
+An exploration. A SPHINCS-shaped signature reveals, for each of $k$ FORS trees,
+the one leaf secret that the message's digest selects. If the buyer can fetch
+those $k$ secrets without the issuer learning which, the result is a blind
+signature that the payer checks by hashing alone. This phase states that
+mechanism, argues it here, and measures which private retrieval makes it
+cheapest in this repository's setting.
+
+- **The mechanism**, entry `0x05` in `docs/spec/02-schemes.md`:
+  - A key is one FORS instance: $k$ trees of $t = 2^a$ leaf secrets, $n$ bytes
+    each, hashed as leanSPHINCS hashes (keccak256, its tweak and address
+    layout, `4w44h9jckz-boop/lean-sphincs` at `164608f`). Its public key, the
+    hash of the $k$ roots, is registered with the key on chain. $\chi$ commits
+    to it, so the issuer cannot show different buyers different instances,
+    and no hypertree is needed.
+  - The buyer computes $(i_1, \dots, i_k)$ from $m$ and fetches leaf $i_j$ of
+    tree $j$ by a symmetric private retrieval. The issuer learns neither $m$
+    nor the leaves; the buyer learns one leaf per tree per purchase. The
+    buyer builds the authentication paths from the published leaf hashes.
+  - $\sigma$ is the $k$ leaves and their paths. The payer recomputes the
+    roots and compares their hash with the key.
+  - A key answers at most $q$ purchases. Its crowd is at most $q$, and $q$
+    enters the forgery bound with $k$ and $a$.
+  - The spec argues the bound and the parameters from first principles, at
+    128 bits.
+- **The retrievals compared.** Each is measured per ticket and per key, for
+  $q \in \{2^8, 2^{10}, 2^{12}\}$:
+  - **R1, send everything:**
+    - the issuer masks every entry under keys picked by the bits of its index
+      (Naor and Pinkas, Journal of Cryptology 2005) and sends the whole
+      table;
+    - the buyer gets one key per bit by 1-out-of-2 oblivious transfers;
+  - **R2, R1's masks with a hint-based PIR:** the buyer fetches its $k$
+    entries by `crates/ticket-read`'s SimplePIR. The masks are fresh for
+    each purchase, so the hint is too;
+  - **R3, R1's masks with a PIR that needs no hint:** a public
+    implementation pinned by commit, chosen at the start of the phase in a
+    decision record;
+  - **R4, a fixed masked table and an oblivious PRF:**
+    - each entry is masked once per key and the table is public, so it can
+      be downloaded or fetched by PIR with a hint reused for the whole key;
+    - the buyer gets its $k$ masks by $k$ evaluations of a post-quantum
+      oblivious PRF;
+    - measured if a public implementation can be pinned, and otherwise
+      modelled from its paper's stated sizes, saying which;
+  - the authentication paths, by bulk download or by PIR on the public leaf
+    hashes.
+- **Delivers:**
+  - `crates/ticket-hash`: the FORS instance, the digest of $m$, signing from
+    leaves, verification, R1 to R4, and the measurements;
+  - `contracts/src/ForsVerifier.sol`, and the `0x05` check in the ERC-4337
+    paymaster;
+  - `docs/spec/10-hash-ticket.md`: the mechanism, the bound and the
+    parameters;
+  - `results/phase-7/`.
+- **Kept as they are:** $m$, $\chi$, $\kappa$, $\rho$, both spent rules, the
+  pot and both routes. Only $\sigma$ and its check change.
+- **Single issuer.** A committee would have to compute the leaf hashes of a
+  shared instance jointly, $k \cdot t$ hashes in a multi-party computation
+  for each key. That stays open.
+- **Issuance is off chain**, as `03-issuance.md`'s off-chain variant allows,
+  because no contract can check an answer that only the buyer can open.
+- **Done when:**
+  - a `0x05` ticket's check runs in the 4337 paymaster on anvil. Its gas and
+    calldata are recorded for each parameter set, beside `0x01`'s and beside
+    leanSPHINCS's own figures at `164608f`;
+  - R1 to R4 each have recorded, for each parameter set:
+    - the bytes up and down per ticket and per key;
+    - issuer time and wallet time;
+    - the number of rounds;
+    - whether each part is post-quantum;
+  - one ticket, issued by the retrieval with the fewest bytes per ticket, is
+    spent through the 4337 paymaster on anvil;
+  - the issuer's view of a session is recorded for many sessions under two
+    fixed messages, and a distinguisher's advantage is measured, as Phase 5
+    did for reads.
+- **Would show it wrong:**
+  - none of R2 to R4 moves fewer bytes per ticket than R1, at any parameter
+    set measured;
+  - at every parameter set with $q \ge 2^8$, the check exceeds ERC-7562's
+    `MAX_VERIFICATION_GAS` of 500,000, or the frames payer's `VERIFY`
+    budget;
+  - the issuer's view depends on the message or on the leaves chosen;
+  - at reduced parameters, a buyer that chooses its leaves to forge, given
+    $q$ purchases, makes $q + 1$ tickets that verify more often than the
+    spec's bound allows;
+  - $m$, a spent rule or the pot has to change for `0x05`.
 
 ## Not scheduled
 

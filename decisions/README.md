@@ -30,3 +30,4 @@ to add a dated note that points to the record that supersedes it.
 | [0022](0022-resharing-measured.md) | Resharing with Commonware's protocol, measured in one process; old shares recorded offline and on chain |
 | [0023](0023-the-read-ticket.md) | The read ticket as a key-mode ticket naming the server; $\kappa$ signs the read; SimplePIR written afresh; payment left open |
 | [0024](0024-phase-6-the-write-up.md) | Phase 6 as the write-up and two draft notes, no deployment; the payer's code scanned for EIP-8298's `SETCODEFROM` before the note asks for recognition by template |
+| [0025](0025-phase-7-an-exploration.md) | Phase 7 as an exploration: a blind hash-based ticket with its bound argued here, a FORS instance registered as the key, four private retrievals compared, a single issuer |
