@@ -43,3 +43,16 @@ YPIR's benchmark, for `q8-k32-a12` only, and it was run: R3 is measured at
 that set (`results/phase-7/ypir.json` on the working branch, recorded by
 `contracts/ypir7.py`), and stays modelled at the other five. Pool's
 benchmark has still not been run.
+
+**Note, 2026-12-16, later still.** The owner asked for Pool's benchmark to
+be run, and it was, once (`results/phase-7/pool.json` on the working branch,
+recorded by `contracts/pool7.py`). It changes item 4's footing in two ways,
+recorded in `docs/spec/10-hash-ticket.md`, section 5, and not yet decided:
+- Pool's preprocessing serves one buyer and one PRF key, 1.68 MB both ways,
+  so a key per tree costs each buyer $k$ of them. One key for all trees
+  keeps the forgery bound, since $\prod_c |S_c| \le q^k$ whenever
+  $\sum_c |S_c| \le k q$, and needs one.
+- A Pool row is 8 bits, and the issuer cannot tell whether a buyer's 16 rows
+  are one input's. A buyer that deviates can trade rows for guessing, which
+  lowers the forgery cost to about $2^{90}$ at $k = 32$ and $2^{102}$ to
+  $2^{105}$ at $k = 16$. Per-tree keys do not prevent it.
