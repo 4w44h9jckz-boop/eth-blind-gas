@@ -1,0 +1,21 @@
+[package]
+name = "ticket-hash"
+description = "Blind gas tickets under scheme 0x05: a FORS instance as the key, leaves fetched by private retrieval, checked by hashing alone."
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+rust-version.workspace = true
+
+[dependencies]
+ticket-core = { workspace = true }
+ticket-read = { workspace = true }
+sha3 = { workspace = true }
+rand_core = { workspace = true }
+rand_chacha = { workspace = true }
+serde_json = { workspace = true }
+hex = { workspace = true }
+ml-kem = "=0.3.8"
+
+[lints]
+workspace = true

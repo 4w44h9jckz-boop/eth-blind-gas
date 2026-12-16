@@ -9,6 +9,7 @@ members = [
     "crates/ticket-admission",
     "crates/ticket-frames",
     "crates/ticket-read",
+    "crates/ticket-hash",
 ]
 
 [workspace.package]

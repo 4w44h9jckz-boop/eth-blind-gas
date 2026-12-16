@@ -98,8 +98,8 @@ jobs:
           version: v1.7.1
       - name: Dependencies at their pinned tags and commits
         run: ./fetch-deps.sh
-      - name: ticket-tool
-        run: cargo build --release --locked -p ticket-tool
+      - name: ticket-tool and ticket-hash
+        run: cargo build --release --locked -p ticket-tool -p ticket-hash
       - name: Format
         run: forge fmt --check
       - name: Build
@@ -109,7 +109,7 @@ jobs:
       - name: Vectors, lifecycle, attacks and invariants
         run: forge test --no-match-contract MeasureTest
       - name: Measurements, each call its own transaction
-        run: mkdir -p ../target/phase-2 && forge test --match-contract MeasureTest --isolate
+        run: mkdir -p ../target/phase-2 ../target/phase-7 && forge test --match-contract MeasureTest --isolate
       - name: A key's whole life on a local Prague chain
         run: |
           anvil --hardfork prague --port 8546 --silent &

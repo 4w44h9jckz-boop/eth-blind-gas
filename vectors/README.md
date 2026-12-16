@@ -11,7 +11,15 @@ bytecode, `frames-run.json`, the transactions of Phase 4's run, and
 
 ## Who writes them
 
-- Every file except `ts-made.json` is written by `crates/ticket-vectors`:
+- `fors.json`, the checks of scheme `0x05` (`docs/spec/10-hash-ticket.md`),
+  is written by `crates/ticket-hash`, whose test fails if the committed file
+  differs; `contracts/test/HashTicket.t.sol` plays it against
+  `ForsVerifier.sol`:
+
+  ```bash
+  cargo run --release -p ticket-hash -- vectors > vectors/fors.json
+  ```
+- Every other file except `ts-made.json` is written by `crates/ticket-vectors`:
 
   ```bash
   cargo run --release -p ticket-vectors -- write vectors
