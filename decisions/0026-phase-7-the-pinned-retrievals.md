@@ -37,3 +37,9 @@ any measurement; item 5 records what happened when the runs were tried.
    way. Their figures in `results/phase-7/` are quoted from their papers,
    with table and date, and marked as not measured. The runs are left for the
    owner to approve.
+
+**Note, 2026-12-16, later the same day.** The owner allowed one run of
+YPIR's benchmark, for `q8-k32-a12` only, and it was run: R3 is measured at
+that set (`results/phase-7/ypir.json` on the working branch, recorded by
+`contracts/ypir7.py`), and stays modelled at the other five. Pool's
+benchmark has still not been run.
