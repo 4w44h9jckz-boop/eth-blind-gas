@@ -9,7 +9,7 @@
 | the issuers | to refuse a buyer | the refusal is public: the request expires, the buyer is refunded, and $b$ of the bond burns (`03-issuance.md`) |
 | one issuer | to make the committee's answers fail by answering wrongly | each partial answer is signed and checked before it is combined; a wrong one is left out and blamed with evidence anyone can check (`03-issuance.md`, section 3.2) |
 | an old committee that kept its shares | to sign after its key was handed on | nothing on chain: an old quorum still signs, which Phase 5 showed on both routes. It counts as one more set of $t$ colluding issuers, and its members are trusted to erase their shares (`03-issuance.md`, section 3.3) |
-| $f$ Byzantine issuers across reshares, while some honest issuers' acknowledgements arrive late | to rebuild an honest issuer's share from revealed dealings, and the key once enough are known | nothing yet. A dealer reveals, in its public log, its dealing to each player that did not acknowledge it in time. A Byzantine player that stays silent forces only reveals of the dealings sent to itself, which it holds already, and while every acknowledgement arrives in time no honest dealer reveals an honest player's dealing (the module documentation cited in section 3). Late acknowledgements, as across a partition, change that: an honest player's share is known once $f + 1$ honest dealers reveal their dealings to it, beside the $f$ that Byzantine dealers sent. A share leaked some other way, such as from a member's machine, serves the same. A known share carries into the next reshare: its holder deals from a polynomial whose constant term is that share. With $n = 3f + 1$, as in our committees of 4 and 7, the known share, the $f$ dealings sent to Byzantine players and $f$ more that the holder reveals to honest players whose acknowledgements are late fix that polynomial. Then every dealing it makes can be worked out, and an honest player's new share follows from $f$ further reveals of its dealings, while `Output::revealed` may not list that player. The key stays safe only while the adversary knew at most $f$ honest players' previous shares (section 3). The issuers do not read `Output::revealed` (`crates/ticket-issuer/src/dkg.rs`) |
+| $f$ Byzantine issuers across reshares, while some honest issuers' acknowledgements arrive late | to rebuild an honest issuer's share from revealed dealings, and the key once enough are known | the reveal count: each round counts, from the public logs and before any member finalizes, the shares that could be known, and a round that marks any is refused; after three refusals in a row the committee generates a fresh key (`03-issuance.md`, section 3.4). A dealer reveals, in its public log, its dealing to each player that did not acknowledge it in time. A Byzantine player that stays silent forces only reveals of the dealings sent to itself, which it holds already, and while every acknowledgement arrives in time no honest dealer reveals an honest player's dealing (the module documentation cited in section 3). Late acknowledgements, as across a partition, change that: an honest player's share is known once $f + 1$ honest dealers reveal their dealings to it, beside the $f$ that Byzantine dealers sent. A share leaked some other way, such as from a member's machine, serves the same. A known share carries into the next reshare: its holder deals from a polynomial whose constant term is that share. With $n = 3f + 1$, as in our committees of 4 and 7, the known share, the $f$ dealings sent to Byzantine players and $f$ more that the holder reveals to honest players whose acknowledgements are late fix that polynomial. Then every dealing it makes can be worked out, and an honest player's new share follows from $f$ further reveals of its dealings, while `Output::revealed` may not list that player. The key stays safe only while the adversary knew at most $f$ honest players' previous shares (section 3). The issuers do not read `Output::revealed`; they count instead (`crates/ticket-issuer/src/reveals.rs`). Phase 8's harness ran the attack: with the count off it worked out $f$ honest shares in every reshare, which `Output::revealed` listed only in the first, and with one leaked share it had the key in the first reshare; with the count on, every attacked reshare was refused and no share in use was worked out. The count does not see a share leaked some other way: with one leak and the count on, the harness worked out $f$ honest shares a reshare that the count had not marked, though not the key (`results/phase-8/reveals.json`) |
 | a buyer | more tickets than it paid for | one answer settles one paid request recorded on chain |
 | a ticket's holder | to spend it twice | slot mode: the protocol's nonce. Key mode: the payer's spent record. Across payers: $m$ names its payer (`01-ticket.md`) |
 | a ticket's holder | to grief a payer, and everyone bundled with it, with duplicates | one pending transaction per ticket at a node (A-4), and slot mode for a wallet that can wait. Without A-4, one duplicate made skandha cancel every operation bundled with it (`06-route-4337.md`, section 5) |
@@ -56,6 +56,14 @@ Phase 5 added two, from the plan, written before its code:
 - **Reads.** A read server can tell a read ticket from a gas ticket's buyer
   beyond the shared crowd.
 
+Phase 8 added three, from the plan, written before its code:
+- **The count.** With the count on, the harness works out a share that the
+  count had not marked, or learns the key.
+- **The refusal.** With every acknowledgement in time, the daemon refuses a
+  reshare.
+- **The threat.** With the count off, the harness cannot work out the share
+  that section 3 says it can.
+
 ## 3. Known limits
 
 - The crowd is the buyers under one key in one window. A new key, a small
@@ -74,24 +82,29 @@ Phase 5 added two, from the plan, written before its code:
   unless their holders erase them. Phase 5 measured it: after two reshares,
   the first committee's answers were accepted and its tickets spent on both
   routes (`03-issuance.md`, section 3.3).
-- Revealed shares are not counted across reshares. The module documentation
-  of `commonware-cryptography` 2026.11.0, the version this build pins, warns
-  that a share revealed in one reshare, with later reveals, lets the
-  adversary derive an honest player's new share, which `Output::revealed`
-  may not list. It keeps the shared secret safe only if the adversary knew
-  at most $f$ honest players' previous shares. The same documentation argues
-  that while every acknowledgement arrives in time, honest dealers make at
-  most $f$ reveals and none of an honest player's dealing; the reveals that
-  matter need acknowledgements that arrive late, as across a partition, or a
-  share leaked some other way (`src/bls12381/dkg/feldman_desmedt.rs`,
-  section "Share Reveals", read 2026-12-23; repository `commonwarexyz/monorepo`
-  at commit `2a4fd93e2253748188ebcb17fe6ce9e4d7eff7bc`; the passage is not in
+- Revealed shares are counted across reshares since Phase 8, and a leaked
+  share is not. The module documentation of `commonware-cryptography`
+  2026.11.0, the version this build pins, warns that a share revealed in one
+  reshare, with later reveals, lets the adversary derive an honest player's
+  new share, which `Output::revealed` may not list. It keeps the shared
+  secret safe only if the adversary knew at most $f$ honest players'
+  previous shares. The same documentation argues that while every
+  acknowledgement arrives in time, honest dealers make at most $f$ reveals
+  and none of an honest player's dealing; the reveals that matter need
+  acknowledgements that arrive late, as across a partition, or a share
+  leaked some other way (`src/bls12381/dkg/feldman_desmedt.rs`, section
+  "Share Reveals", read 2026-12-23; repository `commonwarexyz/monorepo` at
+  commit `2a4fd93e2253748188ebcb17fe6ce9e4d7eff7bc`; the passage is not in
   2026.10.0, built from `92a2f68a0e131c8b69de41e84aec37da6280f212`, both read
-  from crates.io on 2026-12-23). A committee that is reshared again and again
-  would have to count reveals over all its rounds, and replace the key with
-  a fresh key generation, rather than reshare it, once more than $f$ honest
-  players' shares may be known. Phase 5 saw no reveal: in every round each player
-  acknowledged every dealer (`results/phase-5/reshare.json`).
+  from crates.io on 2026-12-23). The count of `03-issuance.md`, section 3.4,
+  marks every share the public logs could fix and refuses the round. Phase
+  5's committees, run again with the count on, revealed nothing and were
+  never refused. A share leaked from a member's machine is invisible to the
+  count: with one such leak, the harness kept $2f$ shares of each later
+  sharing, one short of the key, with the count marking none of them. A
+  second leak of the same sharing would give the key. A committee that may
+  have leaked a share should take a fresh key rather than reshare
+  (`results/phase-8/reveals.json`).
 - The committee's unforgeability is argued here, not proved. The nearest
   proof route is note 000010 of `anthropics/crypto-notes` (a framework for
   threshold protocols with linear openings, at commit `a9d52cd`, read

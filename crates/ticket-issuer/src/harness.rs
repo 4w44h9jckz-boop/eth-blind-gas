@@ -524,3 +524,53 @@ pub fn synchrony_self(n: u32, seed: u64, reshares: u32) -> Result<Value, DkgErro
         json!({"n": n, "seed": seed, "reshares": reshares, "rounds": rows, "reveals": reveals, "marked": marked, "refusals": refusals}),
     )
 }
+
+/// One member stays silent in a reshare: it acknowledges no dealing and its
+/// log never arrives. Every other dealer reveals its dealing, which the count
+/// marks, so the round is refused (`decisions/0032`, item 5). The retry
+/// reshares to the committee without it, which the count lets through.
+pub fn silent(n: u32, seed: u64) -> Result<Value, DkgError> {
+    let (keys, mut rng) = dkg::identities(n, seed);
+    let c = fresh_generation(&mut rng, 1, &keys, Policy::Refuse)?;
+    let p = n - 1;
+    let net = Net {
+        late_acks: (0..n).filter(|&i| i != p).map(|i| (i, p)).collect(),
+        late_logs: BTreeSet::from([p]),
+    };
+    let members = c.members.clone();
+    let (end, m, seen, _) = dkg::round_with(&mut rng, 2, Some(&c), &members, &net, Policy::Refuse)?;
+    let first = json!({
+        "round": 2,
+        "players": n,
+        "reveals": m.reveals,
+        "marked": ids(&seen.count.marked),
+        "listed_by_commonware": ids(&seen.listed),
+        "refused": matches!(end, End::Refused),
+    });
+    // The retry leaves the silent member out of the players. It is still a
+    // dealer, since it held a share, and its log still does not arrive.
+    let others: Vec<_> = members
+        .iter()
+        .enumerate()
+        .filter(|(i, _)| *i as u32 != p)
+        .map(|(_, k)| k.clone())
+        .collect();
+    let net = Net {
+        late_logs: BTreeSet::from([p]),
+        ..Net::default()
+    };
+    let (end, m, seen, _) = dkg::round_with(&mut rng, 3, Some(&c), &others, &net, Policy::Refuse)?;
+    let (refused, same_key) = match &end {
+        End::Done(next) => (false, next.sharing().public() == c.sharing().public()),
+        End::Refused => (true, false),
+    };
+    let retry = json!({
+        "round": 3,
+        "players": n - 1,
+        "reveals": m.reveals,
+        "marked": ids(&seen.count.marked),
+        "refused": refused,
+        "same_key": same_key,
+    });
+    Ok(json!({"n": n, "seed": seed, "silent_member": p, "with_it": first, "without_it": retry}))
+}

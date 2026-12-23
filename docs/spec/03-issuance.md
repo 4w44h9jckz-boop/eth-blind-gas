@@ -222,6 +222,122 @@ of $n$, all over the key, the committee and its number. Either form gives
 members a trigger, not a guarantee: a member that does not erase still
 signs.
 
+### 3.4 Reveals, counted
+
+In Commonware's protocol a dealer waits for each player's acknowledgement
+of its dealing, and reveals in its signed log the dealing of every player
+whose acknowledgement did not reach it in time. A share revealed this way
+is public. `08-threats.md`, section 1, sets out what $f$ Byzantine members
+can build from such reveals across reshares when honest members'
+acknowledgements arrive late. Since Phase 8, every round counts the shares
+that could be known, from public data only, after the dealers' logs are
+fixed and before any member finalizes (`crates/ticket-issuer/src/reveals.rs`;
+`decisions/0032` on the branch `plan`). Let $t$ be the new committee's
+quorum, so that each dealing has degree $t - 1$, $f_d$ the faults the old
+committee tolerates and $f_p$ those of the new one.
+- A selected dealer is *fixable* if its previous share was marked by the
+  last round's count and its log revealed at least $t - 1 - f_p$ dealings.
+  With the dealings sent to $f_p$ Byzantine players, that is $t$ points of
+  the polynomial it dealt from.
+- A player is *marked* if at most $f_d$ selected dealers neither revealed
+  its dealing nor are fixable. Those few could be Byzantine and hand their
+  dealings over.
+
+The count assumes nothing about who is Byzantine, so it can mark a share
+that no one knows. It does not see a share leaked some other way.
+
+**The refusal.** A round in which the count marks any player is not
+finalized: every member keeps its current share, and the reshare may be
+tried again under a new round number. After three refused attempts in a
+row for one key, the committee asks for a fresh key generation under a new
+key. The rule refuses at the first marked share, and not once the count
+could reach $t$, because reveals alone never reach it: they leave the
+adversary at most $f$ honest shares of a round besides its own $f$, one
+short of $2f + 1$ (the module documentation cited in `08-threats.md`,
+section 3). What they change is how many more shares the key needs: $f + 1$
+without them, one with them. A refused round exposes no share in use, since
+points of a dealing whose constant term is unknown do not fix it. The
+daemon replays its committee's history with the count on, and a round of
+that history that the count would refuse stops the replay with the marked
+players named (`crates/ticket-issuer/src/dkg.rs`).
+
+**The harness.** `ticket-reveals` (`crates/ticket-issuer/src/harness.rs`)
+plays $f$ Byzantine members of a committee of $3f + 1$ that reshares its key
+to itself, six reshares a run. They follow the protocol, acknowledge every
+dealing, reveal nothing and pool what they hold. The adversary also controls
+delivery: it delays chosen honest acknowledgements, so that the dealers
+reveal those dealings, and chosen dealers' logs, so that the selection is
+the one it wants. With no honest share known, it has $f + 1$ honest dealers
+selected, each revealing the dealings of the other $f$ honest members. Once
+it knows $k \le f$ honest shares, it has their holders selected with
+$f + 1 - k$ more honest dealers, which reveal the dealings of the $f$ honest
+members left out; each known holder spends its $f$ reveals on the other
+honest members, which fixes its polynomial. From every dealing to a
+Byzantine player, the Byzantine dealers' polynomials, every revealed dealing
+and every share it knows, the harness works out each dealing and share it
+can by interpolation, checks each against the true value, and tries the key
+against the public key. The key is generated with every acknowledgement in
+time; the attack is on reshares. The runs, with the count off and on
+(`results/phase-8/reveals.json`):
+
+| Run | Members | Count | Honest shares worked out, in use | Not listed by Commonware | Not marked | The key | Refused | Fresh keys |
+| --- | ---: | --- | --- | ---: | ---: | --- | ---: | ---: |
+| reveals | 4 | off | 6, one each reshare | 5 | 0 | not in six reshares | 0 | 0 |
+| reveals | 4 | on | none; 6 of refused rounds | | | no | 6 of 6 | 2 |
+| reveals | 7 | off | 12, two each reshare | 10 | 0 | not in six reshares | 0 | 0 |
+| reveals | 7 | on | none; 12 of refused rounds | | | no | 6 of 6 | 2 |
+| reveals and one leak | 4 | off | 1 | 0 | 0 | the first reshare | 0 | 0 |
+| reveals and one leak | 4 | on | 5; 1 of a refused round | 5 | 5 | no | 1 | 0 |
+| reveals and one leak | 7 | off | 2 | 0 | 0 | the first reshare | 0 | 0 |
+| reveals and one leak | 7 | on | 10; 2 of a refused round | 10 | 10 | no | 1 | 0 |
+
+- **Count off.** The harness worked out $f$ honest shares in every reshare:
+  in the first, from $f + 1$ reveals each, which Commonware lists; from the
+  second on, from the known holders' fixed polynomials and one reveal each,
+  which it does not. The count marked every one. The key did not fall in
+  six reshares: the adversary held $2f$ shares of each sharing, one short of
+  $2f + 1$. Every share worked out was checked against the true one.
+- **One leak, count off.** One honest member's share, of the first reshare
+  with reveals, given to the adversary after it, gave the key in that
+  reshare.
+- **Count on.** Every attacked reshare was refused before any member
+  finalized, and the committee asked for a fresh key after the third and
+  the sixth. The would-be shares of a refused round, $f$ honest ones, are
+  held by no member; with the Byzantine members' own, they are $2f$ points
+  of a polynomial of degree $2f$, and the key did not follow from them.
+- **One leak, count on.** The first reshare was refused, so the share
+  leaked is the one its holder kept. From the second reshare on, the
+  harness fixed that holder's polynomial and worked out $f$ honest shares a
+  reshare, none of which the count marked, since it cannot see the leak;
+  the key did not fall, as the adversary held $2f$ shares of each sharing.
+  The record said before any run that the count does not see a leak
+  (`decisions/0032`, item 2). Read as written, the plan's first test of
+  what would show this wrong, a share worked out that the count had not
+  marked, is met in these runs. In the runs with reveals alone it is not.
+- **Every acknowledgement in time, count on.** Phase 5's history
+  `4:1:71/5:2:72/7:3:73`, and committees of 4, 5 and 7 each resharing to
+  itself six times: no dealer revealed, nothing was marked, and no round
+  was refused. The replayed committees are those Phase 5 ran.
+- **One member silent**, added after those runs to show the cost below: at
+  4 and at 7 members, a member that acknowledged nothing was marked and the
+  round refused; the retry that left it out of the players passed, under
+  the same key.
+
+**What the count costs.** A member that does not acknowledge, crashed or
+Byzantine, has its dealing revealed by every honest dealer, which marks it.
+So one Byzantine member that stays silent makes a round refused, and a
+reshare must not list as a player a member that cannot answer: it should
+reshare to a committee without it (`decisions/0032`, item 5). Under an
+adversary that keeps delaying acknowledgements, every reshare is refused,
+and a fresh key every three attempts is a new key to buyers, with a crowd
+that starts again.
+
+Commonware 2026.11.0 also has a non-interactive key generation and reshare,
+its `dkg::golden` module, marked ALPHA there. Each dealer publishes one
+message that anyone can check and from which each player recovers its
+share, so there is no acknowledgement and nothing to reveal. It is not built
+here.
+
 ## 4. What issuance reveals
 
 The purchase is public: who bought, under which key, when and how many. The
@@ -268,3 +384,7 @@ requests recorded there.
   key, not its members. A bond per member, slashed on evidence, would need
   the members' public shares registered with the key.
 - Erasing old shares after a reshare (section 3.3). Nothing enforces it.
+- Which members a retry leaves out after a refusal (section 3.4). A member
+  that stays silent is marked and has to be left out, but under delayed
+  acknowledgements honest members are marked too, and leaving them out
+  shrinks the committee.

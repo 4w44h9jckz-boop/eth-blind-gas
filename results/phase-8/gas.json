@@ -1,0 +1,120 @@
+{
+  "phase": 8,
+  "date": "2026-12-23",
+  "commit": "222a64e3828d11fe9e1457e72e46aa5a92d3d37c6055b6b6fa745b12371cc7cd",
+  "uncommitted_changes": false,
+  "command": "python3 contracts/measure8.py (runs: cd contracts && forge test --match-contract HashK31MeasureTest --isolate)",
+  "input": "one key per set from `ticket-hash key SET keccak256(\"eth-blind-gas: phase 7 gas key\")`; one key-mode ticket per set, signed by the issuer itself, since sigma is the same however it is fetched",
+  "toolchain": {
+    "solc": "0.8.28 (foundry.toml: via_ir, optimizer_runs 1000000, evm_version prague)",
+    "forge": "forge Version: 1.7.1",
+    "anvil": "anvil Version: 1.7.1",
+    "rustc": "rustc 1.97.0 (2d8144b78 2026-07-07)",
+    "commonware": "commonware-cryptography 2026.11.0 (Cargo.toml)",
+    "entry_point": "eth-infinitism/account-abstraction v0.9.0 b36a1ed52ae00da6f8a4c8d50181e2877e4fa410",
+    "sylvanite": "note 000005 of github.com/anthropics/crypto-notes at a9d52cd52f439085d5bcb306a8c318cd258878e9 (MIT or CC0), built by ext/setup.sh r4s into target/ext/bin/r4s with this repository's stable toolchain (decisions/0031)",
+    "machine": "4 threads, model name\t: Intel(R) Xeon(R) Processor @ 2.30GHz"
+  },
+  "output": {
+    "claim": "at every set with k = 31 the 0x05 check fits ERC-7562's MAX_VERIFICATION_GAS of 500,000",
+    "would_show_it_wrong": "at any k = 31 set, the check exceeds ERC-7562's MAX_VERIFICATION_GAS of 500,000",
+    "verdict": "holds",
+    "sets": {
+      "q8-k31-a13": {
+        "params": {
+          "k": 31,
+          "a": 13,
+          "q": 256
+        },
+        "check_execution_gas": 119130,
+        "operation_actual_gas_tight_limit": 332183,
+        "pay_bytes": 7865,
+        "paymaster_and_data_bytes": 7992,
+        "paymaster_and_data_zero_bytes": 128,
+        "sigma_bytes": 7812,
+        "validation_least_limit_key_mode": 182960,
+        "paymaster_and_data_calldata_gas": {
+          "eip_2028": 126336,
+          "eip_7623_floor": 315840
+        },
+        "check_fits_frames_draft_max_verify_gas_100000": false,
+        "validation_fits_erc7562_500000": true
+      },
+      "q10-k31-a15": {
+        "params": {
+          "k": 31,
+          "a": 15,
+          "q": 1024
+        },
+        "check_execution_gas": 134848,
+        "operation_actual_gas_tight_limit": 348575,
+        "pay_bytes": 8981,
+        "paymaster_and_data_bytes": 9108,
+        "paymaster_and_data_zero_bytes": 137,
+        "sigma_bytes": 8928,
+        "validation_least_limit_key_mode": 198772,
+        "paymaster_and_data_calldata_gas": {
+          "eip_2028": 144084,
+          "eip_7623_floor": 360210
+        },
+        "check_fits_frames_draft_max_verify_gas_100000": false,
+        "validation_fits_erc7562_500000": true
+      },
+      "q12-k31-a17": {
+        "params": {
+          "k": 31,
+          "a": 17,
+          "q": 4096
+        },
+        "check_execution_gas": 151426,
+        "operation_actual_gas_tight_limit": 365833,
+        "pay_bytes": 10097,
+        "paymaster_and_data_bytes": 10224,
+        "paymaster_and_data_zero_bytes": 119,
+        "sigma_bytes": 10044,
+        "validation_least_limit_key_mode": 215458,
+        "paymaster_and_data_calldata_gas": {
+          "eip_2028": 162156,
+          "eip_7623_floor": 405390
+        },
+        "check_fits_frames_draft_max_verify_gas_100000": false,
+        "validation_fits_erc7562_500000": true
+      }
+    },
+    "beside_phase_7": {
+      "q8-k32-a12": {
+        "sigma_bytes": 7488,
+        "check_execution_gas": 114454,
+        "validation_least_limit_key_mode": 178264
+      },
+      "q8-k16-a16": {
+        "sigma_bytes": 4896,
+        "check_execution_gas": 74588,
+        "validation_least_limit_key_mode": 138135
+      },
+      "q10-k32-a14": {
+        "sigma_bytes": 8640,
+        "check_execution_gas": 130710,
+        "validation_least_limit_key_mode": 194608
+      },
+      "q10-k16-a18": {
+        "sigma_bytes": 5472,
+        "check_execution_gas": 83240,
+        "validation_least_limit_key_mode": 146840
+      },
+      "q12-k32-a16": {
+        "sigma_bytes": 9792,
+        "check_execution_gas": 147302,
+        "validation_least_limit_key_mode": 211326
+      },
+      "q12-k16-a20": {
+        "sigma_bytes": 6048,
+        "check_execution_gas": 91752,
+        "validation_least_limit_key_mode": 155406
+      }
+    },
+    "notes": [
+      "the same test and payer as Phase 7 (contracts/test/HashTicket.t.sol, HashMeasureBase); beside_phase_7 is copied from results/phase-7/gas.json at 350c63a"
+    ]
+  }
+}

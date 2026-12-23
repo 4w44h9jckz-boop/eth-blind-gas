@@ -1,0 +1,1196 @@
+{
+  "phase": 8,
+  "date": "2026-12-23",
+  "commit": "222a64e3828d11fe9e1457e72e46aa5a92d3d37c6055b6b6fa745b12371cc7cd",
+  "uncommitted_changes": false,
+  "command": "python3 contracts/measure8.py (runs: target/release/ticket-hash r4s SET b192 at the k = 31 sets, and r4s SET v192 at Phase 7's six sets; each runs target/ext/bin/r4s once)",
+  "input": "the k = 31 sets of crates/ticket-hash SETS_K31 and the six of SETS; one key per set from the seed \"phase-7 measure\", its Sylvanite key from \"phase-8 sylvanite\"; one purchase per run of the fixed message 0, 1, ..., 105",
+  "toolchain": {
+    "solc": "0.8.28 (foundry.toml: via_ir, optimizer_runs 1000000, evm_version prague)",
+    "forge": "forge Version: 1.7.1",
+    "anvil": "anvil Version: 1.7.1",
+    "rustc": "rustc 1.97.0 (2d8144b78 2026-07-07)",
+    "commonware": "commonware-cryptography 2026.11.0 (Cargo.toml)",
+    "entry_point": "eth-infinitism/account-abstraction v0.9.0 b36a1ed52ae00da6f8a4c8d50181e2877e4fa410",
+    "sylvanite": "note 000005 of github.com/anthropics/crypto-notes at a9d52cd52f439085d5bcb306a8c318cd258878e9 (MIT or CC0), built by ext/setup.sh r4s into target/ext/bin/r4s with this repository's stable toolchain (decisions/0031)",
+    "machine": "4 threads, model name\t: Intel(R) Xeon(R) Processor @ 2.30GHz"
+  },
+  "output": {
+    "claim": "R4 with B192 at k = 31 moves fewer bytes per ticket than R4 with Pool at k = 32 and the same q, as Phase 7 measured it",
+    "would_show_it_wrong": "R4 with B192 at k = 31 moves no fewer bytes per ticket than R4 with Pool at k = 32 and the same q, as Phase 7 measured it at 350c63a",
+    "verdict": "holds",
+    "comparison": {
+      "q8-k31-a13": {
+        "b192_bytes_per_ticket": 185917,
+        "pool_set": "q8-k32-a12",
+        "pool_bytes_per_ticket_phase_7": 378944,
+        "fewer": true
+      },
+      "q10-k31-a15": {
+        "b192_bytes_per_ticket": 185637,
+        "pool_set": "q10-k32-a14",
+        "pool_bytes_per_ticket_phase_7": 378944,
+        "fewer": true
+      },
+      "q12-k31-a17": {
+        "b192_bytes_per_ticket": 185693,
+        "pool_set": "q12-k32-a16",
+        "pool_bytes_per_ticket_phase_7": 378944,
+        "fewer": true
+      }
+    },
+    "every_leaf_and_sigma_checked": true,
+    "sylvanite": "note 000005 of github.com/anthropics/crypto-notes at a9d52cd52f439085d5bcb306a8c318cd258878e9 (MIT or CC0), built by ext/setup.sh r4s into target/ext/bin/r4s with this repository's stable toolchain (decisions/0031)",
+    "sets": {
+      "b192/q8-k31-a13": {
+        "buyer_s_per_key": 0.042445175,
+        "driver": {
+          "a": 13,
+          "inputs_per_request": 31,
+          "k": 31,
+          "key_ref_bytes": 57,
+          "keygen_s": 2.089685406,
+          "online": {
+            "answer_bytes": 2629,
+            "client_blind_s": 0.085219147,
+            "client_finalize_s": 0.017459243,
+            "client_s": 0.10267839,
+            "client_sent": 183280,
+            "framing_bytes": 16,
+            "request_bytes": 183272,
+            "round_trips": 1,
+            "server_s": 0.060702042,
+            "server_sent": 2637
+          },
+          "outputs_wrong": 0,
+          "pk_bytes": 713690,
+          "requests": 1,
+          "suite": "b192",
+          "table": {
+            "evaluations": 253952,
+            "issuer_cpu_s": 27.703002507,
+            "issuer_wall_s": 7.594767534,
+            "threads": 4
+          },
+          "validate_s": 0.042445175
+        },
+        "leaves_verify": true,
+        "params": {
+          "a": 13,
+          "k": 31,
+          "q": 256,
+          "t": 8192
+        },
+        "pir_variant": {
+          "cost": {
+            "buyer_s_per_ticket": 0.47757673799999995,
+            "bytes_per_ticket": 1805109,
+            "down_bytes_per_key": 6759386,
+            "down_bytes_per_ticket": 47277,
+            "issuer_s_per_key": 30.033256648000002,
+            "issuer_s_per_ticket": 0.072052704,
+            "parts": [
+              {
+                "bytes": 183280,
+                "part": "oprf_requests_up"
+              },
+              {
+                "bytes": 2637,
+                "part": "oprf_answers_down"
+              },
+              {
+                "bytes": 713690,
+                "part": "oprf_key_and_proof_per_key"
+              },
+              {
+                "bytes": 1574552,
+                "part": "pir_queries_up"
+              },
+              {
+                "bytes": 44640,
+                "part": "pir_answers_down"
+              },
+              {
+                "bytes": 1474560,
+                "part": "pir_hint_per_key"
+              },
+              {
+                "bytes": 4571136,
+                "part": "leaf_hashes_per_key"
+              }
+            ],
+            "round_trips_per_ticket": 1,
+            "up_bytes_per_ticket": 1757832
+          },
+          "layout": {
+            "cols": 12698,
+            "per_col": 20,
+            "rows": 360
+          }
+        },
+        "prf_keys": "one",
+        "security_bits": 155.0,
+        "set": "q8-k31-a13",
+        "sigma_bytes": 7812,
+        "sigma_equals_issuers": true,
+        "sigma_verifies": true,
+        "suite": "b192",
+        "table_bytes": 4571136,
+        "table_variant": {
+          "buyer_s_per_ticket": 0.10271699299999999,
+          "bytes_per_ticket": 185917,
+          "down_bytes_per_key": 9855962,
+          "down_bytes_per_ticket": 2637,
+          "issuer_s_per_key": 29.795909625,
+          "issuer_s_per_ticket": 0.060702042,
+          "parts": [
+            {
+              "bytes": 183280,
+              "part": "oprf_requests_up"
+            },
+            {
+              "bytes": 2637,
+              "part": "oprf_answers_down"
+            },
+            {
+              "bytes": 713690,
+              "part": "oprf_key_and_proof_per_key"
+            },
+            {
+              "bytes": 4571136,
+              "part": "masked_table_per_key"
+            },
+            {
+              "bytes": 4571136,
+              "part": "leaf_hashes_per_key"
+            }
+          ],
+          "round_trips_per_ticket": 1,
+          "up_bytes_per_ticket": 183280
+        }
+      },
+      "b192/q10-k31-a15": {
+        "buyer_s_per_key": 0.052796139,
+        "driver": {
+          "a": 15,
+          "inputs_per_request": 31,
+          "k": 31,
+          "key_ref_bytes": 57,
+          "keygen_s": 1.870704147,
+          "online": {
+            "answer_bytes": 2629,
+            "client_blind_s": 0.101613103,
+            "client_finalize_s": 0.019004524,
+            "client_s": 0.120617627,
+            "client_sent": 183000,
+            "framing_bytes": 16,
+            "request_bytes": 182992,
+            "round_trips": 1,
+            "server_s": 0.056728042,
+            "server_sent": 2637
+          },
+          "outputs_wrong": 0,
+          "pk_bytes": 713690,
+          "requests": 1,
+          "suite": "b192",
+          "table": {
+            "evaluations": 1015808,
+            "issuer_cpu_s": 123.265794835,
+            "issuer_wall_s": 32.470723709,
+            "threads": 4
+          },
+          "validate_s": 0.052796139
+        },
+        "leaves_verify": true,
+        "params": {
+          "a": 15,
+          "k": 31,
+          "q": 1024,
+          "t": 32768
+        },
+        "pir_variant": {
+          "cost": {
+            "buyer_s_per_ticket": 1.012631572,
+            "bytes_per_ticket": 3349373,
+            "down_bytes_per_key": 22021082,
+            "down_bytes_per_ticket": 94149,
+            "issuer_s_per_key": 126.881726629,
+            "issuer_s_per_ticket": 0.120971476,
+            "parts": [
+              {
+                "bytes": 183000,
+                "part": "oprf_requests_up"
+              },
+              {
+                "bytes": 2637,
+                "part": "oprf_answers_down"
+              },
+              {
+                "bytes": 713690,
+                "part": "oprf_key_and_proof_per_key"
+              },
+              {
+                "bytes": 3072224,
+                "part": "pir_queries_up"
+              },
+              {
+                "bytes": 91512,
+                "part": "pir_answers_down"
+              },
+              {
+                "bytes": 3022848,
+                "part": "pir_hint_per_key"
+              },
+              {
+                "bytes": 18284544,
+                "part": "leaf_hashes_per_key"
+              }
+            ],
+            "round_trips_per_ticket": 1,
+            "up_bytes_per_ticket": 3255224
+          },
+          "layout": {
+            "cols": 24776,
+            "per_col": 41,
+            "rows": 738
+          }
+        },
+        "prf_keys": "one",
+        "security_bits": 155.0,
+        "set": "q10-k31-a15",
+        "sigma_bytes": 8928,
+        "sigma_equals_issuers": true,
+        "sigma_verifies": true,
+        "suite": "b192",
+        "table_bytes": 18284544,
+        "table_variant": {
+          "buyer_s_per_ticket": 0.12065758,
+          "bytes_per_ticket": 185637,
+          "down_bytes_per_key": 37282778,
+          "down_bytes_per_ticket": 2637,
+          "issuer_s_per_key": 125.150670583,
+          "issuer_s_per_ticket": 0.056728042,
+          "parts": [
+            {
+              "bytes": 183000,
+              "part": "oprf_requests_up"
+            },
+            {
+              "bytes": 2637,
+              "part": "oprf_answers_down"
+            },
+            {
+              "bytes": 713690,
+              "part": "oprf_key_and_proof_per_key"
+            },
+            {
+              "bytes": 18284544,
+              "part": "masked_table_per_key"
+            },
+            {
+              "bytes": 18284544,
+              "part": "leaf_hashes_per_key"
+            }
+          ],
+          "round_trips_per_ticket": 1,
+          "up_bytes_per_ticket": 183000
+        }
+      },
+      "b192/q12-k31-a17": {
+        "buyer_s_per_key": 0.041310084,
+        "driver": {
+          "a": 17,
+          "inputs_per_request": 31,
+          "k": 31,
+          "key_ref_bytes": 57,
+          "keygen_s": 2.030406138,
+          "online": {
+            "answer_bytes": 2629,
+            "client_blind_s": 0.079456925,
+            "client_finalize_s": 0.016256654,
+            "client_s": 0.095713579,
+            "client_sent": 183056,
+            "framing_bytes": 16,
+            "request_bytes": 183048,
+            "round_trips": 1,
+            "server_s": 0.05509115,
+            "server_sent": 2637
+          },
+          "outputs_wrong": 0,
+          "pk_bytes": 713690,
+          "requests": 1,
+          "suite": "b192",
+          "table": {
+            "evaluations": 4063232,
+            "issuer_cpu_s": 460.002356882,
+            "issuer_wall_s": 117.641117681,
+            "threads": 4
+          },
+          "validate_s": 0.041310084
+        },
+        "leaves_verify": true,
+        "params": {
+          "a": 17,
+          "k": 31,
+          "q": 4096,
+          "t": 131072
+        },
+        "pir_variant": {
+          "cost": {
+            "buyer_s_per_ticket": 1.489002568,
+            "bytes_per_ticket": 6586821,
+            "down_bytes_per_key": 79823834,
+            "down_bytes_per_ticket": 183429,
+            "issuer_s_per_key": 465.828958392,
+            "issuer_s_per_ticket": 0.262208335,
+            "parts": [
+              {
+                "bytes": 183056,
+                "part": "oprf_requests_up"
+              },
+              {
+                "bytes": 2637,
+                "part": "oprf_answers_down"
+              },
+              {
+                "bytes": 713690,
+                "part": "oprf_key_and_proof_per_key"
+              },
+              {
+                "bytes": 6220336,
+                "part": "pir_queries_up"
+              },
+              {
+                "bytes": 180792,
+                "part": "pir_answers_down"
+              },
+              {
+                "bytes": 5971968,
+                "part": "pir_hint_per_key"
+              },
+              {
+                "bytes": 73138176,
+                "part": "leaf_hashes_per_key"
+              }
+            ],
+            "round_trips_per_ticket": 1,
+            "up_bytes_per_ticket": 6403392
+          },
+          "layout": {
+            "cols": 50164,
+            "per_col": 81,
+            "rows": 1458
+          }
+        },
+        "prf_keys": "one",
+        "security_bits": 155.0,
+        "set": "q12-k31-a17",
+        "sigma_bytes": 10044,
+        "sigma_equals_issuers": true,
+        "sigma_verifies": true,
+        "suite": "b192",
+        "table_bytes": 73138176,
+        "table_variant": {
+          "buyer_s_per_ticket": 0.09580114499999999,
+          "bytes_per_ticket": 185693,
+          "down_bytes_per_key": 146990042,
+          "down_bytes_per_ticket": 2637,
+          "issuer_s_per_key": 462.078576026,
+          "issuer_s_per_ticket": 0.05509115,
+          "parts": [
+            {
+              "bytes": 183056,
+              "part": "oprf_requests_up"
+            },
+            {
+              "bytes": 2637,
+              "part": "oprf_answers_down"
+            },
+            {
+              "bytes": 713690,
+              "part": "oprf_key_and_proof_per_key"
+            },
+            {
+              "bytes": 73138176,
+              "part": "masked_table_per_key"
+            },
+            {
+              "bytes": 73138176,
+              "part": "leaf_hashes_per_key"
+            }
+          ],
+          "round_trips_per_ticket": 1,
+          "up_bytes_per_ticket": 183056
+        }
+      },
+      "v192/q8-k32-a12": {
+        "buyer_s_per_key": 0.024789821,
+        "driver": {
+          "a": 12,
+          "inputs_per_request": 1,
+          "k": 32,
+          "key_ref_bytes": 57,
+          "keygen_s": 0.655659325,
+          "online": {
+            "answer_bytes": 4448,
+            "client_blind_s": 0.721808512,
+            "client_finalize_s": 0.01282917,
+            "client_s": 0.734637682,
+            "client_sent": 1990356,
+            "framing_bytes": 264,
+            "request_bytes": 1990224,
+            "round_trips": 1,
+            "server_s": 0.131542771,
+            "server_sent": 4580
+          },
+          "outputs_wrong": 0,
+          "pk_bytes": 415954,
+          "requests": 32,
+          "suite": "v192",
+          "table": {
+            "evaluations": 131072,
+            "issuer_cpu_s": 11.733880694,
+            "issuer_wall_s": 3.028032925,
+            "threads": 4
+          },
+          "validate_s": 0.024789821
+        },
+        "leaves_verify": true,
+        "params": {
+          "a": 12,
+          "k": 32,
+          "q": 256,
+          "t": 4096
+        },
+        "pir_variant": {
+          "cost": {
+            "buyer_s_per_ticket": 0.9881296260000001,
+            "bytes_per_ticket": 3148088,
+            "down_bytes_per_key": 3881170,
+            "down_bytes_per_ticket": 39140,
+            "issuer_s_per_key": 12.561668776000001,
+            "issuer_s_per_ticket": 0.142013419,
+            "parts": [
+              {
+                "bytes": 1990356,
+                "part": "oprf_requests_up"
+              },
+              {
+                "bytes": 4580,
+                "part": "oprf_answers_down"
+              },
+              {
+                "bytes": 415954,
+                "part": "oprf_key_and_proof_per_key"
+              },
+              {
+                "bytes": 1118592,
+                "part": "pir_queries_up"
+              },
+              {
+                "bytes": 34560,
+                "part": "pir_answers_down"
+              },
+              {
+                "bytes": 1105920,
+                "part": "pir_hint_per_key"
+              },
+              {
+                "bytes": 2359296,
+                "part": "leaf_hashes_per_key"
+              }
+            ],
+            "round_trips_per_ticket": 1,
+            "up_bytes_per_ticket": 3108948
+          },
+          "layout": {
+            "cols": 8739,
+            "per_col": 15,
+            "rows": 270
+          }
+        },
+        "prf_keys": "one",
+        "security_bits": 128.0,
+        "set": "q8-k32-a12",
+        "sigma_bytes": 7488,
+        "sigma_equals_issuers": true,
+        "sigma_verifies": true,
+        "suite": "v192",
+        "table_bytes": 2359296,
+        "table_variant": {
+          "buyer_s_per_ticket": 0.7346720130000001,
+          "bytes_per_ticket": 1994936,
+          "down_bytes_per_key": 5134546,
+          "down_bytes_per_ticket": 4580,
+          "issuer_s_per_key": 12.390804985,
+          "issuer_s_per_ticket": 0.131542771,
+          "parts": [
+            {
+              "bytes": 1990356,
+              "part": "oprf_requests_up"
+            },
+            {
+              "bytes": 4580,
+              "part": "oprf_answers_down"
+            },
+            {
+              "bytes": 415954,
+              "part": "oprf_key_and_proof_per_key"
+            },
+            {
+              "bytes": 2359296,
+              "part": "masked_table_per_key"
+            },
+            {
+              "bytes": 2359296,
+              "part": "leaf_hashes_per_key"
+            }
+          ],
+          "round_trips_per_ticket": 1,
+          "up_bytes_per_ticket": 1990356
+        }
+      },
+      "v192/q8-k16-a16": {
+        "buyer_s_per_key": 0.025925471,
+        "driver": {
+          "a": 16,
+          "inputs_per_request": 1,
+          "k": 16,
+          "key_ref_bytes": 57,
+          "keygen_s": 0.651500057,
+          "online": {
+            "answer_bytes": 2224,
+            "client_blind_s": 0.388919067,
+            "client_finalize_s": 0.006594074,
+            "client_s": 0.395513141,
+            "client_sent": 997700,
+            "framing_bytes": 136,
+            "request_bytes": 997632,
+            "round_trips": 1,
+            "server_s": 0.065463309,
+            "server_sent": 2292
+          },
+          "outputs_wrong": 0,
+          "pk_bytes": 415954,
+          "requests": 16,
+          "suite": "v192",
+          "table": {
+            "evaluations": 1048576,
+            "issuer_cpu_s": 93.365527052,
+            "issuer_wall_s": 23.5385351,
+            "threads": 4
+          },
+          "validate_s": 0.025925471
+        },
+        "leaves_verify": true,
+        "params": {
+          "a": 16,
+          "k": 16,
+          "q": 256,
+          "t": 65536
+        },
+        "pir_variant": {
+          "cost": {
+            "buyer_s_per_ticket": 1.033822531,
+            "bytes_per_ticket": 3271544,
+            "down_bytes_per_key": 21502162,
+            "down_bytes_per_ticket": 36852,
+            "issuer_s_per_key": 95.34888620100001,
+            "issuer_s_per_ticket": 0.11613907,
+            "parts": [
+              {
+                "bytes": 997700,
+                "part": "oprf_requests_up"
+              },
+              {
+                "bytes": 2292,
+                "part": "oprf_answers_down"
+              },
+              {
+                "bytes": 415954,
+                "part": "oprf_key_and_proof_per_key"
+              },
+              {
+                "bytes": 2236992,
+                "part": "pir_queries_up"
+              },
+              {
+                "bytes": 34560,
+                "part": "pir_answers_down"
+              },
+              {
+                "bytes": 2211840,
+                "part": "pir_hint_per_key"
+              },
+              {
+                "bytes": 18874368,
+                "part": "leaf_hashes_per_key"
+              }
+            ],
+            "round_trips_per_ticket": 1,
+            "up_bytes_per_ticket": 3234692
+          },
+          "layout": {
+            "cols": 34953,
+            "per_col": 30,
+            "rows": 540
+          }
+        },
+        "prf_keys": "one",
+        "security_bits": 128.0,
+        "set": "q8-k16-a16",
+        "sigma_bytes": 4896,
+        "sigma_equals_issuers": true,
+        "sigma_verifies": true,
+        "suite": "v192",
+        "table_bytes": 18874368,
+        "table_variant": {
+          "buyer_s_per_ticket": 0.395534707,
+          "bytes_per_ticket": 999992,
+          "down_bytes_per_key": 38164690,
+          "down_bytes_per_ticket": 2292,
+          "issuer_s_per_key": 94.02899418400001,
+          "issuer_s_per_ticket": 0.065463309,
+          "parts": [
+            {
+              "bytes": 997700,
+              "part": "oprf_requests_up"
+            },
+            {
+              "bytes": 2292,
+              "part": "oprf_answers_down"
+            },
+            {
+              "bytes": 415954,
+              "part": "oprf_key_and_proof_per_key"
+            },
+            {
+              "bytes": 18874368,
+              "part": "masked_table_per_key"
+            },
+            {
+              "bytes": 18874368,
+              "part": "leaf_hashes_per_key"
+            }
+          ],
+          "round_trips_per_ticket": 1,
+          "up_bytes_per_ticket": 997700
+        }
+      },
+      "v192/q10-k32-a14": {
+        "buyer_s_per_key": 0.027449333,
+        "driver": {
+          "a": 14,
+          "inputs_per_request": 1,
+          "k": 32,
+          "key_ref_bytes": 57,
+          "keygen_s": 0.704401432,
+          "online": {
+            "answer_bytes": 4448,
+            "client_blind_s": 0.823080544,
+            "client_finalize_s": 0.013562017,
+            "client_s": 0.836642561,
+            "client_sent": 1999036,
+            "framing_bytes": 264,
+            "request_bytes": 1998904,
+            "round_trips": 1,
+            "server_s": 0.133380003,
+            "server_sent": 4580
+          },
+          "outputs_wrong": 0,
+          "pk_bytes": 415954,
+          "requests": 32,
+          "suite": "v192",
+          "table": {
+            "evaluations": 524288,
+            "issuer_cpu_s": 59.706738471,
+            "issuer_wall_s": 15.517708937,
+            "threads": 4
+          },
+          "validate_s": 0.027449333
+        },
+        "leaves_verify": true,
+        "params": {
+          "a": 14,
+          "k": 32,
+          "q": 1024,
+          "t": 16384
+        },
+        "pir_variant": {
+          "cost": {
+            "buyer_s_per_ticket": 1.36675036,
+            "bytes_per_ticket": 4309792,
+            "down_bytes_per_key": 12064978,
+            "down_bytes_per_ticket": 73700,
+            "issuer_s_per_key": 61.1503591,
+            "issuer_s_per_ticket": 0.187178722,
+            "parts": [
+              {
+                "bytes": 1999036,
+                "part": "oprf_requests_up"
+              },
+              {
+                "bytes": 4580,
+                "part": "oprf_answers_down"
+              },
+              {
+                "bytes": 415954,
+                "part": "oprf_key_and_proof_per_key"
+              },
+              {
+                "bytes": 2237056,
+                "part": "pir_queries_up"
+              },
+              {
+                "bytes": 69120,
+                "part": "pir_answers_down"
+              },
+              {
+                "bytes": 2211840,
+                "part": "pir_hint_per_key"
+              },
+              {
+                "bytes": 9437184,
+                "part": "leaf_hashes_per_key"
+              }
+            ],
+            "round_trips_per_ticket": 1,
+            "up_bytes_per_ticket": 4236092
+          },
+          "layout": {
+            "cols": 17477,
+            "per_col": 30,
+            "rows": 540
+          }
+        },
+        "prf_keys": "one",
+        "security_bits": 128.0,
+        "set": "q10-k32-a14",
+        "sigma_bytes": 8640,
+        "sigma_equals_issuers": true,
+        "sigma_verifies": true,
+        "suite": "v192",
+        "table_bytes": 9437184,
+        "table_variant": {
+          "buyer_s_per_ticket": 0.836675922,
+          "bytes_per_ticket": 2003616,
+          "down_bytes_per_key": 19290322,
+          "down_bytes_per_ticket": 4580,
+          "issuer_s_per_key": 60.417572991,
+          "issuer_s_per_ticket": 0.133380003,
+          "parts": [
+            {
+              "bytes": 1999036,
+              "part": "oprf_requests_up"
+            },
+            {
+              "bytes": 4580,
+              "part": "oprf_answers_down"
+            },
+            {
+              "bytes": 415954,
+              "part": "oprf_key_and_proof_per_key"
+            },
+            {
+              "bytes": 9437184,
+              "part": "masked_table_per_key"
+            },
+            {
+              "bytes": 9437184,
+              "part": "leaf_hashes_per_key"
+            }
+          ],
+          "round_trips_per_ticket": 1,
+          "up_bytes_per_ticket": 1999036
+        }
+      },
+      "v192/q10-k16-a18": {
+        "buyer_s_per_key": 0.025314913,
+        "driver": {
+          "a": 18,
+          "inputs_per_request": 1,
+          "k": 16,
+          "key_ref_bytes": 57,
+          "keygen_s": 0.622713292,
+          "online": {
+            "answer_bytes": 2224,
+            "client_blind_s": 0.4295791,
+            "client_finalize_s": 0.007674029,
+            "client_s": 0.437253129,
+            "client_sent": 997868,
+            "framing_bytes": 136,
+            "request_bytes": 997800,
+            "round_trips": 1,
+            "server_s": 0.06613295,
+            "server_sent": 2292
+          },
+          "outputs_wrong": 0,
+          "pk_bytes": 415954,
+          "requests": 16,
+          "suite": "v192",
+          "table": {
+            "evaluations": 4194304,
+            "issuer_cpu_s": 404.6266388279999,
+            "issuer_wall_s": 105.570590217,
+            "threads": 4
+          },
+          "validate_s": 0.025314913
+        },
+        "leaves_verify": true,
+        "params": {
+          "a": 18,
+          "k": 16,
+          "q": 1024,
+          "t": 262144
+        },
+        "pir_variant": {
+          "cost": {
+            "buyer_s_per_ticket": 1.6711196799999999,
+            "bytes_per_ticket": 5543264,
+            "down_bytes_per_key": 80337106,
+            "down_bytes_per_ticket": 71412,
+            "issuer_s_per_key": 410.6467540159999,
+            "issuer_s_per_ticket": 0.21083201399999998,
+            "parts": [
+              {
+                "bytes": 997868,
+                "part": "oprf_requests_up"
+              },
+              {
+                "bytes": 2292,
+                "part": "oprf_answers_down"
+              },
+              {
+                "bytes": 415954,
+                "part": "oprf_key_and_proof_per_key"
+              },
+              {
+                "bytes": 4473984,
+                "part": "pir_queries_up"
+              },
+              {
+                "bytes": 69120,
+                "part": "pir_answers_down"
+              },
+              {
+                "bytes": 4423680,
+                "part": "pir_hint_per_key"
+              },
+              {
+                "bytes": 75497472,
+                "part": "leaf_hashes_per_key"
+              }
+            ],
+            "round_trips_per_ticket": 1,
+            "up_bytes_per_ticket": 5471852
+          },
+          "layout": {
+            "cols": 69906,
+            "per_col": 60,
+            "rows": 1080
+          }
+        },
+        "prf_keys": "one",
+        "security_bits": 128.0,
+        "set": "q10-k16-a18",
+        "sigma_bytes": 5472,
+        "sigma_equals_issuers": true,
+        "sigma_verifies": true,
+        "suite": "v192",
+        "table_bytes": 75497472,
+        "table_variant": {
+          "buyer_s_per_ticket": 0.437282011,
+          "bytes_per_ticket": 1000160,
+          "down_bytes_per_key": 151410898,
+          "down_bytes_per_ticket": 2292,
+          "issuer_s_per_key": 405.3021928689999,
+          "issuer_s_per_ticket": 0.06613295,
+          "parts": [
+            {
+              "bytes": 997868,
+              "part": "oprf_requests_up"
+            },
+            {
+              "bytes": 2292,
+              "part": "oprf_answers_down"
+            },
+            {
+              "bytes": 415954,
+              "part": "oprf_key_and_proof_per_key"
+            },
+            {
+              "bytes": 75497472,
+              "part": "masked_table_per_key"
+            },
+            {
+              "bytes": 75497472,
+              "part": "leaf_hashes_per_key"
+            }
+          ],
+          "round_trips_per_ticket": 1,
+          "up_bytes_per_ticket": 997868
+        }
+      },
+      "v192/q12-k32-a16": {
+        "buyer_s_per_key": 0.037645893,
+        "driver": {
+          "a": 16,
+          "inputs_per_request": 1,
+          "k": 32,
+          "key_ref_bytes": 57,
+          "keygen_s": 0.692271456,
+          "online": {
+            "answer_bytes": 4448,
+            "client_blind_s": 0.780427608,
+            "client_finalize_s": 0.012763675,
+            "client_s": 0.793191283,
+            "client_sent": 1990580,
+            "framing_bytes": 264,
+            "request_bytes": 1990448,
+            "round_trips": 1,
+            "server_s": 0.137411267,
+            "server_sent": 4580
+          },
+          "outputs_wrong": 0,
+          "pk_bytes": 415954,
+          "requests": 32,
+          "suite": "v192",
+          "table": {
+            "evaluations": 2097152,
+            "issuer_cpu_s": 227.39299032499997,
+            "issuer_wall_s": 58.614576662,
+            "threads": 4
+          },
+          "validate_s": 0.037645893
+        },
+        "leaves_verify": true,
+        "params": {
+          "a": 16,
+          "k": 32,
+          "q": 4096,
+          "t": 65536
+        },
+        "pir_variant": {
+          "cost": {
+            "buyer_s_per_ticket": 1.8298174769999997,
+            "bytes_per_ticket": 6680856,
+            "down_bytes_per_key": 42514642,
+            "down_bytes_per_ticket": 140516,
+            "issuer_s_per_key": 230.82927424399995,
+            "issuer_s_per_ticket": 0.30704453200000004,
+            "parts": [
+              {
+                "bytes": 1990580,
+                "part": "oprf_requests_up"
+              },
+              {
+                "bytes": 4580,
+                "part": "oprf_answers_down"
+              },
+              {
+                "bytes": 415954,
+                "part": "oprf_key_and_proof_per_key"
+              },
+              {
+                "bytes": 4549760,
+                "part": "pir_queries_up"
+              },
+              {
+                "bytes": 135936,
+                "part": "pir_answers_down"
+              },
+              {
+                "bytes": 4349952,
+                "part": "pir_hint_per_key"
+              },
+              {
+                "bytes": 37748736,
+                "part": "leaf_hashes_per_key"
+              }
+            ],
+            "round_trips_per_ticket": 1,
+            "up_bytes_per_ticket": 6540340
+          },
+          "layout": {
+            "cols": 35545,
+            "per_col": 59,
+            "rows": 1062
+          }
+        },
+        "prf_keys": "one",
+        "security_bits": 128.0,
+        "set": "q12-k32-a16",
+        "sigma_bytes": 9792,
+        "sigma_equals_issuers": true,
+        "sigma_verifies": true,
+        "suite": "v192",
+        "table_bytes": 37748736,
+        "table_variant": {
+          "buyer_s_per_ticket": 0.793237452,
+          "bytes_per_ticket": 1995160,
+          "down_bytes_per_key": 75913426,
+          "down_bytes_per_ticket": 4580,
+          "issuer_s_per_key": 228.10942742399996,
+          "issuer_s_per_ticket": 0.137411267,
+          "parts": [
+            {
+              "bytes": 1990580,
+              "part": "oprf_requests_up"
+            },
+            {
+              "bytes": 4580,
+              "part": "oprf_answers_down"
+            },
+            {
+              "bytes": 415954,
+              "part": "oprf_key_and_proof_per_key"
+            },
+            {
+              "bytes": 37748736,
+              "part": "masked_table_per_key"
+            },
+            {
+              "bytes": 37748736,
+              "part": "leaf_hashes_per_key"
+            }
+          ],
+          "round_trips_per_ticket": 1,
+          "up_bytes_per_ticket": 1990580
+        }
+      },
+      "v192/q12-k16-a20": {
+        "buyer_s_per_key": 0.02632559,
+        "driver": {
+          "a": 20,
+          "inputs_per_request": 1,
+          "k": 16,
+          "key_ref_bytes": 57,
+          "keygen_s": 0.594157657,
+          "online": {
+            "answer_bytes": 2224,
+            "client_blind_s": 0.374427964,
+            "client_finalize_s": 0.006450672,
+            "client_s": 0.380878636,
+            "client_sent": 998148,
+            "framing_bytes": 136,
+            "request_bytes": 998080,
+            "round_trips": 1,
+            "server_s": 0.066745792,
+            "server_sent": 2292
+          },
+          "outputs_wrong": 0,
+          "pk_bytes": 415954,
+          "requests": 16,
+          "suite": "v192",
+          "table": {
+            "evaluations": 16777216,
+            "issuer_cpu_s": 2076.216730089,
+            "issuer_wall_s": 530.396749217,
+            "threads": 4
+          },
+          "validate_s": 0.02632559
+        },
+        "leaves_verify": true,
+        "params": {
+          "a": 20,
+          "k": 16,
+          "q": 4096,
+          "t": 1048576
+        },
+        "pir_variant": {
+          "cost": {
+            "buyer_s_per_ticket": 2.52873835,
+            "bytes_per_ticket": 10550584,
+            "down_bytes_per_key": 310810834,
+            "down_bytes_per_ticket": 133620,
+            "issuer_s_per_key": 2093.09658495,
+            "issuer_s_per_ticket": 0.49962657099999996,
+            "parts": [
+              {
+                "bytes": 998148,
+                "part": "oprf_requests_up"
+              },
+              {
+                "bytes": 2292,
+                "part": "oprf_answers_down"
+              },
+              {
+                "bytes": 415954,
+                "part": "oprf_key_and_proof_per_key"
+              },
+              {
+                "bytes": 9418816,
+                "part": "pir_queries_up"
+              },
+              {
+                "bytes": 131328,
+                "part": "pir_answers_down"
+              },
+              {
+                "bytes": 8404992,
+                "part": "pir_hint_per_key"
+              },
+              {
+                "bytes": 301989888,
+                "part": "leaf_hashes_per_key"
+              }
+            ],
+            "round_trips_per_ticket": 1,
+            "up_bytes_per_ticket": 10416964
+          },
+          "layout": {
+            "cols": 147169,
+            "per_col": 114,
+            "rows": 2052
+          }
+        },
+        "prf_keys": "one",
+        "security_bits": 128.0,
+        "set": "q12-k16-a20",
+        "sigma_bytes": 6048,
+        "sigma_equals_issuers": true,
+        "sigma_verifies": true,
+        "suite": "v192",
+        "table_bytes": 301989888,
+        "table_variant": {
+          "buyer_s_per_ticket": 0.380932116,
+          "bytes_per_ticket": 1000440,
+          "down_bytes_per_key": 604395730,
+          "down_bytes_per_ticket": 2292,
+          "issuer_s_per_key": 2076.992212362,
+          "issuer_s_per_ticket": 0.066745792,
+          "parts": [
+            {
+              "bytes": 998148,
+              "part": "oprf_requests_up"
+            },
+            {
+              "bytes": 2292,
+              "part": "oprf_answers_down"
+            },
+            {
+              "bytes": 415954,
+              "part": "oprf_key_and_proof_per_key"
+            },
+            {
+              "bytes": 301989888,
+              "part": "masked_table_per_key"
+            },
+            {
+              "bytes": 301989888,
+              "part": "leaf_hashes_per_key"
+            }
+          ],
+          "round_trips_per_ticket": 1,
+          "up_bytes_per_ticket": 998148
+        }
+      }
+    },
+    "notes": [
+      "bytes per ticket are counted on the driver's localhost socket, the 4-byte frame lengths included; the key and its proof, which the buyer downloads and checks once a key, are in down_bytes_per_key",
+      "issuer_s_per_key is the key's generation plus the table's evaluations, added up over the threads that ran them, plus the XOR; the wall time is in driver.table.issuer_wall_s",
+      "buyer_s_per_key is the check of the key's proof (PublicKey::validate_any)",
+      "post-quantum: Sylvanite rests on Module-LWE and a power-residue PRF for the issuer's key, and its privacy against the issuer is statistical under a validated key in the random oracle model (its README); SimplePIR in the PIR variant rests on LWE"
+    ]
+  }
+}

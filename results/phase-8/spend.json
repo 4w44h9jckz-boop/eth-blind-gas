@@ -1,0 +1,73 @@
+{
+  "phase": 8,
+  "date": "2026-12-23",
+  "commit": "222a64e3828d11fe9e1457e72e46aa5a92d3d37c6055b6b6fa745b12371cc7cd",
+  "uncommitted_changes": false,
+  "command": "python3 contracts/measure8.py (runs: forge script script/Phase7.s.sol:Phase7 --broadcast against anvil --hardfork prague, with PHASE7_SET=q8-k31-a13 and PHASE7_RETRIEVAL=r4s)",
+  "input": "set q8-k31-a13, key from keccak256(\"eth-blind-gas: phase 7 anvil key\"); the ticket's leaves fetched by R4 with Sylvanite's B192 (`ticket-hash issue q8-k31-a13 SEED r4s M`, run by the script through FFI)",
+  "toolchain": {
+    "solc": "0.8.28 (foundry.toml: via_ir, optimizer_runs 1000000, evm_version prague)",
+    "forge": "forge Version: 1.7.1",
+    "anvil": "anvil Version: 1.7.1",
+    "rustc": "rustc 1.97.0 (2d8144b78 2026-07-07)",
+    "commonware": "commonware-cryptography 2026.11.0 (Cargo.toml)",
+    "entry_point": "eth-infinitism/account-abstraction v0.9.0 b36a1ed52ae00da6f8a4c8d50181e2877e4fa410",
+    "sylvanite": "note 000005 of github.com/anthropics/crypto-notes at a9d52cd52f439085d5bcb306a8c318cd258878e9 (MIT or CC0), built by ext/setup.sh r4s into target/ext/bin/r4s with this repository's stable toolchain (decisions/0031)",
+    "machine": "4 threads, model name\t: Intel(R) Xeon(R) Processor @ 2.30GHz"
+  },
+  "output": {
+    "claim": "one 0x05 ticket whose leaves were fetched by R4 with Sylvanite's B192 is spent through the ERC-4337 paymaster on anvil from a fresh EIP-7702 account that holds no ether",
+    "verdict": "holds",
+    "retrieval": "r4s (B192)",
+    "retrieval_up_bytes": 181936,
+    "retrieval_down_bytes": 2637,
+    "chi": "0xe0e980f18e779a37c4a9587e4a95e3e946c989bdbae055d40eefd0a7cf5e524f",
+    "transactions": [
+      {
+        "call": "deploy EntryPoint",
+        "type": 2,
+        "gas_used": 5170749,
+        "status": 1,
+        "calldata_bytes": 24855
+      },
+      {
+        "call": "deploy Simple7702Account",
+        "type": 2,
+        "gas_used": 857750,
+        "status": 1,
+        "calldata_bytes": 3938
+      },
+      {
+        "call": "deploy HashHost",
+        "type": 2,
+        "gas_used": 3025747,
+        "status": 1,
+        "calldata_bytes": 14048
+      },
+      {
+        "call": "deploy",
+        "type": 2,
+        "gas_used": 2232339,
+        "status": 1,
+        "calldata_bytes": 292
+      },
+      {
+        "call": "handleOps",
+        "type": 4,
+        "gas_used": 452845,
+        "status": 1,
+        "calldata_bytes": 8804
+      }
+    ],
+    "after": {
+      "paymaster_spent_kappa": "true",
+      "paymaster_redeemed": 1,
+      "account_ether_wei": 0,
+      "account_entry_point_deposit_wei": 9383997294613610,
+      "account_code": "0xef0100e7f1725e7734ce288f8367e1bb143e90bb3f0512"
+    },
+    "notes": [
+      "the same script and stand-in deployer as Phase 7 (decisions/0027), with the set and the retrieval taken from the environment"
+    ]
+  }
+}

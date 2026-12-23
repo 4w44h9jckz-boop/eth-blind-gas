@@ -1,6 +1,6 @@
 # Specification draft
 
-Version 6, Phase 7. The byte layouts of the message, $\chi$, the encodings,
+Version 7, Phase 8. The byte layouts of the message, $\chi$, the encodings,
 the hash to G1, the wallet's derivation, batch verification and the ERC-4337
 binding are fixed by the vectors in `vectors/`, which the Rust and TypeScript
 implementations agree on and the contracts in `contracts/` play. The issuer
@@ -17,7 +17,20 @@ tickets under the same key; the run's tickets and evidence are kept in
 checked by hashing alone, scheme `0x05`: its check is fixed by
 `vectors/fors.json` and measured on the ERC-4337 route with the private
 retrievals that issue it (`results/phase-7/`), and it is not listable.
-Everything else is still a proposal.
+Phase 8 ran its R4 under Sylvanite's verifiable oblivious PRF at three new
+parameter sets, and added to every key generation and reshare a count of
+the shares the public logs could expose, with a refusal
+(`results/phase-8/`). Everything else is still a proposal.
+
+Changes from version 6 to version 7:
+- R4 with Sylvanite in Pool's place, its suite B192 at three sets with
+  $k = 31$ and V192 at Phase 7's six, measured, spent on anvil, its
+  issuer's view and altered answers tested; condition 2 restated for it and
+  put to the owner (`10-hash-ticket.md`, sections 4 to 7);
+- the reveal count and the refusal: a round in which the public logs could
+  expose a share is not finalized, and three refusals in a row call for a
+  fresh key (`03-issuance.md`, section 3.4); the harness that played the
+  attack, and the threat's row and known limit updated (`08-threats.md`).
 
 Changes from version 5 to version 6:
 - scheme `0x05`, a FORS instance whose leaves the buyer fetches by a private

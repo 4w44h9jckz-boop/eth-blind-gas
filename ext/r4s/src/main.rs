@@ -384,8 +384,10 @@ fn alter<S: Suite>(suite: &str, trials: usize) -> Value {
                         let (u, v) = server::verify_request(&cx, &key, b"", &request)
                             .unwrap_or_else(|| fail("the issuer refused an honest request"));
                         let ct = &request[..ct_len];
-                        // Every 100th request is also answered honestly, as a
-                        // control that the buyer accepts an honest answer.
+                        // Some requests are also answered honestly, as a
+                        // control that the buyer accepts an honest answer:
+                        // those whose trial number matches the thread's
+                        // modulo 100, one in 25 on four threads.
                         if trial % 100 == w % 100 {
                             let z = server::decrypt(&cx, &srv.st, &u, &v);
                             honest += 1;

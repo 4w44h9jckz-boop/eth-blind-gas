@@ -60,3 +60,12 @@ fn in_synchrony_nothing_is_revealed_or_refused() {
     let c = dkg::replay(&dkg::parse_history("4:1:71/4:2:72").unwrap()).unwrap();
     assert!(c.iter().all(|c| c.marked.is_empty()));
 }
+
+#[test]
+fn one_silent_member_is_marked_and_the_retry_without_it_passes() {
+    let r = harness::silent(4, 74).unwrap();
+    assert_eq!(r["with_it"]["refused"], json!(true));
+    assert_eq!(r["with_it"]["marked"], json!([3]));
+    assert_eq!(r["without_it"]["refused"], json!(false));
+    assert_eq!(r["without_it"]["same_key"], json!(true));
+}

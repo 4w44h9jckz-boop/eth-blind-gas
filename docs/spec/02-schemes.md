@@ -63,7 +63,7 @@ That is why they may choose the key, but not the scheme.
 | `0x02` | blind Schnorr on secp256k1 | 1 | one `ecrecover` and one hash | specified here, not built in Phase 1 |
 | `0x03` | blind RSA, salted | unbounded | an RSA verification on `MODEXP` | reserved |
 | `0x04` | a zero-knowledge ticket | unbounded | a proof verification | reserved: the post-quantum successor |
-| `0x05` | a FORS instance read by private retrieval | unbounded, at most $q$ purchases a key | $k (a + 1) + 1$ hashes and the digest | explored in Phase 7: built for the ERC-4337 route, not listable (`10-hash-ticket.md`) |
+| `0x05` | a FORS instance read by private retrieval | unbounded, at most $q$ purchases a key | $k (a + 1) + 1$ hashes and the digest | explored in Phases 7 and 8: built for the ERC-4337 route, not listable (`10-hash-ticket.md`) |
 
 ### 4.1 `0x01`: threshold blind BLS (the default)
 
@@ -216,8 +216,11 @@ retrieval, so the issuer learns neither the message nor the leaves, and the
 payer checks the ticket by hashing alone. A key answers at most $q$
 purchases, and a forger holding them succeeds with probability at most
 $(q/t)^k$ per digest query. `10-hash-ticket.md` specifies it, argues the
-bound, and records what Phase 7 measured.
+bound, and records what Phases 7 and 8 measured.
 
-It is not listable: its blindness rests on module-LWE and LWE, which fails
-condition 2, and only the buyer can open an answer, which fails condition 3.
+It is not listable. Only the buyer can open an answer, which fails
+condition 3. Its retrievals' blindness rests on module-LWE and LWE, which
+fails condition 2, except for R4 by table with Sylvanite's oblivious PRF,
+whose blindness is statistical under a bound counted in hash queries. Whether
+that meets condition 2 is the owner's to decide.
 Section 7 of `10-hash-ticket.md` checks it against each condition.

@@ -5,7 +5,8 @@
 //! - reveals and one leaked honest share, the same;
 //! - every acknowledgement in time, with the count on: Phase 5's committees
 //!   `4:1:71/5:2:72/7:3:73`, and committees of 4, 5 and 7 resharing to
-//!   themselves.
+//!   themselves;
+//! - one member silent, at committees of 4 and 7: the cost of item 5.
 //!
 //! Every run is deterministic from its seed.
 
@@ -49,6 +50,11 @@ fn go() -> Result<(), Box<dyn std::error::Error>> {
         selves.push(harness::synchrony_self(n, seed, RESHARES).map_err(|e| e.0)?);
     }
 
+    let mut silent = Vec::new();
+    for (n, seed) in [(4u32, 74u64), (7, 77)] {
+        silent.push(harness::silent(n, seed).map_err(|e| e.0)?);
+    }
+
     let pick = |leak: bool, count: &str| -> Vec<&Value> {
         runs.iter()
             .filter(|r| r["leak"] == json!(leak) && r["count"] == json!(count))
@@ -82,6 +88,10 @@ fn go() -> Result<(), Box<dyn std::error::Error>> {
         "synchrony": {
             "phase_5_history": history,
             "resharing_to_itself": selves,
+        },
+        "one_member_silent": {
+            "note": "added after the runs of decisions/0032 item 7, to show the cost its item 5 states: a member that acknowledges nothing is marked, and the round refused",
+            "runs": silent,
         },
         "would_show_it_wrong": [
             {

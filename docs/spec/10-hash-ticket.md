@@ -1,13 +1,16 @@
 # 10. A blind ticket checked by hashing alone: scheme `0x05`
 
-Phase 7, an exploration (`PLAN.md` on the branch `plan`). A key is one FORS
+Phase 7, an exploration (`PLAN.md` on the branch `plan`), extended in Phase 8
+with R4 under Sylvanite's oblivious PRF and three parameter sets with
+$k = 31$ (sections 4 to 7). A key is one FORS
 instance. The buyer fetches the leaves its message selects by a private
 retrieval, so that the issuer learns neither the message nor the leaves, and
 the payer checks the ticket by hashing alone. The message $m$, $\chi$,
 $\kappa$, $\rho$, both spent rules, the pot and the ERC-4337 route are the
 ones of `01-ticket.md` and `06-route-4337.md`; only $\sigma$ and its check
 change. This document states the mechanism, argues its bound, and says what
-was measured (`results/phase-7/`) and what was not built.
+was measured (`results/phase-7/`, `results/phase-8/`) and what was not
+built.
 
 It is not a scheme a wallet lists as written: section 7 checks it against
 `02-schemes.md`, section 2, and it fails two of the five conditions.
@@ -121,6 +124,20 @@ with $k (a - \log_2 q) \ge 128$:
 | `q10-k16-a18` | $2^{10}$ | 16 | 18 | 128 | 5,472 B | 75.5 MB |
 | `q12-k32-a16` | $2^{12}$ | 32 | 16 | 128 | 9,792 B | 37.7 MB |
 | `q12-k16-a20` | $2^{12}$ | 16 | 20 | 128 | 6,048 B | 302 MB |
+
+Phase 8 adds three sets with $k = 31$, the number of inputs one request of
+Sylvanite's batch suite B192 carries, so that one request fetches a
+ticket's leaves (section 5). For each $q$, the least $a$ with
+$31 (a - \log_2 q) \ge 128$ gives 155 bits:
+
+| Set | $q$ | $k$ | $a$ | bits | $\sigma$ | leaf table |
+| --- | --- | --- | --- | --- | --- | --- |
+| `q8-k31-a13` | $2^8$ | 31 | 13 | 155 | 7,812 B | 4.57 MB |
+| `q10-k31-a15` | $2^{10}$ | 31 | 15 | 155 | 8,928 B | 18.3 MB |
+| `q12-k31-a17` | $2^{12}$ | 31 | 17 | 155 | 10,044 B | 73.1 MB |
+
+They are parameter sets of `0x05`, not a new scheme: $m$, $\chi$, $\kappa$,
+$\rho$, both spent rules and the pot are unchanged.
 
 Smaller $k$ gives a shorter $\sigma$ and a cheaper check, and a table
 $2^{128/k}$ times larger per tree: the cost moves from the chain to the
@@ -320,7 +337,7 @@ phase.
 buyer that deviates from the protocol could learn more of the PRF key
 than one output, and so more leaves than it paid for. R4 with Pool is
 therefore not a construction for an open market; a maliciously secure
-post-quantum OPRF would be needed, at a cost not measured here.
+post-quantum OPRF would be needed. Phase 8 measured one, Sylvanite (below).
 
 **Eight bits a row.** Even a maliciously secure single-row OPRF would not
 be enough. The issuer counts rows, and it cannot tell whether a buyer's 16
@@ -334,7 +351,8 @@ guessing and the digest search, and chooses $u$ to make it smallest: about
 $2^{90}$ hashes at the sets with $k = 32$, at $u = 9$, and $2^{102}$ to
 $2^{105}$ at those with $k = 16$, rather than $2^{128}$. These figures are
 argued here, not measured. Closing the gap needs an oblivious PRF whose one
-evaluation gives the whole mask, or rows bound to one input.
+evaluation gives the whole mask, or rows bound to one input. Sylvanite's
+evaluation gives 56 bytes (below).
 
 **One PRF key for all trees.** The issuer counts $16 k$ rows a purchase
 under the one key, not one mask a tree, so a buyer could spread its rows
@@ -347,6 +365,119 @@ $k = 32$ and from 26.3 to 3.5 MB at $k = 16$, and left the online bytes as
 they were; the issuer's time differed by no more than it does between
 runs. The owner chose one key (`decisions/0029`
 on the branch `plan`).
+
+**R4 with Sylvanite (Phase 8).** Sylvanite (note 000005 of
+`anthropics/crypto-notes` at commit `a9d52cd`, MIT or CC0) is a two-message
+verifiable oblivious PRF with a 56-byte output. R4 ran with it in Pool's
+place (`crates/ticket-hash/src/sylv.rs`, `ext/r4s/`; `decisions/0031` on the
+branch `plan`). The issuer generates one Sylvanite key for all trees,
+evaluates the PRF in the clear on `be32(c) || be32(i)` with an empty tag for
+every entry $(c, i)$, takes the first 18 bytes of each output as the
+entry's mask, and publishes the masked table, the key and the key's proof.
+The buyer checks the proof once a key, gets its $k$ outputs by oblivious
+evaluation, and checks each unmasked leaf against its leaf hash, as under
+Pool. Two of Sylvanite's suites ran:
+- B192, 31 inputs a request, at the three sets with $k = 31$: one request
+  a ticket;
+- V192, one input a request, at Phase 7's six sets: $k$ requests a ticket,
+  sent together.
+
+Bytes a ticket, counted on the driver's socket with its framing, and what a
+buyer downloads once a key by table: the masked table, the leaf hashes, and
+the key with its proof, 713,690 bytes for B192 and 415,954 for V192
+(`results/phase-8/r4s.json`, commit `222a64e`):
+
+| Set | Suite | Requests | Up | Down | R4, table | R4, PIR | Once a key, by table |
+| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| `q8-k31-a13` | B192 | 1 | 183,280 | 2,637 | 186 kB | 1.81 MB | 9.86 MB |
+| `q10-k31-a15` | B192 | 1 | 183,000 | 2,637 | 186 kB | 3.35 MB | 37.3 MB |
+| `q12-k31-a17` | B192 | 1 | 183,056 | 2,637 | 186 kB | 6.59 MB | 147 MB |
+| `q8-k32-a12` | V192 | 32 | 1,990,356 | 4,580 | 1.99 MB | 3.15 MB | 5.13 MB |
+| `q8-k16-a16` | V192 | 16 | 997,700 | 2,292 | 1.00 MB | 3.27 MB | 38.2 MB |
+| `q10-k32-a14` | V192 | 32 | 1,999,036 | 4,580 | 2.00 MB | 4.31 MB | 19.3 MB |
+| `q10-k16-a18` | V192 | 16 | 997,868 | 2,292 | 1.00 MB | 5.54 MB | 151 MB |
+| `q12-k32-a16` | V192 | 32 | 1,990,580 | 4,580 | 2.00 MB | 6.68 MB | 75.9 MB |
+| `q12-k16-a20` | V192 | 16 | 998,148 | 2,292 | 1.00 MB | 10.6 MB | 604 MB |
+
+A B192 request was 181,424 to 183,944 bytes in these runs, its length
+varying from one request to the next, and its answer 2,629 bytes for all 31
+outputs. A V192 request is about 62.2 kB and its answer 139 bytes. So B192 at $k = 31$ moves 186 kB a
+ticket, half of Pool's 379 kB at $k = 32$ and the same $q$ (Phase 7, at
+`350c63a`), while V192 moves 1.00 MB at $k = 16$ and 2.00 MB at $k = 32$,
+five times Pool's. By PIR, the PIR's queries and hint come on top, as in
+Phase 7. One round trip a ticket.
+
+The issuer builds the table once a key: 253,952 to 16,777,216 evaluations at
+89 to 124 microseconds each, added over threads. That is 27.7 to 460 s for
+B192 and 11.7 to 2,076 s for V192, or 3.0 to 530 s of wall time on four
+threads, against 0.67 to 87 s for Pool's table, plus 0.6 to 2.1 s for the
+key. It then answers a ticket in 0.055 to 0.061 s with B192 and 0.065 to
+0.137 s with V192. The buyer checks the key's proof in 0.025 to 0.053 s once
+a key, and spends 0.096 to 0.121 s a ticket with B192 and 0.38 to 0.84 s
+with V192, nearly all of it making its requests. Every output was checked
+against the key's evaluator and none was wrong; every unmasked leaf matched
+its leaf hash, and each $\sigma$ equalled the issuer's own and verified. One
+ticket fetched by B192 at `q8-k31-a13`, 181,936 bytes up and 2,637 down, was
+spent through `HashTicketPaymaster` and EntryPoint v0.9.0 on anvil from a
+fresh EIP-7702 account that held no ether: the type-4 bundle used 452,845
+gas and carried 8,804 bytes of calldata, and the payer recorded $\kappa$ as
+spent (`results/phase-8/spend.json`).
+
+What Sylvanite claims, from its README (read 2026-12-23):
+- against a malicious issuer, under a key the buyer has validated, privacy
+  is statistical in the random oracle model and rests on no hardness
+  assumption. A session is within statistical distance $2^{-b}$ of one that
+  carries no input, with $b$ from 93 to 97 by suite, plus terms in the
+  number of hash queries, and the distances of sessions add up. The length
+  of an input is treated as public; here every input is 8 bytes;
+- with its check slots, accepted outputs shown later to the server cannot
+  be linked to their sessions among the accepted sessions under the same
+  key, tag and input length. A spend shows its leaves, and with the masked
+  table the first 18 bytes of their outputs, so it is the check slots that
+  keep a spend from its purchase;
+- against a malicious client, security rests on module-LWE and on the
+  power-residue PRF, "which has seen relatively little cryptanalysis";
+- an altered answer passes the hidden checks with probability $2^{-39}$ an
+  attempt in V192 and $2^{-42}$ in B192, adding up over all clients. Here
+  an altered output that passed them would still fail the leaf check;
+- a key is retired after $2^{55}$ to $2^{63}$ requests; a `0x05` key
+  answers at most $q \le 2^{12}$ purchases.
+
+One evaluation gives a whole output, so the gap of eight bits a row
+closes: the issuer counts requests, each gives one output an input, and
+section 4's bound needs only the total. The buyer does not fetch
+Sylvanite's 57-byte key reference from an authenticated source: it checks
+the whole key and its proof, and $\mathrm{pk}$ stays 42 bytes, since no
+output leaves the buyer except through leaves that the root in $\chi$
+already binds (`decisions/0031`). Sylvanite has no threshold mode, so R4
+with it is a single issuer's.
+
+**Altered answers.** The issuer altered its answer in 10,000 trials at each
+suite, four ways in turn, 2,500 trials each: one slot's value scaled; each
+slot scaled with probability one half; the request decrypted under another
+key; one bit of the answer flipped. The three alterations of slot values
+are built from Sylvanite's core functions, as its own test of a cheating
+server builds one. Every trial had a fresh request, and 400 of them were
+also answered honestly, as controls. The buyer accepted none of the 20,000
+altered answers and all 800 honest ones (`results/phase-8/alter.json`). At
+$2^{-39}$ and $2^{-42}$ an attempt, no acceptance was expected in 10,000
+trials: the trials show that the checks are in place, not how small their
+error is.
+
+**What the issuer sees.** In a purchase the issuer receives one B192
+request and nothing else. Its view was recorded for 5,000 sessions under
+each of two fixed messages at `q8-k31-a13`, whose indices differ in every
+tree and in every bit of tree 0's index, and tested with a family of
+2,902,850 tests (`decisions/0031`): every bit of the request, counted from
+its start and from its end over the shortest request's length, and, by
+Kolmogorov-Smirnov tests, the distributions of the request's length, of its
+Hamming weight and of 64 words spread across it. The requests were 181,424
+to 183,944 bytes long. The smallest p-value was $4.3 \cdot 10^{-8}$, 0.12
+after Bonferroni's correction, against a threshold of 0.001: not told
+apart. A control whose requests start with the buyer's first index, 1,000
+sessions a message, is told apart by the same family, with an adjusted
+p-value of 0 (`results/phase-8/view.json`). Such a test can show only a
+gross dependence; the claim rests on Sylvanite's argument.
 
 ## 6. On chain
 
@@ -374,6 +505,20 @@ with $k = 16$.
 Phase 4's frames payer spent 15,169 gas beyond its check; with as much
 added, `q8-k16-a16` and `q10-k16-a18` would still fit and `q12-k16-a20`
 would not. That is an estimate: no `0x05` frames payer was built.
+
+The three sets with $k = 31$, measured the same way at commit `222a64e`
+(`results/phase-8/gas.json`):
+
+| Set | Check | Least validation limit | Operation | `paymasterAndData` | Its calldata gas |
+| --- | --- | --- | --- | --- | --- |
+| `q8-k31-a13` | 119,130 | 182,960 | 332,183 | 7,992 B | 126,336 |
+| `q10-k31-a15` | 134,848 | 198,772 | 348,575 | 9,108 B | 144,084 |
+| `q12-k31-a17` | 151,426 | 215,458 | 365,833 | 10,224 B | 162,156 |
+
+Each fits `MAX_VERIFICATION_GAS` of 500,000, and none fits the frames
+draft's 100,000. Against $k = 32$ at the same $q$, one tree fewer but one
+level more in each costs 4,124 to 4,676 more gas in the check and 252 to
+324 more bytes of $\sigma$.
 
 $\sigma$ is 38 to 77 times as long as `0x01`'s 128 bytes, and its calldata
 costs about as much gas as its check. The check is compiled Solidity at
@@ -406,7 +551,11 @@ own `VERIFY` frame.
 1. **Blind against a malicious issuer.** Partly. The buyer checks the key
    (the leaf hashes against the registered root) and each answer (each leaf
    against its leaf hash). Selective failure leaks a bounded amount against
-   R1 to R3 (section 5).
+   R1 to R3 (section 5). With Sylvanite, the buyer also checks the PRF's
+   key by its proof, and Sylvanite's hidden checks reject an altered answer
+   before the leaf check does (section 5). The masked table is the same for
+   every buyer, so a corrupted entry fails whichever buyer's index lands on
+   it, not a buyer the issuer picks.
 2. **Perfectly or statistically blind: not met.** Blindness rests on
    module-LWE (the transfers of R1 and R2, and Pool's base transfers in R4)
    and on LWE and RLWE (the PIRs of R2, R3 and R4 by PIR). These are
@@ -425,9 +574,21 @@ own `VERIFY` frame.
    claims such requests with no hardness assumption, under a key the buyer
    has validated, with SHAKE256 as a random oracle to classical or quantum
    queries (note 000005 of `anthropics/crypto-notes` at commit `a9d52cd`,
-   claims C8 and C12 of its `SOUNDNESS.md`, read 2026-12-23). It is not
-   built or measured here, and whether blindness bounded by a count of
-   hash queries meets this condition is open.
+   claims C8 and C12 of its `SOUNDNESS.md`, read 2026-12-23). Phase 8 built
+   and measured it (section 5). Restated for R4 by table with Sylvanite,
+   condition 2 asks whether the following is enough. Under a key the buyer
+   has validated, a session is within statistical distance $2^{-b}$ of one
+   that carries no input, $b$ from 93 to 97 by suite, plus terms in the
+   number of hash queries the adversary makes, in the random oracle model;
+   the distances add up over sessions; and with the check slots, a spent
+   ticket's outputs cannot be linked to their session among the accepted
+   sessions under the key. Nothing here rests on module-LWE, LWE or the
+   power-residue PRF: an adversary that records the requests and breaks
+   any of them later learns nothing from them. What grows with time is the
+   hash work an adversary can spend, and the bound grows with it, as any
+   bound in the random oracle model does. Whether a bound counted in hash
+   queries meets this condition is put to the owner; until it is decided,
+   the condition counts as not met.
 3. **Publicly checkable answers: not met.** Only the buyer can open an
    answer, so issuance is off chain (`03-issuance.md`, section 5): no refund
    for a request left unanswered and no burn of the bond for a wrong answer.
@@ -474,8 +635,10 @@ computation.
 
 ## 10. Open
 
-- A maliciously secure post-quantum OPRF for R4 whose one evaluation gives
-  a whole mask (section 5), and its cost.
+- Whether R4 by table with Sylvanite meets condition 2: a bound counted in
+  hash queries (section 7). The owner decides.
+- A threshold oblivious PRF for R4, so that a committee holds the table's
+  key (section 9). Sylvanite has no threshold mode.
 - R4's preprocessing kept across a buyer's tickets; the driver runs it for
   one ticket at a time.
 - Pool's random oracle, which reads past Blake2b's output (section 5): not

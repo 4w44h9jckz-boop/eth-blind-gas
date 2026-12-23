@@ -1,0 +1,94 @@
+{
+  "phase": 8,
+  "date": "2026-12-23",
+  "commit": "222a64e3828d11fe9e1457e72e46aa5a92d3d37c6055b6b6fa745b12371cc7cd",
+  "uncommitted_changes": false,
+  "command": "python3 contracts/measure8.py (runs: target/ext/bin/r4s alter b192 10000, and alter v192 10000)",
+  "input": "fresh keys per thread, fresh random inputs and a fresh request per trial; the four alterations of decisions/0031, item 6, taken in turn",
+  "toolchain": {
+    "solc": "0.8.28 (foundry.toml: via_ir, optimizer_runs 1000000, evm_version prague)",
+    "forge": "forge Version: 1.7.1",
+    "anvil": "anvil Version: 1.7.1",
+    "rustc": "rustc 1.97.0 (2d8144b78 2026-07-07)",
+    "commonware": "commonware-cryptography 2026.11.0 (Cargo.toml)",
+    "entry_point": "eth-infinitism/account-abstraction v0.9.0 b36a1ed52ae00da6f8a4c8d50181e2877e4fa410",
+    "sylvanite": "note 000005 of github.com/anthropics/crypto-notes at a9d52cd52f439085d5bcb306a8c318cd258878e9 (MIT or CC0), built by ext/setup.sh r4s into target/ext/bin/r4s with this repository's stable toolchain (decisions/0031)",
+    "machine": "4 threads, model name\t: Intel(R) Xeon(R) Processor @ 2.30GHz"
+  },
+  "output": {
+    "claim": "the buyer accepts no answer that the issuer altered",
+    "would_show_it_wrong": "the buyer accepts any altered answer in the 10000 trials at either suite",
+    "verdict": "holds",
+    "honest_controls_all_accepted": true,
+    "suites": {
+      "b192": {
+        "accepted": 0,
+        "honest_controls": 400,
+        "honest_controls_accepted": 400,
+        "inputs_per_request": 31,
+        "kinds": [
+          {
+            "accepted": 0,
+            "alteration": "one_slot_scaled",
+            "trials": 2500
+          },
+          {
+            "accepted": 0,
+            "alteration": "slots_scaled_with_probability_one_half",
+            "trials": 2500
+          },
+          {
+            "accepted": 0,
+            "alteration": "decrypted_under_another_key",
+            "trials": 2500
+          },
+          {
+            "accepted": 0,
+            "alteration": "one_bit_of_the_answer_flipped",
+            "trials": 2500
+          }
+        ],
+        "suite": "b192",
+        "threads": 4,
+        "trials": 10000,
+        "wall_s": 503.669051859
+      },
+      "v192": {
+        "accepted": 0,
+        "honest_controls": 400,
+        "honest_controls_accepted": 400,
+        "inputs_per_request": 1,
+        "kinds": [
+          {
+            "accepted": 0,
+            "alteration": "one_slot_scaled",
+            "trials": 2500
+          },
+          {
+            "accepted": 0,
+            "alteration": "slots_scaled_with_probability_one_half",
+            "trials": 2500
+          },
+          {
+            "accepted": 0,
+            "alteration": "decrypted_under_another_key",
+            "trials": 2500
+          },
+          {
+            "accepted": 0,
+            "alteration": "one_bit_of_the_answer_flipped",
+            "trials": 2500
+          }
+        ],
+        "suite": "v192",
+        "threads": 4,
+        "trials": 10000,
+        "wall_s": 88.30273455
+      }
+    },
+    "sylvanite_states": "a wrong answer gets past the hidden checks with probability 2^-39 an attempt, 2^-42 for B192 (writeup/USE.md at a9d52cd, read 2026-12-23)",
+    "notes": [
+      "the three alterations of slot values are built from Sylvanite's core functions, as its test cheating_server (code/sylvanite/tests/api.rs at a9d52cd) builds a cheating server"
+    ]
+  }
+}

@@ -284,7 +284,8 @@ def part_b(head):
         **head("python3 contracts/measure8.py b (runs: cargo run --release -p ticket-issuer --bin ticket-reveals)",
                "the runs of decisions/0032, item 7: committees of 4 and 7 resharing to themselves for six rounds, "
                "f Byzantine members that acknowledge everything and reveal nothing, acknowledgements and logs "
-               "delayed as item 6 sets out; then Phase 5's committees with every acknowledgement in time"),
+               "delayed as item 6 sets out; then Phase 5's committees with every acknowledgement in time; then, "
+               "added after those runs, one member silent at committees of 4 and 7 (item 5's cost)"),
         "output": rep,
     })
 

@@ -1,0 +1,84 @@
+{
+  "phase": 8,
+  "date": "2026-12-23",
+  "commit": "222a64e3828d11fe9e1457e72e46aa5a92d3d37c6055b6b6fa745b12371cc7cd",
+  "uncommitted_changes": false,
+  "command": "python3 contracts/measure8.py (runs: target/release/ticket-hash view-r4s 5000, and view-r4s 1000 leak as the control)",
+  "input": "q8-k31-a13 with B192; two fixed messages whose indices differ in every tree and in every bit of tree 0's index; the family of decisions/0031, item 7 and its note",
+  "toolchain": {
+    "solc": "0.8.28 (foundry.toml: via_ir, optimizer_runs 1000000, evm_version prague)",
+    "forge": "forge Version: 1.7.1",
+    "anvil": "anvil Version: 1.7.1",
+    "rustc": "rustc 1.97.0 (2d8144b78 2026-07-07)",
+    "commonware": "commonware-cryptography 2026.11.0 (Cargo.toml)",
+    "entry_point": "eth-infinitism/account-abstraction v0.9.0 b36a1ed52ae00da6f8a4c8d50181e2877e4fa410",
+    "sylvanite": "note 000005 of github.com/anthropics/crypto-notes at a9d52cd52f439085d5bcb306a8c318cd258878e9 (MIT or CC0), built by ext/setup.sh r4s into target/ext/bin/r4s with this repository's stable toolchain (decisions/0031)",
+    "machine": "4 threads, model name\t: Intel(R) Xeon(R) Processor @ 2.30GHz"
+  },
+  "output": {
+    "claim": "the issuer's view of a session does not depend on the message or on the leaves chosen",
+    "would_show_it_wrong": "the issuer's view depends on the message or on the leaves chosen",
+    "verdict": "not told apart",
+    "run": {
+      "bonferroni_p": 0.1234644796417653,
+      "claim": "the issuer's view of a session does not depend on the message or on the leaves chosen",
+      "family_size": 2902850,
+      "generation_s": 355.933233641,
+      "messages": "two fixed messages whose indices differ in every tree and in every bit of tree 0's index",
+      "negative_control": "no",
+      "params": {
+        "a": 13,
+        "k": 31,
+        "q": 256
+      },
+      "request_length": {
+        "max": 183944,
+        "min": 181424
+      },
+      "retrieval": "R4 with Sylvanite b192: the buyer's request, which is all the issuer receives in a purchase",
+      "sessions_per_message": 5000,
+      "smallest_p": 4.2532159650607265e-08,
+      "statistics": {
+        "min_p_bits_from_end": 6.356382317771579e-07,
+        "min_p_bits_from_start": 4.2532159650607265e-08,
+        "min_p_ks_words": 0.03892788028886677,
+        "p_ks_hamming_weight": 0.6747730176033084,
+        "p_ks_length": 0.6409695856588388
+      },
+      "threshold": "the smallest p-value times the family size below 0.001 (Bonferroni), the family of Phase 1",
+      "told_apart": false,
+      "would_show_it_wrong": "the issuer's view depends on the message or on the leaves chosen"
+    },
+    "control": {
+      "bonferroni_p": 0.0,
+      "claim": "the issuer's view of a session does not depend on the message or on the leaves chosen",
+      "family_size": 2902018,
+      "generation_s": 69.860167599,
+      "messages": "two fixed messages whose indices differ in every tree and in every bit of tree 0's index",
+      "negative_control": "yes: each request starts with the buyer's first index, and the family must tell them apart",
+      "params": {
+        "a": 13,
+        "k": 31,
+        "q": 256
+      },
+      "request_length": {
+        "max": 183892,
+        "min": 181372
+      },
+      "retrieval": "R4 with Sylvanite b192: the buyer's request, which is all the issuer receives in a purchase",
+      "sessions_per_message": 1000,
+      "smallest_p": 0.0,
+      "statistics": {
+        "min_p_bits_from_end": 4.8693391600838586e-08,
+        "min_p_bits_from_start": 0.0,
+        "min_p_ks_words": 0.0,
+        "p_ks_hamming_weight": 0.4253468503964973,
+        "p_ks_length": 0.6406050184621211
+      },
+      "threshold": "the smallest p-value times the family size below 0.001 (Bonferroni), the family of Phase 1",
+      "told_apart": true,
+      "would_show_it_wrong": "the issuer's view depends on the message or on the leaves chosen"
+    },
+    "control_told_apart": true
+  }
+}
