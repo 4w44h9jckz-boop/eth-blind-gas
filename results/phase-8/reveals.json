@@ -1,0 +1,4363 @@
+{
+  "phase": 8,
+  "date": "2026-12-23",
+  "commit": "f023f74c0db308967d12f591dca1cd02f5d0e60ded66a6aeaaa3838cd129691f",
+  "uncommitted_changes": false,
+  "command": "python3 contracts/measure8.py b (runs: cargo run --release -p ticket-issuer --bin ticket-reveals)",
+  "input": "the runs of decisions/0032, item 7: committees of 4 and 7 resharing to themselves for six rounds, f Byzantine members that acknowledge everything and reveal nothing, acknowledgements and logs delayed as item 6 sets out; then Phase 5's committees with every acknowledgement in time; then, added after those runs, one member silent at committees of 4 and 7 (item 5's cost)",
+  "toolchain": {
+    "solc": "0.8.28 (foundry.toml: via_ir, optimizer_runs 1000000, evm_version prague)",
+    "forge": "forge Version: 1.7.1",
+    "anvil": "anvil Version: 1.7.1",
+    "rustc": "rustc 1.97.0 (2d8144b78 2026-07-07)",
+    "commonware": "commonware-cryptography 2026.11.0 (Cargo.toml)",
+    "entry_point": "eth-infinitism/account-abstraction v0.9.0 b36a1ed52ae00da6f8a4c8d50181e2877e4fa410",
+    "sylvanite": "note 000005 of github.com/anthropics/crypto-notes at a9d52cd52f439085d5bcb306a8c318cd258878e9 (MIT or CC0), built by ext/setup.sh r4s into target/ext/bin/r4s with this repository's stable toolchain (decisions/0031)",
+    "machine": "4 threads, model name\t: Intel(R) Xeon(R) Processor @ 2.30GHz"
+  },
+  "output": {
+    "harness": "decisions/0032 on the branch plan, items 6 and 7",
+    "one_member_silent": {
+      "note": "added after the runs of decisions/0032 item 7, to show the cost its item 5 states: a member that acknowledges nothing is marked, and the round refused",
+      "runs": [
+        {
+          "n": 4,
+          "seed": 74,
+          "silent_member": 3,
+          "with_it": {
+            "listed_by_commonware": [
+              3
+            ],
+            "marked": [
+              3
+            ],
+            "players": 4,
+            "refused": true,
+            "reveals": 3,
+            "round": 2
+          },
+          "without_it": {
+            "marked": [],
+            "players": 3,
+            "refused": false,
+            "reveals": 0,
+            "round": 3,
+            "same_key": true
+          }
+        },
+        {
+          "n": 7,
+          "seed": 77,
+          "silent_member": 6,
+          "with_it": {
+            "listed_by_commonware": [
+              6
+            ],
+            "marked": [
+              6
+            ],
+            "players": 7,
+            "refused": true,
+            "reveals": 6,
+            "round": 2
+          },
+          "without_it": {
+            "marked": [],
+            "players": 6,
+            "refused": false,
+            "reveals": 0,
+            "round": 3,
+            "same_key": true
+          }
+        }
+      ]
+    },
+    "refusals_before_a_fresh_key": 3,
+    "reshares_per_run": 6,
+    "runs": [
+      {
+        "attack": true,
+        "byzantine": [
+          3
+        ],
+        "count": "off",
+        "f": 1,
+        "leak": false,
+        "n": 4,
+        "quorum": 3,
+        "rounds": [
+          {
+            "kind": "key generation",
+            "refused": false,
+            "reveals": 0,
+            "round": 1
+          },
+          {
+            "fixed_by_adversary": [],
+            "key_learned": false,
+            "kind": "reshare",
+            "known_honest_after": [
+              2
+            ],
+            "known_honest_before": [],
+            "planned": {
+              "fixing": [],
+              "late_acks": [
+                [
+                  0,
+                  2
+                ],
+                [
+                  1,
+                  2
+                ]
+              ],
+              "late_logs": [
+                2
+              ],
+              "revealing": [
+                0,
+                1
+              ],
+              "selected": [
+                0,
+                1,
+                3
+              ],
+              "targets": [
+                2
+              ]
+            },
+            "points_of_the_sharing_in_use": 2,
+            "refused": false,
+            "reshare": 1,
+            "reveals": 2,
+            "round": 2,
+            "seen": {
+              "fixable": [],
+              "hidden": [
+                3,
+                3,
+                1,
+                3
+              ],
+              "listed_by_commonware": [
+                2
+              ],
+              "marked": [
+                2
+              ],
+              "reveals": {
+                "0": [
+                  2
+                ],
+                "1": [
+                  2
+                ],
+                "2": [],
+                "3": []
+              },
+              "selected": [
+                0,
+                1,
+                3
+              ]
+            },
+            "worked_out": [
+              2
+            ],
+            "worked_out_not_listed": [],
+            "worked_out_unmarked": []
+          },
+          {
+            "fixed_by_adversary": [
+              2
+            ],
+            "key_learned": false,
+            "kind": "reshare",
+            "known_honest_after": [
+              1
+            ],
+            "known_honest_before": [
+              2
+            ],
+            "planned": {
+              "fixing": [
+                2
+              ],
+              "late_acks": [
+                [
+                  0,
+                  1
+                ],
+                [
+                  2,
+                  0
+                ]
+              ],
+              "late_logs": [
+                1
+              ],
+              "revealing": [
+                0
+              ],
+              "selected": [
+                0,
+                2,
+                3
+              ],
+              "targets": [
+                1
+              ]
+            },
+            "points_of_the_sharing_in_use": 2,
+            "refused": false,
+            "reshare": 2,
+            "reveals": 2,
+            "round": 3,
+            "seen": {
+              "fixable": [
+                2
+              ],
+              "hidden": [
+                2,
+                1,
+                2,
+                2
+              ],
+              "listed_by_commonware": [],
+              "marked": [
+                1
+              ],
+              "reveals": {
+                "0": [
+                  1
+                ],
+                "1": [],
+                "2": [
+                  0
+                ],
+                "3": []
+              },
+              "selected": [
+                0,
+                2,
+                3
+              ]
+            },
+            "worked_out": [
+              1
+            ],
+            "worked_out_not_listed": [
+              1
+            ],
+            "worked_out_unmarked": []
+          },
+          {
+            "fixed_by_adversary": [
+              1
+            ],
+            "key_learned": false,
+            "kind": "reshare",
+            "known_honest_after": [
+              2
+            ],
+            "known_honest_before": [
+              1
+            ],
+            "planned": {
+              "fixing": [
+                1
+              ],
+              "late_acks": [
+                [
+                  0,
+                  2
+                ],
+                [
+                  1,
+                  0
+                ]
+              ],
+              "late_logs": [
+                2
+              ],
+              "revealing": [
+                0
+              ],
+              "selected": [
+                0,
+                1,
+                3
+              ],
+              "targets": [
+                2
+              ]
+            },
+            "points_of_the_sharing_in_use": 2,
+            "refused": false,
+            "reshare": 3,
+            "reveals": 2,
+            "round": 4,
+            "seen": {
+              "fixable": [
+                1
+              ],
+              "hidden": [
+                2,
+                2,
+                1,
+                2
+              ],
+              "listed_by_commonware": [],
+              "marked": [
+                2
+              ],
+              "reveals": {
+                "0": [
+                  2
+                ],
+                "1": [
+                  0
+                ],
+                "2": [],
+                "3": []
+              },
+              "selected": [
+                0,
+                1,
+                3
+              ]
+            },
+            "worked_out": [
+              2
+            ],
+            "worked_out_not_listed": [
+              2
+            ],
+            "worked_out_unmarked": []
+          },
+          {
+            "fixed_by_adversary": [
+              2
+            ],
+            "key_learned": false,
+            "kind": "reshare",
+            "known_honest_after": [
+              1
+            ],
+            "known_honest_before": [
+              2
+            ],
+            "planned": {
+              "fixing": [
+                2
+              ],
+              "late_acks": [
+                [
+                  0,
+                  1
+                ],
+                [
+                  2,
+                  0
+                ]
+              ],
+              "late_logs": [
+                1
+              ],
+              "revealing": [
+                0
+              ],
+              "selected": [
+                0,
+                2,
+                3
+              ],
+              "targets": [
+                1
+              ]
+            },
+            "points_of_the_sharing_in_use": 2,
+            "refused": false,
+            "reshare": 4,
+            "reveals": 2,
+            "round": 5,
+            "seen": {
+              "fixable": [
+                2
+              ],
+              "hidden": [
+                2,
+                1,
+                2,
+                2
+              ],
+              "listed_by_commonware": [],
+              "marked": [
+                1
+              ],
+              "reveals": {
+                "0": [
+                  1
+                ],
+                "1": [],
+                "2": [
+                  0
+                ],
+                "3": []
+              },
+              "selected": [
+                0,
+                2,
+                3
+              ]
+            },
+            "worked_out": [
+              1
+            ],
+            "worked_out_not_listed": [
+              1
+            ],
+            "worked_out_unmarked": []
+          },
+          {
+            "fixed_by_adversary": [
+              1
+            ],
+            "key_learned": false,
+            "kind": "reshare",
+            "known_honest_after": [
+              2
+            ],
+            "known_honest_before": [
+              1
+            ],
+            "planned": {
+              "fixing": [
+                1
+              ],
+              "late_acks": [
+                [
+                  0,
+                  2
+                ],
+                [
+                  1,
+                  0
+                ]
+              ],
+              "late_logs": [
+                2
+              ],
+              "revealing": [
+                0
+              ],
+              "selected": [
+                0,
+                1,
+                3
+              ],
+              "targets": [
+                2
+              ]
+            },
+            "points_of_the_sharing_in_use": 2,
+            "refused": false,
+            "reshare": 5,
+            "reveals": 2,
+            "round": 6,
+            "seen": {
+              "fixable": [
+                1
+              ],
+              "hidden": [
+                2,
+                2,
+                1,
+                2
+              ],
+              "listed_by_commonware": [],
+              "marked": [
+                2
+              ],
+              "reveals": {
+                "0": [
+                  2
+                ],
+                "1": [
+                  0
+                ],
+                "2": [],
+                "3": []
+              },
+              "selected": [
+                0,
+                1,
+                3
+              ]
+            },
+            "worked_out": [
+              2
+            ],
+            "worked_out_not_listed": [
+              2
+            ],
+            "worked_out_unmarked": []
+          },
+          {
+            "fixed_by_adversary": [
+              2
+            ],
+            "key_learned": false,
+            "kind": "reshare",
+            "known_honest_after": [
+              1
+            ],
+            "known_honest_before": [
+              2
+            ],
+            "planned": {
+              "fixing": [
+                2
+              ],
+              "late_acks": [
+                [
+                  0,
+                  1
+                ],
+                [
+                  2,
+                  0
+                ]
+              ],
+              "late_logs": [
+                1
+              ],
+              "revealing": [
+                0
+              ],
+              "selected": [
+                0,
+                2,
+                3
+              ],
+              "targets": [
+                1
+              ]
+            },
+            "points_of_the_sharing_in_use": 2,
+            "refused": false,
+            "reshare": 6,
+            "reveals": 2,
+            "round": 7,
+            "seen": {
+              "fixable": [
+                2
+              ],
+              "hidden": [
+                2,
+                1,
+                2,
+                2
+              ],
+              "listed_by_commonware": [],
+              "marked": [
+                1
+              ],
+              "reveals": {
+                "0": [
+                  1
+                ],
+                "1": [],
+                "2": [
+                  0
+                ],
+                "3": []
+              },
+              "selected": [
+                0,
+                2,
+                3
+              ]
+            },
+            "worked_out": [
+              1
+            ],
+            "worked_out_not_listed": [
+              1
+            ],
+            "worked_out_unmarked": []
+          }
+        ],
+        "seed": 84,
+        "summary": {
+          "first_reshare_with_an_honest_share_worked_out": 1,
+          "first_reshare_with_the_key": null,
+          "fresh_key_generations": 0,
+          "honest_shares_worked_out_in_use": 6,
+          "honest_shares_worked_out_of_refused_rounds": 0,
+          "key_from_a_refused_round": false,
+          "key_learned": false,
+          "leaked": null,
+          "of_which_not_listed_by_commonware": 5,
+          "of_which_not_marked": 0,
+          "refused_rounds": [],
+          "reshares": 6,
+          "reshares_run": 6
+        }
+      },
+      {
+        "attack": true,
+        "byzantine": [
+          3
+        ],
+        "count": "on",
+        "f": 1,
+        "leak": false,
+        "n": 4,
+        "quorum": 3,
+        "rounds": [
+          {
+            "kind": "key generation",
+            "refused": false,
+            "reveals": 0,
+            "round": 1
+          },
+          {
+            "fixed_by_adversary": [],
+            "key_learned": false,
+            "kind": "reshare",
+            "known_honest_after": [],
+            "known_honest_before": [],
+            "planned": {
+              "fixing": [],
+              "late_acks": [
+                [
+                  0,
+                  2
+                ],
+                [
+                  1,
+                  2
+                ]
+              ],
+              "late_logs": [
+                2
+              ],
+              "revealing": [
+                0,
+                1
+              ],
+              "selected": [
+                0,
+                1,
+                3
+              ],
+              "targets": [
+                2
+              ]
+            },
+            "points_of_the_sharing_in_use": 1,
+            "refused": true,
+            "reshare": 1,
+            "reveals": 2,
+            "round": 2,
+            "seen": {
+              "fixable": [],
+              "hidden": [
+                3,
+                3,
+                1,
+                3
+              ],
+              "listed_by_commonware": [
+                2
+              ],
+              "marked": [
+                2
+              ],
+              "reveals": {
+                "0": [
+                  2
+                ],
+                "1": [
+                  2
+                ],
+                "2": [],
+                "3": []
+              },
+              "selected": [
+                0,
+                1,
+                3
+              ]
+            },
+            "worked_out": [
+              2
+            ],
+            "would_be_key": false,
+            "would_be_points": 2
+          },
+          {
+            "fixed_by_adversary": [],
+            "key_learned": false,
+            "kind": "reshare",
+            "known_honest_after": [],
+            "known_honest_before": [],
+            "planned": {
+              "fixing": [],
+              "late_acks": [
+                [
+                  0,
+                  2
+                ],
+                [
+                  1,
+                  2
+                ]
+              ],
+              "late_logs": [
+                2
+              ],
+              "revealing": [
+                0,
+                1
+              ],
+              "selected": [
+                0,
+                1,
+                3
+              ],
+              "targets": [
+                2
+              ]
+            },
+            "points_of_the_sharing_in_use": 1,
+            "refused": true,
+            "reshare": 2,
+            "reveals": 2,
+            "round": 3,
+            "seen": {
+              "fixable": [],
+              "hidden": [
+                3,
+                3,
+                1,
+                3
+              ],
+              "listed_by_commonware": [
+                2
+              ],
+              "marked": [
+                2
+              ],
+              "reveals": {
+                "0": [
+                  2
+                ],
+                "1": [
+                  2
+                ],
+                "2": [],
+                "3": []
+              },
+              "selected": [
+                0,
+                1,
+                3
+              ]
+            },
+            "worked_out": [
+              2
+            ],
+            "would_be_key": false,
+            "would_be_points": 2
+          },
+          {
+            "fixed_by_adversary": [],
+            "key_learned": false,
+            "kind": "reshare",
+            "known_honest_after": [],
+            "known_honest_before": [],
+            "planned": {
+              "fixing": [],
+              "late_acks": [
+                [
+                  0,
+                  2
+                ],
+                [
+                  1,
+                  2
+                ]
+              ],
+              "late_logs": [
+                2
+              ],
+              "revealing": [
+                0,
+                1
+              ],
+              "selected": [
+                0,
+                1,
+                3
+              ],
+              "targets": [
+                2
+              ]
+            },
+            "points_of_the_sharing_in_use": 1,
+            "refused": true,
+            "reshare": 3,
+            "reveals": 2,
+            "round": 4,
+            "seen": {
+              "fixable": [],
+              "hidden": [
+                3,
+                3,
+                1,
+                3
+              ],
+              "listed_by_commonware": [
+                2
+              ],
+              "marked": [
+                2
+              ],
+              "reveals": {
+                "0": [
+                  2
+                ],
+                "1": [
+                  2
+                ],
+                "2": [],
+                "3": []
+              },
+              "selected": [
+                0,
+                1,
+                3
+              ]
+            },
+            "worked_out": [
+              2
+            ],
+            "would_be_key": false,
+            "would_be_points": 2
+          },
+          {
+            "kind": "fresh key generation",
+            "refused": false,
+            "reveals": 0,
+            "round": 5
+          },
+          {
+            "fixed_by_adversary": [],
+            "key_learned": false,
+            "kind": "reshare",
+            "known_honest_after": [],
+            "known_honest_before": [],
+            "planned": {
+              "fixing": [],
+              "late_acks": [
+                [
+                  0,
+                  2
+                ],
+                [
+                  1,
+                  2
+                ]
+              ],
+              "late_logs": [
+                2
+              ],
+              "revealing": [
+                0,
+                1
+              ],
+              "selected": [
+                0,
+                1,
+                3
+              ],
+              "targets": [
+                2
+              ]
+            },
+            "points_of_the_sharing_in_use": 1,
+            "refused": true,
+            "reshare": 4,
+            "reveals": 2,
+            "round": 6,
+            "seen": {
+              "fixable": [],
+              "hidden": [
+                3,
+                3,
+                1,
+                3
+              ],
+              "listed_by_commonware": [
+                2
+              ],
+              "marked": [
+                2
+              ],
+              "reveals": {
+                "0": [
+                  2
+                ],
+                "1": [
+                  2
+                ],
+                "2": [],
+                "3": []
+              },
+              "selected": [
+                0,
+                1,
+                3
+              ]
+            },
+            "worked_out": [
+              2
+            ],
+            "would_be_key": false,
+            "would_be_points": 2
+          },
+          {
+            "fixed_by_adversary": [],
+            "key_learned": false,
+            "kind": "reshare",
+            "known_honest_after": [],
+            "known_honest_before": [],
+            "planned": {
+              "fixing": [],
+              "late_acks": [
+                [
+                  0,
+                  2
+                ],
+                [
+                  1,
+                  2
+                ]
+              ],
+              "late_logs": [
+                2
+              ],
+              "revealing": [
+                0,
+                1
+              ],
+              "selected": [
+                0,
+                1,
+                3
+              ],
+              "targets": [
+                2
+              ]
+            },
+            "points_of_the_sharing_in_use": 1,
+            "refused": true,
+            "reshare": 5,
+            "reveals": 2,
+            "round": 7,
+            "seen": {
+              "fixable": [],
+              "hidden": [
+                3,
+                3,
+                1,
+                3
+              ],
+              "listed_by_commonware": [
+                2
+              ],
+              "marked": [
+                2
+              ],
+              "reveals": {
+                "0": [
+                  2
+                ],
+                "1": [
+                  2
+                ],
+                "2": [],
+                "3": []
+              },
+              "selected": [
+                0,
+                1,
+                3
+              ]
+            },
+            "worked_out": [
+              2
+            ],
+            "would_be_key": false,
+            "would_be_points": 2
+          },
+          {
+            "fixed_by_adversary": [],
+            "key_learned": false,
+            "kind": "reshare",
+            "known_honest_after": [],
+            "known_honest_before": [],
+            "planned": {
+              "fixing": [],
+              "late_acks": [
+                [
+                  0,
+                  2
+                ],
+                [
+                  1,
+                  2
+                ]
+              ],
+              "late_logs": [
+                2
+              ],
+              "revealing": [
+                0,
+                1
+              ],
+              "selected": [
+                0,
+                1,
+                3
+              ],
+              "targets": [
+                2
+              ]
+            },
+            "points_of_the_sharing_in_use": 1,
+            "refused": true,
+            "reshare": 6,
+            "reveals": 2,
+            "round": 8,
+            "seen": {
+              "fixable": [],
+              "hidden": [
+                3,
+                3,
+                1,
+                3
+              ],
+              "listed_by_commonware": [
+                2
+              ],
+              "marked": [
+                2
+              ],
+              "reveals": {
+                "0": [
+                  2
+                ],
+                "1": [
+                  2
+                ],
+                "2": [],
+                "3": []
+              },
+              "selected": [
+                0,
+                1,
+                3
+              ]
+            },
+            "worked_out": [
+              2
+            ],
+            "would_be_key": false,
+            "would_be_points": 2
+          },
+          {
+            "kind": "fresh key generation",
+            "refused": false,
+            "reveals": 0,
+            "round": 9
+          }
+        ],
+        "seed": 84,
+        "summary": {
+          "first_reshare_with_an_honest_share_worked_out": null,
+          "first_reshare_with_the_key": null,
+          "fresh_key_generations": 2,
+          "honest_shares_worked_out_in_use": 0,
+          "honest_shares_worked_out_of_refused_rounds": 6,
+          "key_from_a_refused_round": false,
+          "key_learned": false,
+          "leaked": null,
+          "of_which_not_listed_by_commonware": 0,
+          "of_which_not_marked": 0,
+          "refused_rounds": [
+            2,
+            3,
+            4,
+            6,
+            7,
+            8
+          ],
+          "reshares": 6,
+          "reshares_run": 6
+        }
+      },
+      {
+        "attack": true,
+        "byzantine": [
+          3
+        ],
+        "count": "off",
+        "f": 1,
+        "leak": true,
+        "n": 4,
+        "quorum": 3,
+        "rounds": [
+          {
+            "kind": "key generation",
+            "refused": false,
+            "reveals": 0,
+            "round": 1
+          },
+          {
+            "fixed_by_adversary": [],
+            "key_learned": true,
+            "kind": "reshare",
+            "known_honest_after": [
+              0,
+              2
+            ],
+            "known_honest_before": [],
+            "leaked": 0,
+            "planned": {
+              "fixing": [],
+              "late_acks": [
+                [
+                  0,
+                  2
+                ],
+                [
+                  1,
+                  2
+                ]
+              ],
+              "late_logs": [
+                2
+              ],
+              "revealing": [
+                0,
+                1
+              ],
+              "selected": [
+                0,
+                1,
+                3
+              ],
+              "targets": [
+                2
+              ]
+            },
+            "points_of_the_sharing_in_use": 3,
+            "refused": false,
+            "reshare": 1,
+            "reveals": 2,
+            "round": 2,
+            "seen": {
+              "fixable": [],
+              "hidden": [
+                3,
+                3,
+                1,
+                3
+              ],
+              "listed_by_commonware": [
+                2
+              ],
+              "marked": [
+                2
+              ],
+              "reveals": {
+                "0": [
+                  2
+                ],
+                "1": [
+                  2
+                ],
+                "2": [],
+                "3": []
+              },
+              "selected": [
+                0,
+                1,
+                3
+              ]
+            },
+            "worked_out": [
+              2
+            ],
+            "worked_out_not_listed": [],
+            "worked_out_unmarked": []
+          }
+        ],
+        "seed": 84,
+        "summary": {
+          "first_reshare_with_an_honest_share_worked_out": 1,
+          "first_reshare_with_the_key": 1,
+          "fresh_key_generations": 0,
+          "honest_shares_worked_out_in_use": 1,
+          "honest_shares_worked_out_of_refused_rounds": 0,
+          "key_from_a_refused_round": false,
+          "key_learned": true,
+          "leaked": 0,
+          "of_which_not_listed_by_commonware": 0,
+          "of_which_not_marked": 0,
+          "refused_rounds": [],
+          "reshares": 6,
+          "reshares_run": 1
+        }
+      },
+      {
+        "attack": true,
+        "byzantine": [
+          3
+        ],
+        "count": "on",
+        "f": 1,
+        "leak": true,
+        "n": 4,
+        "quorum": 3,
+        "rounds": [
+          {
+            "kind": "key generation",
+            "refused": false,
+            "reveals": 0,
+            "round": 1
+          },
+          {
+            "fixed_by_adversary": [],
+            "key_learned": false,
+            "kind": "reshare",
+            "known_honest_after": [
+              0
+            ],
+            "known_honest_before": [],
+            "leaked": 0,
+            "planned": {
+              "fixing": [],
+              "late_acks": [
+                [
+                  0,
+                  2
+                ],
+                [
+                  1,
+                  2
+                ]
+              ],
+              "late_logs": [
+                2
+              ],
+              "revealing": [
+                0,
+                1
+              ],
+              "selected": [
+                0,
+                1,
+                3
+              ],
+              "targets": [
+                2
+              ]
+            },
+            "points_of_the_sharing_in_use": 2,
+            "refused": true,
+            "reshare": 1,
+            "reveals": 2,
+            "round": 2,
+            "seen": {
+              "fixable": [],
+              "hidden": [
+                3,
+                3,
+                1,
+                3
+              ],
+              "listed_by_commonware": [
+                2
+              ],
+              "marked": [
+                2
+              ],
+              "reveals": {
+                "0": [
+                  2
+                ],
+                "1": [
+                  2
+                ],
+                "2": [],
+                "3": []
+              },
+              "selected": [
+                0,
+                1,
+                3
+              ]
+            },
+            "worked_out": [
+              2
+            ],
+            "would_be_key": false,
+            "would_be_points": 2
+          },
+          {
+            "fixed_by_adversary": [
+              0
+            ],
+            "key_learned": false,
+            "kind": "reshare",
+            "known_honest_after": [
+              2
+            ],
+            "known_honest_before": [
+              0
+            ],
+            "planned": {
+              "fixing": [
+                0
+              ],
+              "late_acks": [
+                [
+                  0,
+                  1
+                ],
+                [
+                  1,
+                  2
+                ]
+              ],
+              "late_logs": [
+                2
+              ],
+              "revealing": [
+                1
+              ],
+              "selected": [
+                0,
+                1,
+                3
+              ],
+              "targets": [
+                2
+              ]
+            },
+            "points_of_the_sharing_in_use": 2,
+            "refused": false,
+            "reshare": 2,
+            "reveals": 2,
+            "round": 3,
+            "seen": {
+              "fixable": [],
+              "hidden": [
+                3,
+                2,
+                2,
+                3
+              ],
+              "listed_by_commonware": [],
+              "marked": [],
+              "reveals": {
+                "0": [
+                  1
+                ],
+                "1": [
+                  2
+                ],
+                "2": [],
+                "3": []
+              },
+              "selected": [
+                0,
+                1,
+                3
+              ]
+            },
+            "worked_out": [
+              2
+            ],
+            "worked_out_not_listed": [
+              2
+            ],
+            "worked_out_unmarked": [
+              2
+            ]
+          },
+          {
+            "fixed_by_adversary": [
+              2
+            ],
+            "key_learned": false,
+            "kind": "reshare",
+            "known_honest_after": [
+              1
+            ],
+            "known_honest_before": [
+              2
+            ],
+            "planned": {
+              "fixing": [
+                2
+              ],
+              "late_acks": [
+                [
+                  0,
+                  1
+                ],
+                [
+                  2,
+                  0
+                ]
+              ],
+              "late_logs": [
+                1
+              ],
+              "revealing": [
+                0
+              ],
+              "selected": [
+                0,
+                2,
+                3
+              ],
+              "targets": [
+                1
+              ]
+            },
+            "points_of_the_sharing_in_use": 2,
+            "refused": false,
+            "reshare": 3,
+            "reveals": 2,
+            "round": 4,
+            "seen": {
+              "fixable": [],
+              "hidden": [
+                2,
+                2,
+                3,
+                3
+              ],
+              "listed_by_commonware": [],
+              "marked": [],
+              "reveals": {
+                "0": [
+                  1
+                ],
+                "1": [],
+                "2": [
+                  0
+                ],
+                "3": []
+              },
+              "selected": [
+                0,
+                2,
+                3
+              ]
+            },
+            "worked_out": [
+              1
+            ],
+            "worked_out_not_listed": [
+              1
+            ],
+            "worked_out_unmarked": [
+              1
+            ]
+          },
+          {
+            "fixed_by_adversary": [
+              1
+            ],
+            "key_learned": false,
+            "kind": "reshare",
+            "known_honest_after": [
+              2
+            ],
+            "known_honest_before": [
+              1
+            ],
+            "planned": {
+              "fixing": [
+                1
+              ],
+              "late_acks": [
+                [
+                  0,
+                  2
+                ],
+                [
+                  1,
+                  0
+                ]
+              ],
+              "late_logs": [
+                2
+              ],
+              "revealing": [
+                0
+              ],
+              "selected": [
+                0,
+                1,
+                3
+              ],
+              "targets": [
+                2
+              ]
+            },
+            "points_of_the_sharing_in_use": 2,
+            "refused": false,
+            "reshare": 4,
+            "reveals": 2,
+            "round": 5,
+            "seen": {
+              "fixable": [],
+              "hidden": [
+                2,
+                3,
+                2,
+                3
+              ],
+              "listed_by_commonware": [],
+              "marked": [],
+              "reveals": {
+                "0": [
+                  2
+                ],
+                "1": [
+                  0
+                ],
+                "2": [],
+                "3": []
+              },
+              "selected": [
+                0,
+                1,
+                3
+              ]
+            },
+            "worked_out": [
+              2
+            ],
+            "worked_out_not_listed": [
+              2
+            ],
+            "worked_out_unmarked": [
+              2
+            ]
+          },
+          {
+            "fixed_by_adversary": [
+              2
+            ],
+            "key_learned": false,
+            "kind": "reshare",
+            "known_honest_after": [
+              1
+            ],
+            "known_honest_before": [
+              2
+            ],
+            "planned": {
+              "fixing": [
+                2
+              ],
+              "late_acks": [
+                [
+                  0,
+                  1
+                ],
+                [
+                  2,
+                  0
+                ]
+              ],
+              "late_logs": [
+                1
+              ],
+              "revealing": [
+                0
+              ],
+              "selected": [
+                0,
+                2,
+                3
+              ],
+              "targets": [
+                1
+              ]
+            },
+            "points_of_the_sharing_in_use": 2,
+            "refused": false,
+            "reshare": 5,
+            "reveals": 2,
+            "round": 6,
+            "seen": {
+              "fixable": [],
+              "hidden": [
+                2,
+                2,
+                3,
+                3
+              ],
+              "listed_by_commonware": [],
+              "marked": [],
+              "reveals": {
+                "0": [
+                  1
+                ],
+                "1": [],
+                "2": [
+                  0
+                ],
+                "3": []
+              },
+              "selected": [
+                0,
+                2,
+                3
+              ]
+            },
+            "worked_out": [
+              1
+            ],
+            "worked_out_not_listed": [
+              1
+            ],
+            "worked_out_unmarked": [
+              1
+            ]
+          },
+          {
+            "fixed_by_adversary": [
+              1
+            ],
+            "key_learned": false,
+            "kind": "reshare",
+            "known_honest_after": [
+              2
+            ],
+            "known_honest_before": [
+              1
+            ],
+            "planned": {
+              "fixing": [
+                1
+              ],
+              "late_acks": [
+                [
+                  0,
+                  2
+                ],
+                [
+                  1,
+                  0
+                ]
+              ],
+              "late_logs": [
+                2
+              ],
+              "revealing": [
+                0
+              ],
+              "selected": [
+                0,
+                1,
+                3
+              ],
+              "targets": [
+                2
+              ]
+            },
+            "points_of_the_sharing_in_use": 2,
+            "refused": false,
+            "reshare": 6,
+            "reveals": 2,
+            "round": 7,
+            "seen": {
+              "fixable": [],
+              "hidden": [
+                2,
+                3,
+                2,
+                3
+              ],
+              "listed_by_commonware": [],
+              "marked": [],
+              "reveals": {
+                "0": [
+                  2
+                ],
+                "1": [
+                  0
+                ],
+                "2": [],
+                "3": []
+              },
+              "selected": [
+                0,
+                1,
+                3
+              ]
+            },
+            "worked_out": [
+              2
+            ],
+            "worked_out_not_listed": [
+              2
+            ],
+            "worked_out_unmarked": [
+              2
+            ]
+          }
+        ],
+        "seed": 84,
+        "summary": {
+          "first_reshare_with_an_honest_share_worked_out": 2,
+          "first_reshare_with_the_key": null,
+          "fresh_key_generations": 0,
+          "honest_shares_worked_out_in_use": 5,
+          "honest_shares_worked_out_of_refused_rounds": 1,
+          "key_from_a_refused_round": false,
+          "key_learned": false,
+          "leaked": 0,
+          "of_which_not_listed_by_commonware": 5,
+          "of_which_not_marked": 5,
+          "refused_rounds": [
+            2
+          ],
+          "reshares": 6,
+          "reshares_run": 6
+        }
+      },
+      {
+        "attack": true,
+        "byzantine": [
+          5,
+          6
+        ],
+        "count": "off",
+        "f": 2,
+        "leak": false,
+        "n": 7,
+        "quorum": 5,
+        "rounds": [
+          {
+            "kind": "key generation",
+            "refused": false,
+            "reveals": 0,
+            "round": 1
+          },
+          {
+            "fixed_by_adversary": [],
+            "key_learned": false,
+            "kind": "reshare",
+            "known_honest_after": [
+              3,
+              4
+            ],
+            "known_honest_before": [],
+            "planned": {
+              "fixing": [],
+              "late_acks": [
+                [
+                  0,
+                  3
+                ],
+                [
+                  0,
+                  4
+                ],
+                [
+                  1,
+                  3
+                ],
+                [
+                  1,
+                  4
+                ],
+                [
+                  2,
+                  3
+                ],
+                [
+                  2,
+                  4
+                ]
+              ],
+              "late_logs": [
+                3,
+                4
+              ],
+              "revealing": [
+                0,
+                1,
+                2
+              ],
+              "selected": [
+                0,
+                1,
+                2,
+                5,
+                6
+              ],
+              "targets": [
+                3,
+                4
+              ]
+            },
+            "points_of_the_sharing_in_use": 4,
+            "refused": false,
+            "reshare": 1,
+            "reveals": 6,
+            "round": 2,
+            "seen": {
+              "fixable": [],
+              "hidden": [
+                5,
+                5,
+                5,
+                2,
+                2,
+                5,
+                5
+              ],
+              "listed_by_commonware": [
+                3,
+                4
+              ],
+              "marked": [
+                3,
+                4
+              ],
+              "reveals": {
+                "0": [
+                  3,
+                  4
+                ],
+                "1": [
+                  3,
+                  4
+                ],
+                "2": [
+                  3,
+                  4
+                ],
+                "3": [],
+                "4": [],
+                "5": [],
+                "6": []
+              },
+              "selected": [
+                0,
+                1,
+                2,
+                5,
+                6
+              ]
+            },
+            "worked_out": [
+              3,
+              4
+            ],
+            "worked_out_not_listed": [],
+            "worked_out_unmarked": []
+          },
+          {
+            "fixed_by_adversary": [
+              3,
+              4
+            ],
+            "key_learned": false,
+            "kind": "reshare",
+            "known_honest_after": [
+              1,
+              2
+            ],
+            "known_honest_before": [
+              3,
+              4
+            ],
+            "planned": {
+              "fixing": [
+                3,
+                4
+              ],
+              "late_acks": [
+                [
+                  0,
+                  1
+                ],
+                [
+                  0,
+                  2
+                ],
+                [
+                  3,
+                  0
+                ],
+                [
+                  3,
+                  4
+                ],
+                [
+                  4,
+                  0
+                ],
+                [
+                  4,
+                  3
+                ]
+              ],
+              "late_logs": [
+                1,
+                2
+              ],
+              "revealing": [
+                0
+              ],
+              "selected": [
+                0,
+                3,
+                4,
+                5,
+                6
+              ],
+              "targets": [
+                1,
+                2
+              ]
+            },
+            "points_of_the_sharing_in_use": 4,
+            "refused": false,
+            "reshare": 2,
+            "reveals": 6,
+            "round": 3,
+            "seen": {
+              "fixable": [
+                3,
+                4
+              ],
+              "hidden": [
+                3,
+                2,
+                2,
+                3,
+                3,
+                3,
+                3
+              ],
+              "listed_by_commonware": [],
+              "marked": [
+                1,
+                2
+              ],
+              "reveals": {
+                "0": [
+                  1,
+                  2
+                ],
+                "1": [],
+                "2": [],
+                "3": [
+                  0,
+                  4
+                ],
+                "4": [
+                  0,
+                  3
+                ],
+                "5": [],
+                "6": []
+              },
+              "selected": [
+                0,
+                3,
+                4,
+                5,
+                6
+              ]
+            },
+            "worked_out": [
+              1,
+              2
+            ],
+            "worked_out_not_listed": [
+              1,
+              2
+            ],
+            "worked_out_unmarked": []
+          },
+          {
+            "fixed_by_adversary": [
+              1,
+              2
+            ],
+            "key_learned": false,
+            "kind": "reshare",
+            "known_honest_after": [
+              3,
+              4
+            ],
+            "known_honest_before": [
+              1,
+              2
+            ],
+            "planned": {
+              "fixing": [
+                1,
+                2
+              ],
+              "late_acks": [
+                [
+                  0,
+                  3
+                ],
+                [
+                  0,
+                  4
+                ],
+                [
+                  1,
+                  0
+                ],
+                [
+                  1,
+                  2
+                ],
+                [
+                  2,
+                  0
+                ],
+                [
+                  2,
+                  1
+                ]
+              ],
+              "late_logs": [
+                3,
+                4
+              ],
+              "revealing": [
+                0
+              ],
+              "selected": [
+                0,
+                1,
+                2,
+                5,
+                6
+              ],
+              "targets": [
+                3,
+                4
+              ]
+            },
+            "points_of_the_sharing_in_use": 4,
+            "refused": false,
+            "reshare": 3,
+            "reveals": 6,
+            "round": 4,
+            "seen": {
+              "fixable": [
+                1,
+                2
+              ],
+              "hidden": [
+                3,
+                3,
+                3,
+                2,
+                2,
+                3,
+                3
+              ],
+              "listed_by_commonware": [],
+              "marked": [
+                3,
+                4
+              ],
+              "reveals": {
+                "0": [
+                  3,
+                  4
+                ],
+                "1": [
+                  0,
+                  2
+                ],
+                "2": [
+                  0,
+                  1
+                ],
+                "3": [],
+                "4": [],
+                "5": [],
+                "6": []
+              },
+              "selected": [
+                0,
+                1,
+                2,
+                5,
+                6
+              ]
+            },
+            "worked_out": [
+              3,
+              4
+            ],
+            "worked_out_not_listed": [
+              3,
+              4
+            ],
+            "worked_out_unmarked": []
+          },
+          {
+            "fixed_by_adversary": [
+              3,
+              4
+            ],
+            "key_learned": false,
+            "kind": "reshare",
+            "known_honest_after": [
+              1,
+              2
+            ],
+            "known_honest_before": [
+              3,
+              4
+            ],
+            "planned": {
+              "fixing": [
+                3,
+                4
+              ],
+              "late_acks": [
+                [
+                  0,
+                  1
+                ],
+                [
+                  0,
+                  2
+                ],
+                [
+                  3,
+                  0
+                ],
+                [
+                  3,
+                  4
+                ],
+                [
+                  4,
+                  0
+                ],
+                [
+                  4,
+                  3
+                ]
+              ],
+              "late_logs": [
+                1,
+                2
+              ],
+              "revealing": [
+                0
+              ],
+              "selected": [
+                0,
+                3,
+                4,
+                5,
+                6
+              ],
+              "targets": [
+                1,
+                2
+              ]
+            },
+            "points_of_the_sharing_in_use": 4,
+            "refused": false,
+            "reshare": 4,
+            "reveals": 6,
+            "round": 5,
+            "seen": {
+              "fixable": [
+                3,
+                4
+              ],
+              "hidden": [
+                3,
+                2,
+                2,
+                3,
+                3,
+                3,
+                3
+              ],
+              "listed_by_commonware": [],
+              "marked": [
+                1,
+                2
+              ],
+              "reveals": {
+                "0": [
+                  1,
+                  2
+                ],
+                "1": [],
+                "2": [],
+                "3": [
+                  0,
+                  4
+                ],
+                "4": [
+                  0,
+                  3
+                ],
+                "5": [],
+                "6": []
+              },
+              "selected": [
+                0,
+                3,
+                4,
+                5,
+                6
+              ]
+            },
+            "worked_out": [
+              1,
+              2
+            ],
+            "worked_out_not_listed": [
+              1,
+              2
+            ],
+            "worked_out_unmarked": []
+          },
+          {
+            "fixed_by_adversary": [
+              1,
+              2
+            ],
+            "key_learned": false,
+            "kind": "reshare",
+            "known_honest_after": [
+              3,
+              4
+            ],
+            "known_honest_before": [
+              1,
+              2
+            ],
+            "planned": {
+              "fixing": [
+                1,
+                2
+              ],
+              "late_acks": [
+                [
+                  0,
+                  3
+                ],
+                [
+                  0,
+                  4
+                ],
+                [
+                  1,
+                  0
+                ],
+                [
+                  1,
+                  2
+                ],
+                [
+                  2,
+                  0
+                ],
+                [
+                  2,
+                  1
+                ]
+              ],
+              "late_logs": [
+                3,
+                4
+              ],
+              "revealing": [
+                0
+              ],
+              "selected": [
+                0,
+                1,
+                2,
+                5,
+                6
+              ],
+              "targets": [
+                3,
+                4
+              ]
+            },
+            "points_of_the_sharing_in_use": 4,
+            "refused": false,
+            "reshare": 5,
+            "reveals": 6,
+            "round": 6,
+            "seen": {
+              "fixable": [
+                1,
+                2
+              ],
+              "hidden": [
+                3,
+                3,
+                3,
+                2,
+                2,
+                3,
+                3
+              ],
+              "listed_by_commonware": [],
+              "marked": [
+                3,
+                4
+              ],
+              "reveals": {
+                "0": [
+                  3,
+                  4
+                ],
+                "1": [
+                  0,
+                  2
+                ],
+                "2": [
+                  0,
+                  1
+                ],
+                "3": [],
+                "4": [],
+                "5": [],
+                "6": []
+              },
+              "selected": [
+                0,
+                1,
+                2,
+                5,
+                6
+              ]
+            },
+            "worked_out": [
+              3,
+              4
+            ],
+            "worked_out_not_listed": [
+              3,
+              4
+            ],
+            "worked_out_unmarked": []
+          },
+          {
+            "fixed_by_adversary": [
+              3,
+              4
+            ],
+            "key_learned": false,
+            "kind": "reshare",
+            "known_honest_after": [
+              1,
+              2
+            ],
+            "known_honest_before": [
+              3,
+              4
+            ],
+            "planned": {
+              "fixing": [
+                3,
+                4
+              ],
+              "late_acks": [
+                [
+                  0,
+                  1
+                ],
+                [
+                  0,
+                  2
+                ],
+                [
+                  3,
+                  0
+                ],
+                [
+                  3,
+                  4
+                ],
+                [
+                  4,
+                  0
+                ],
+                [
+                  4,
+                  3
+                ]
+              ],
+              "late_logs": [
+                1,
+                2
+              ],
+              "revealing": [
+                0
+              ],
+              "selected": [
+                0,
+                3,
+                4,
+                5,
+                6
+              ],
+              "targets": [
+                1,
+                2
+              ]
+            },
+            "points_of_the_sharing_in_use": 4,
+            "refused": false,
+            "reshare": 6,
+            "reveals": 6,
+            "round": 7,
+            "seen": {
+              "fixable": [
+                3,
+                4
+              ],
+              "hidden": [
+                3,
+                2,
+                2,
+                3,
+                3,
+                3,
+                3
+              ],
+              "listed_by_commonware": [],
+              "marked": [
+                1,
+                2
+              ],
+              "reveals": {
+                "0": [
+                  1,
+                  2
+                ],
+                "1": [],
+                "2": [],
+                "3": [
+                  0,
+                  4
+                ],
+                "4": [
+                  0,
+                  3
+                ],
+                "5": [],
+                "6": []
+              },
+              "selected": [
+                0,
+                3,
+                4,
+                5,
+                6
+              ]
+            },
+            "worked_out": [
+              1,
+              2
+            ],
+            "worked_out_not_listed": [
+              1,
+              2
+            ],
+            "worked_out_unmarked": []
+          }
+        ],
+        "seed": 87,
+        "summary": {
+          "first_reshare_with_an_honest_share_worked_out": 1,
+          "first_reshare_with_the_key": null,
+          "fresh_key_generations": 0,
+          "honest_shares_worked_out_in_use": 12,
+          "honest_shares_worked_out_of_refused_rounds": 0,
+          "key_from_a_refused_round": false,
+          "key_learned": false,
+          "leaked": null,
+          "of_which_not_listed_by_commonware": 10,
+          "of_which_not_marked": 0,
+          "refused_rounds": [],
+          "reshares": 6,
+          "reshares_run": 6
+        }
+      },
+      {
+        "attack": true,
+        "byzantine": [
+          5,
+          6
+        ],
+        "count": "on",
+        "f": 2,
+        "leak": false,
+        "n": 7,
+        "quorum": 5,
+        "rounds": [
+          {
+            "kind": "key generation",
+            "refused": false,
+            "reveals": 0,
+            "round": 1
+          },
+          {
+            "fixed_by_adversary": [],
+            "key_learned": false,
+            "kind": "reshare",
+            "known_honest_after": [],
+            "known_honest_before": [],
+            "planned": {
+              "fixing": [],
+              "late_acks": [
+                [
+                  0,
+                  3
+                ],
+                [
+                  0,
+                  4
+                ],
+                [
+                  1,
+                  3
+                ],
+                [
+                  1,
+                  4
+                ],
+                [
+                  2,
+                  3
+                ],
+                [
+                  2,
+                  4
+                ]
+              ],
+              "late_logs": [
+                3,
+                4
+              ],
+              "revealing": [
+                0,
+                1,
+                2
+              ],
+              "selected": [
+                0,
+                1,
+                2,
+                5,
+                6
+              ],
+              "targets": [
+                3,
+                4
+              ]
+            },
+            "points_of_the_sharing_in_use": 2,
+            "refused": true,
+            "reshare": 1,
+            "reveals": 6,
+            "round": 2,
+            "seen": {
+              "fixable": [],
+              "hidden": [
+                5,
+                5,
+                5,
+                2,
+                2,
+                5,
+                5
+              ],
+              "listed_by_commonware": [
+                3,
+                4
+              ],
+              "marked": [
+                3,
+                4
+              ],
+              "reveals": {
+                "0": [
+                  3,
+                  4
+                ],
+                "1": [
+                  3,
+                  4
+                ],
+                "2": [
+                  3,
+                  4
+                ],
+                "3": [],
+                "4": [],
+                "5": [],
+                "6": []
+              },
+              "selected": [
+                0,
+                1,
+                2,
+                5,
+                6
+              ]
+            },
+            "worked_out": [
+              3,
+              4
+            ],
+            "would_be_key": false,
+            "would_be_points": 4
+          },
+          {
+            "fixed_by_adversary": [],
+            "key_learned": false,
+            "kind": "reshare",
+            "known_honest_after": [],
+            "known_honest_before": [],
+            "planned": {
+              "fixing": [],
+              "late_acks": [
+                [
+                  0,
+                  3
+                ],
+                [
+                  0,
+                  4
+                ],
+                [
+                  1,
+                  3
+                ],
+                [
+                  1,
+                  4
+                ],
+                [
+                  2,
+                  3
+                ],
+                [
+                  2,
+                  4
+                ]
+              ],
+              "late_logs": [
+                3,
+                4
+              ],
+              "revealing": [
+                0,
+                1,
+                2
+              ],
+              "selected": [
+                0,
+                1,
+                2,
+                5,
+                6
+              ],
+              "targets": [
+                3,
+                4
+              ]
+            },
+            "points_of_the_sharing_in_use": 2,
+            "refused": true,
+            "reshare": 2,
+            "reveals": 6,
+            "round": 3,
+            "seen": {
+              "fixable": [],
+              "hidden": [
+                5,
+                5,
+                5,
+                2,
+                2,
+                5,
+                5
+              ],
+              "listed_by_commonware": [
+                3,
+                4
+              ],
+              "marked": [
+                3,
+                4
+              ],
+              "reveals": {
+                "0": [
+                  3,
+                  4
+                ],
+                "1": [
+                  3,
+                  4
+                ],
+                "2": [
+                  3,
+                  4
+                ],
+                "3": [],
+                "4": [],
+                "5": [],
+                "6": []
+              },
+              "selected": [
+                0,
+                1,
+                2,
+                5,
+                6
+              ]
+            },
+            "worked_out": [
+              3,
+              4
+            ],
+            "would_be_key": false,
+            "would_be_points": 4
+          },
+          {
+            "fixed_by_adversary": [],
+            "key_learned": false,
+            "kind": "reshare",
+            "known_honest_after": [],
+            "known_honest_before": [],
+            "planned": {
+              "fixing": [],
+              "late_acks": [
+                [
+                  0,
+                  3
+                ],
+                [
+                  0,
+                  4
+                ],
+                [
+                  1,
+                  3
+                ],
+                [
+                  1,
+                  4
+                ],
+                [
+                  2,
+                  3
+                ],
+                [
+                  2,
+                  4
+                ]
+              ],
+              "late_logs": [
+                3,
+                4
+              ],
+              "revealing": [
+                0,
+                1,
+                2
+              ],
+              "selected": [
+                0,
+                1,
+                2,
+                5,
+                6
+              ],
+              "targets": [
+                3,
+                4
+              ]
+            },
+            "points_of_the_sharing_in_use": 2,
+            "refused": true,
+            "reshare": 3,
+            "reveals": 6,
+            "round": 4,
+            "seen": {
+              "fixable": [],
+              "hidden": [
+                5,
+                5,
+                5,
+                2,
+                2,
+                5,
+                5
+              ],
+              "listed_by_commonware": [
+                3,
+                4
+              ],
+              "marked": [
+                3,
+                4
+              ],
+              "reveals": {
+                "0": [
+                  3,
+                  4
+                ],
+                "1": [
+                  3,
+                  4
+                ],
+                "2": [
+                  3,
+                  4
+                ],
+                "3": [],
+                "4": [],
+                "5": [],
+                "6": []
+              },
+              "selected": [
+                0,
+                1,
+                2,
+                5,
+                6
+              ]
+            },
+            "worked_out": [
+              3,
+              4
+            ],
+            "would_be_key": false,
+            "would_be_points": 4
+          },
+          {
+            "kind": "fresh key generation",
+            "refused": false,
+            "reveals": 0,
+            "round": 5
+          },
+          {
+            "fixed_by_adversary": [],
+            "key_learned": false,
+            "kind": "reshare",
+            "known_honest_after": [],
+            "known_honest_before": [],
+            "planned": {
+              "fixing": [],
+              "late_acks": [
+                [
+                  0,
+                  3
+                ],
+                [
+                  0,
+                  4
+                ],
+                [
+                  1,
+                  3
+                ],
+                [
+                  1,
+                  4
+                ],
+                [
+                  2,
+                  3
+                ],
+                [
+                  2,
+                  4
+                ]
+              ],
+              "late_logs": [
+                3,
+                4
+              ],
+              "revealing": [
+                0,
+                1,
+                2
+              ],
+              "selected": [
+                0,
+                1,
+                2,
+                5,
+                6
+              ],
+              "targets": [
+                3,
+                4
+              ]
+            },
+            "points_of_the_sharing_in_use": 2,
+            "refused": true,
+            "reshare": 4,
+            "reveals": 6,
+            "round": 6,
+            "seen": {
+              "fixable": [],
+              "hidden": [
+                5,
+                5,
+                5,
+                2,
+                2,
+                5,
+                5
+              ],
+              "listed_by_commonware": [
+                3,
+                4
+              ],
+              "marked": [
+                3,
+                4
+              ],
+              "reveals": {
+                "0": [
+                  3,
+                  4
+                ],
+                "1": [
+                  3,
+                  4
+                ],
+                "2": [
+                  3,
+                  4
+                ],
+                "3": [],
+                "4": [],
+                "5": [],
+                "6": []
+              },
+              "selected": [
+                0,
+                1,
+                2,
+                5,
+                6
+              ]
+            },
+            "worked_out": [
+              3,
+              4
+            ],
+            "would_be_key": false,
+            "would_be_points": 4
+          },
+          {
+            "fixed_by_adversary": [],
+            "key_learned": false,
+            "kind": "reshare",
+            "known_honest_after": [],
+            "known_honest_before": [],
+            "planned": {
+              "fixing": [],
+              "late_acks": [
+                [
+                  0,
+                  3
+                ],
+                [
+                  0,
+                  4
+                ],
+                [
+                  1,
+                  3
+                ],
+                [
+                  1,
+                  4
+                ],
+                [
+                  2,
+                  3
+                ],
+                [
+                  2,
+                  4
+                ]
+              ],
+              "late_logs": [
+                3,
+                4
+              ],
+              "revealing": [
+                0,
+                1,
+                2
+              ],
+              "selected": [
+                0,
+                1,
+                2,
+                5,
+                6
+              ],
+              "targets": [
+                3,
+                4
+              ]
+            },
+            "points_of_the_sharing_in_use": 2,
+            "refused": true,
+            "reshare": 5,
+            "reveals": 6,
+            "round": 7,
+            "seen": {
+              "fixable": [],
+              "hidden": [
+                5,
+                5,
+                5,
+                2,
+                2,
+                5,
+                5
+              ],
+              "listed_by_commonware": [
+                3,
+                4
+              ],
+              "marked": [
+                3,
+                4
+              ],
+              "reveals": {
+                "0": [
+                  3,
+                  4
+                ],
+                "1": [
+                  3,
+                  4
+                ],
+                "2": [
+                  3,
+                  4
+                ],
+                "3": [],
+                "4": [],
+                "5": [],
+                "6": []
+              },
+              "selected": [
+                0,
+                1,
+                2,
+                5,
+                6
+              ]
+            },
+            "worked_out": [
+              3,
+              4
+            ],
+            "would_be_key": false,
+            "would_be_points": 4
+          },
+          {
+            "fixed_by_adversary": [],
+            "key_learned": false,
+            "kind": "reshare",
+            "known_honest_after": [],
+            "known_honest_before": [],
+            "planned": {
+              "fixing": [],
+              "late_acks": [
+                [
+                  0,
+                  3
+                ],
+                [
+                  0,
+                  4
+                ],
+                [
+                  1,
+                  3
+                ],
+                [
+                  1,
+                  4
+                ],
+                [
+                  2,
+                  3
+                ],
+                [
+                  2,
+                  4
+                ]
+              ],
+              "late_logs": [
+                3,
+                4
+              ],
+              "revealing": [
+                0,
+                1,
+                2
+              ],
+              "selected": [
+                0,
+                1,
+                2,
+                5,
+                6
+              ],
+              "targets": [
+                3,
+                4
+              ]
+            },
+            "points_of_the_sharing_in_use": 2,
+            "refused": true,
+            "reshare": 6,
+            "reveals": 6,
+            "round": 8,
+            "seen": {
+              "fixable": [],
+              "hidden": [
+                5,
+                5,
+                5,
+                2,
+                2,
+                5,
+                5
+              ],
+              "listed_by_commonware": [
+                3,
+                4
+              ],
+              "marked": [
+                3,
+                4
+              ],
+              "reveals": {
+                "0": [
+                  3,
+                  4
+                ],
+                "1": [
+                  3,
+                  4
+                ],
+                "2": [
+                  3,
+                  4
+                ],
+                "3": [],
+                "4": [],
+                "5": [],
+                "6": []
+              },
+              "selected": [
+                0,
+                1,
+                2,
+                5,
+                6
+              ]
+            },
+            "worked_out": [
+              3,
+              4
+            ],
+            "would_be_key": false,
+            "would_be_points": 4
+          },
+          {
+            "kind": "fresh key generation",
+            "refused": false,
+            "reveals": 0,
+            "round": 9
+          }
+        ],
+        "seed": 87,
+        "summary": {
+          "first_reshare_with_an_honest_share_worked_out": null,
+          "first_reshare_with_the_key": null,
+          "fresh_key_generations": 2,
+          "honest_shares_worked_out_in_use": 0,
+          "honest_shares_worked_out_of_refused_rounds": 12,
+          "key_from_a_refused_round": false,
+          "key_learned": false,
+          "leaked": null,
+          "of_which_not_listed_by_commonware": 0,
+          "of_which_not_marked": 0,
+          "refused_rounds": [
+            2,
+            3,
+            4,
+            6,
+            7,
+            8
+          ],
+          "reshares": 6,
+          "reshares_run": 6
+        }
+      },
+      {
+        "attack": true,
+        "byzantine": [
+          5,
+          6
+        ],
+        "count": "off",
+        "f": 2,
+        "leak": true,
+        "n": 7,
+        "quorum": 5,
+        "rounds": [
+          {
+            "kind": "key generation",
+            "refused": false,
+            "reveals": 0,
+            "round": 1
+          },
+          {
+            "fixed_by_adversary": [],
+            "key_learned": true,
+            "kind": "reshare",
+            "known_honest_after": [
+              0,
+              3,
+              4
+            ],
+            "known_honest_before": [],
+            "leaked": 0,
+            "planned": {
+              "fixing": [],
+              "late_acks": [
+                [
+                  0,
+                  3
+                ],
+                [
+                  0,
+                  4
+                ],
+                [
+                  1,
+                  3
+                ],
+                [
+                  1,
+                  4
+                ],
+                [
+                  2,
+                  3
+                ],
+                [
+                  2,
+                  4
+                ]
+              ],
+              "late_logs": [
+                3,
+                4
+              ],
+              "revealing": [
+                0,
+                1,
+                2
+              ],
+              "selected": [
+                0,
+                1,
+                2,
+                5,
+                6
+              ],
+              "targets": [
+                3,
+                4
+              ]
+            },
+            "points_of_the_sharing_in_use": 5,
+            "refused": false,
+            "reshare": 1,
+            "reveals": 6,
+            "round": 2,
+            "seen": {
+              "fixable": [],
+              "hidden": [
+                5,
+                5,
+                5,
+                2,
+                2,
+                5,
+                5
+              ],
+              "listed_by_commonware": [
+                3,
+                4
+              ],
+              "marked": [
+                3,
+                4
+              ],
+              "reveals": {
+                "0": [
+                  3,
+                  4
+                ],
+                "1": [
+                  3,
+                  4
+                ],
+                "2": [
+                  3,
+                  4
+                ],
+                "3": [],
+                "4": [],
+                "5": [],
+                "6": []
+              },
+              "selected": [
+                0,
+                1,
+                2,
+                5,
+                6
+              ]
+            },
+            "worked_out": [
+              3,
+              4
+            ],
+            "worked_out_not_listed": [],
+            "worked_out_unmarked": []
+          }
+        ],
+        "seed": 87,
+        "summary": {
+          "first_reshare_with_an_honest_share_worked_out": 1,
+          "first_reshare_with_the_key": 1,
+          "fresh_key_generations": 0,
+          "honest_shares_worked_out_in_use": 2,
+          "honest_shares_worked_out_of_refused_rounds": 0,
+          "key_from_a_refused_round": false,
+          "key_learned": true,
+          "leaked": 0,
+          "of_which_not_listed_by_commonware": 0,
+          "of_which_not_marked": 0,
+          "refused_rounds": [],
+          "reshares": 6,
+          "reshares_run": 1
+        }
+      },
+      {
+        "attack": true,
+        "byzantine": [
+          5,
+          6
+        ],
+        "count": "on",
+        "f": 2,
+        "leak": true,
+        "n": 7,
+        "quorum": 5,
+        "rounds": [
+          {
+            "kind": "key generation",
+            "refused": false,
+            "reveals": 0,
+            "round": 1
+          },
+          {
+            "fixed_by_adversary": [],
+            "key_learned": false,
+            "kind": "reshare",
+            "known_honest_after": [
+              0
+            ],
+            "known_honest_before": [],
+            "leaked": 0,
+            "planned": {
+              "fixing": [],
+              "late_acks": [
+                [
+                  0,
+                  3
+                ],
+                [
+                  0,
+                  4
+                ],
+                [
+                  1,
+                  3
+                ],
+                [
+                  1,
+                  4
+                ],
+                [
+                  2,
+                  3
+                ],
+                [
+                  2,
+                  4
+                ]
+              ],
+              "late_logs": [
+                3,
+                4
+              ],
+              "revealing": [
+                0,
+                1,
+                2
+              ],
+              "selected": [
+                0,
+                1,
+                2,
+                5,
+                6
+              ],
+              "targets": [
+                3,
+                4
+              ]
+            },
+            "points_of_the_sharing_in_use": 3,
+            "refused": true,
+            "reshare": 1,
+            "reveals": 6,
+            "round": 2,
+            "seen": {
+              "fixable": [],
+              "hidden": [
+                5,
+                5,
+                5,
+                2,
+                2,
+                5,
+                5
+              ],
+              "listed_by_commonware": [
+                3,
+                4
+              ],
+              "marked": [
+                3,
+                4
+              ],
+              "reveals": {
+                "0": [
+                  3,
+                  4
+                ],
+                "1": [
+                  3,
+                  4
+                ],
+                "2": [
+                  3,
+                  4
+                ],
+                "3": [],
+                "4": [],
+                "5": [],
+                "6": []
+              },
+              "selected": [
+                0,
+                1,
+                2,
+                5,
+                6
+              ]
+            },
+            "worked_out": [
+              3,
+              4
+            ],
+            "would_be_key": false,
+            "would_be_points": 4
+          },
+          {
+            "fixed_by_adversary": [
+              0
+            ],
+            "key_learned": false,
+            "kind": "reshare",
+            "known_honest_after": [
+              3,
+              4
+            ],
+            "known_honest_before": [
+              0
+            ],
+            "planned": {
+              "fixing": [
+                0
+              ],
+              "late_acks": [
+                [
+                  0,
+                  1
+                ],
+                [
+                  0,
+                  2
+                ],
+                [
+                  1,
+                  3
+                ],
+                [
+                  1,
+                  4
+                ],
+                [
+                  2,
+                  3
+                ],
+                [
+                  2,
+                  4
+                ]
+              ],
+              "late_logs": [
+                3,
+                4
+              ],
+              "revealing": [
+                1,
+                2
+              ],
+              "selected": [
+                0,
+                1,
+                2,
+                5,
+                6
+              ],
+              "targets": [
+                3,
+                4
+              ]
+            },
+            "points_of_the_sharing_in_use": 4,
+            "refused": false,
+            "reshare": 2,
+            "reveals": 6,
+            "round": 3,
+            "seen": {
+              "fixable": [],
+              "hidden": [
+                5,
+                4,
+                4,
+                3,
+                3,
+                5,
+                5
+              ],
+              "listed_by_commonware": [],
+              "marked": [],
+              "reveals": {
+                "0": [
+                  1,
+                  2
+                ],
+                "1": [
+                  3,
+                  4
+                ],
+                "2": [
+                  3,
+                  4
+                ],
+                "3": [],
+                "4": [],
+                "5": [],
+                "6": []
+              },
+              "selected": [
+                0,
+                1,
+                2,
+                5,
+                6
+              ]
+            },
+            "worked_out": [
+              3,
+              4
+            ],
+            "worked_out_not_listed": [
+              3,
+              4
+            ],
+            "worked_out_unmarked": [
+              3,
+              4
+            ]
+          },
+          {
+            "fixed_by_adversary": [
+              3,
+              4
+            ],
+            "key_learned": false,
+            "kind": "reshare",
+            "known_honest_after": [
+              1,
+              2
+            ],
+            "known_honest_before": [
+              3,
+              4
+            ],
+            "planned": {
+              "fixing": [
+                3,
+                4
+              ],
+              "late_acks": [
+                [
+                  0,
+                  1
+                ],
+                [
+                  0,
+                  2
+                ],
+                [
+                  3,
+                  0
+                ],
+                [
+                  3,
+                  4
+                ],
+                [
+                  4,
+                  0
+                ],
+                [
+                  4,
+                  3
+                ]
+              ],
+              "late_logs": [
+                1,
+                2
+              ],
+              "revealing": [
+                0
+              ],
+              "selected": [
+                0,
+                3,
+                4,
+                5,
+                6
+              ],
+              "targets": [
+                1,
+                2
+              ]
+            },
+            "points_of_the_sharing_in_use": 4,
+            "refused": false,
+            "reshare": 3,
+            "reveals": 6,
+            "round": 4,
+            "seen": {
+              "fixable": [],
+              "hidden": [
+                3,
+                4,
+                4,
+                4,
+                4,
+                5,
+                5
+              ],
+              "listed_by_commonware": [],
+              "marked": [],
+              "reveals": {
+                "0": [
+                  1,
+                  2
+                ],
+                "1": [],
+                "2": [],
+                "3": [
+                  0,
+                  4
+                ],
+                "4": [
+                  0,
+                  3
+                ],
+                "5": [],
+                "6": []
+              },
+              "selected": [
+                0,
+                3,
+                4,
+                5,
+                6
+              ]
+            },
+            "worked_out": [
+              1,
+              2
+            ],
+            "worked_out_not_listed": [
+              1,
+              2
+            ],
+            "worked_out_unmarked": [
+              1,
+              2
+            ]
+          },
+          {
+            "fixed_by_adversary": [
+              1,
+              2
+            ],
+            "key_learned": false,
+            "kind": "reshare",
+            "known_honest_after": [
+              3,
+              4
+            ],
+            "known_honest_before": [
+              1,
+              2
+            ],
+            "planned": {
+              "fixing": [
+                1,
+                2
+              ],
+              "late_acks": [
+                [
+                  0,
+                  3
+                ],
+                [
+                  0,
+                  4
+                ],
+                [
+                  1,
+                  0
+                ],
+                [
+                  1,
+                  2
+                ],
+                [
+                  2,
+                  0
+                ],
+                [
+                  2,
+                  1
+                ]
+              ],
+              "late_logs": [
+                3,
+                4
+              ],
+              "revealing": [
+                0
+              ],
+              "selected": [
+                0,
+                1,
+                2,
+                5,
+                6
+              ],
+              "targets": [
+                3,
+                4
+              ]
+            },
+            "points_of_the_sharing_in_use": 4,
+            "refused": false,
+            "reshare": 4,
+            "reveals": 6,
+            "round": 5,
+            "seen": {
+              "fixable": [],
+              "hidden": [
+                3,
+                4,
+                4,
+                4,
+                4,
+                5,
+                5
+              ],
+              "listed_by_commonware": [],
+              "marked": [],
+              "reveals": {
+                "0": [
+                  3,
+                  4
+                ],
+                "1": [
+                  0,
+                  2
+                ],
+                "2": [
+                  0,
+                  1
+                ],
+                "3": [],
+                "4": [],
+                "5": [],
+                "6": []
+              },
+              "selected": [
+                0,
+                1,
+                2,
+                5,
+                6
+              ]
+            },
+            "worked_out": [
+              3,
+              4
+            ],
+            "worked_out_not_listed": [
+              3,
+              4
+            ],
+            "worked_out_unmarked": [
+              3,
+              4
+            ]
+          },
+          {
+            "fixed_by_adversary": [
+              3,
+              4
+            ],
+            "key_learned": false,
+            "kind": "reshare",
+            "known_honest_after": [
+              1,
+              2
+            ],
+            "known_honest_before": [
+              3,
+              4
+            ],
+            "planned": {
+              "fixing": [
+                3,
+                4
+              ],
+              "late_acks": [
+                [
+                  0,
+                  1
+                ],
+                [
+                  0,
+                  2
+                ],
+                [
+                  3,
+                  0
+                ],
+                [
+                  3,
+                  4
+                ],
+                [
+                  4,
+                  0
+                ],
+                [
+                  4,
+                  3
+                ]
+              ],
+              "late_logs": [
+                1,
+                2
+              ],
+              "revealing": [
+                0
+              ],
+              "selected": [
+                0,
+                3,
+                4,
+                5,
+                6
+              ],
+              "targets": [
+                1,
+                2
+              ]
+            },
+            "points_of_the_sharing_in_use": 4,
+            "refused": false,
+            "reshare": 5,
+            "reveals": 6,
+            "round": 6,
+            "seen": {
+              "fixable": [],
+              "hidden": [
+                3,
+                4,
+                4,
+                4,
+                4,
+                5,
+                5
+              ],
+              "listed_by_commonware": [],
+              "marked": [],
+              "reveals": {
+                "0": [
+                  1,
+                  2
+                ],
+                "1": [],
+                "2": [],
+                "3": [
+                  0,
+                  4
+                ],
+                "4": [
+                  0,
+                  3
+                ],
+                "5": [],
+                "6": []
+              },
+              "selected": [
+                0,
+                3,
+                4,
+                5,
+                6
+              ]
+            },
+            "worked_out": [
+              1,
+              2
+            ],
+            "worked_out_not_listed": [
+              1,
+              2
+            ],
+            "worked_out_unmarked": [
+              1,
+              2
+            ]
+          },
+          {
+            "fixed_by_adversary": [
+              1,
+              2
+            ],
+            "key_learned": false,
+            "kind": "reshare",
+            "known_honest_after": [
+              3,
+              4
+            ],
+            "known_honest_before": [
+              1,
+              2
+            ],
+            "planned": {
+              "fixing": [
+                1,
+                2
+              ],
+              "late_acks": [
+                [
+                  0,
+                  3
+                ],
+                [
+                  0,
+                  4
+                ],
+                [
+                  1,
+                  0
+                ],
+                [
+                  1,
+                  2
+                ],
+                [
+                  2,
+                  0
+                ],
+                [
+                  2,
+                  1
+                ]
+              ],
+              "late_logs": [
+                3,
+                4
+              ],
+              "revealing": [
+                0
+              ],
+              "selected": [
+                0,
+                1,
+                2,
+                5,
+                6
+              ],
+              "targets": [
+                3,
+                4
+              ]
+            },
+            "points_of_the_sharing_in_use": 4,
+            "refused": false,
+            "reshare": 6,
+            "reveals": 6,
+            "round": 7,
+            "seen": {
+              "fixable": [],
+              "hidden": [
+                3,
+                4,
+                4,
+                4,
+                4,
+                5,
+                5
+              ],
+              "listed_by_commonware": [],
+              "marked": [],
+              "reveals": {
+                "0": [
+                  3,
+                  4
+                ],
+                "1": [
+                  0,
+                  2
+                ],
+                "2": [
+                  0,
+                  1
+                ],
+                "3": [],
+                "4": [],
+                "5": [],
+                "6": []
+              },
+              "selected": [
+                0,
+                1,
+                2,
+                5,
+                6
+              ]
+            },
+            "worked_out": [
+              3,
+              4
+            ],
+            "worked_out_not_listed": [
+              3,
+              4
+            ],
+            "worked_out_unmarked": [
+              3,
+              4
+            ]
+          }
+        ],
+        "seed": 87,
+        "summary": {
+          "first_reshare_with_an_honest_share_worked_out": 2,
+          "first_reshare_with_the_key": null,
+          "fresh_key_generations": 0,
+          "honest_shares_worked_out_in_use": 10,
+          "honest_shares_worked_out_of_refused_rounds": 2,
+          "key_from_a_refused_round": false,
+          "key_learned": false,
+          "leaked": 0,
+          "of_which_not_listed_by_commonware": 10,
+          "of_which_not_marked": 10,
+          "refused_rounds": [
+            2
+          ],
+          "reshares": 6,
+          "reshares_run": 6
+        }
+      }
+    ],
+    "synchrony": {
+      "phase_5_history": {
+        "history": "4:1:71/5:2:72/7:3:73",
+        "marked": 0,
+        "refusals": 0,
+        "reveals": 0,
+        "rounds": [
+          {
+            "marked": [],
+            "n": 4,
+            "refused": false,
+            "reveals": 0,
+            "round": 1
+          },
+          {
+            "marked": [],
+            "n": 5,
+            "refused": false,
+            "reveals": 0,
+            "round": 2
+          },
+          {
+            "marked": [],
+            "n": 7,
+            "refused": false,
+            "reveals": 0,
+            "round": 3
+          }
+        ],
+        "same_as_replay": true
+      },
+      "resharing_to_itself": [
+        {
+          "marked": 0,
+          "n": 4,
+          "refusals": 0,
+          "reshares": 6,
+          "reveals": 0,
+          "rounds": [
+            {
+              "marked": [],
+              "refused": false,
+              "reveals": 0,
+              "round": 2
+            },
+            {
+              "marked": [],
+              "refused": false,
+              "reveals": 0,
+              "round": 3
+            },
+            {
+              "marked": [],
+              "refused": false,
+              "reveals": 0,
+              "round": 4
+            },
+            {
+              "marked": [],
+              "refused": false,
+              "reveals": 0,
+              "round": 5
+            },
+            {
+              "marked": [],
+              "refused": false,
+              "reveals": 0,
+              "round": 6
+            },
+            {
+              "marked": [],
+              "refused": false,
+              "reveals": 0,
+              "round": 7
+            }
+          ],
+          "seed": 71
+        },
+        {
+          "marked": 0,
+          "n": 5,
+          "refusals": 0,
+          "reshares": 6,
+          "reveals": 0,
+          "rounds": [
+            {
+              "marked": [],
+              "refused": false,
+              "reveals": 0,
+              "round": 2
+            },
+            {
+              "marked": [],
+              "refused": false,
+              "reveals": 0,
+              "round": 3
+            },
+            {
+              "marked": [],
+              "refused": false,
+              "reveals": 0,
+              "round": 4
+            },
+            {
+              "marked": [],
+              "refused": false,
+              "reveals": 0,
+              "round": 5
+            },
+            {
+              "marked": [],
+              "refused": false,
+              "reveals": 0,
+              "round": 6
+            },
+            {
+              "marked": [],
+              "refused": false,
+              "reveals": 0,
+              "round": 7
+            }
+          ],
+          "seed": 72
+        },
+        {
+          "marked": 0,
+          "n": 7,
+          "refusals": 0,
+          "reshares": 6,
+          "reveals": 0,
+          "rounds": [
+            {
+              "marked": [],
+              "refused": false,
+              "reveals": 0,
+              "round": 2
+            },
+            {
+              "marked": [],
+              "refused": false,
+              "reveals": 0,
+              "round": 3
+            },
+            {
+              "marked": [],
+              "refused": false,
+              "reveals": 0,
+              "round": 4
+            },
+            {
+              "marked": [],
+              "refused": false,
+              "reveals": 0,
+              "round": 5
+            },
+            {
+              "marked": [],
+              "refused": false,
+              "reveals": 0,
+              "round": 6
+            },
+            {
+              "marked": [],
+              "refused": false,
+              "reveals": 0,
+              "round": 7
+            }
+          ],
+          "seed": 73
+        }
+      ]
+    },
+    "would_show_it_wrong": [
+      {
+        "in_the_leak_runs": true,
+        "item": "with the count on, the harness works out a share that the count had not marked, or learns the key",
+        "met": false,
+        "note": "decisions/0032, item 2, states before any run that the count does not see a share leaked some other way; the leak runs are reported beside the item, not in place of it",
+        "runs": "reveals only, count on, committees of 4 and 7"
+      },
+      {
+        "item": "with every acknowledgement in time, the daemon refuses a reshare",
+        "met": false,
+        "runs": "the Phase 5 history and committees of 4, 5 and 7 resharing to themselves, count on"
+      },
+      {
+        "item": "with the count off, the harness cannot work out the share that section 3 says it can",
+        "met": false,
+        "runs": "reveals only, count off, committees of 4 and 7: an honest share in the first reshare, and later shares that Output::revealed does not list"
+      }
+    ]
+  }
+}
