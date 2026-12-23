@@ -87,8 +87,9 @@ are not on the branch `plan` are the files on `main` and its phase branches.
   blindness is computational, and its answers are not publicly checkable.
 
 - **Phase 8:** proposed on 2026-12-23, after a check of public study notes
-  against this repository (`log/2026-12-23.md`). It waits for the owner's
-  approval, and nothing of it is built.
+  against this repository (`log/2026-12-23.md`), and approved by the owner
+  the same day, both parts (`decisions/0030`). The choices left to records
+  are in `decisions/0031` and `0032`, written before any run.
 
 The phases below are unchanged: what each delivers, when it is done and what
 would show it wrong are as first written. Phase 7 was written on 2026-12-16,

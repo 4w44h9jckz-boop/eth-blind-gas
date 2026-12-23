@@ -35,3 +35,6 @@ to add a dated note that points to the record that supersedes it.
 | [0027](0027-phase-7-a-sibling-payer.md) | The `0x05` payer as a sibling of `TicketPaymaster`, deployed by a stand-in; the ticket spent on anvil fetched by R2, later by R4 (note); the check's gas gap to leanSPHINCS recorded |
 | [0028](0028-phase-7-r4-by-a-driver-beside-pool.md) | R4 run end to end by a C++ driver derived from Pool's code; its own random oracle in place of Pool's, which reads past Blake2b's output; bytes counted on a socket, every row checked; both key choices measured |
 | [0029](0029-phase-7-one-prf-key-for-all-trees.md) | One PRF key for all trees in R4, the owner's choice: the bound needs only the total; one preprocessing a buyer instead of $k$ |
+| [0030](0030-phase-8-approved.md) | Phase 8 approved, both parts: R4 with Sylvanite, and the reveals counted |
+| [0031](0031-phase-8-sylvanite-beside-the-workspace.md) | Sylvanite run by a driver beside the workspace; no key reference registered; the alterations and the view test |
+| [0032](0032-phase-8-the-reveal-count-and-the-refusal.md) | The reveal count, a round refused before anyone finalizes, and the harness's runs |
