@@ -86,9 +86,14 @@ are not on the branch `plan` are the files on `main` and its phase branches.
   (`docs/spec/10-hash-ticket.md`, section 5). `0x05` is not listable: its
   blindness is computational, and its answers are not publicly checkable.
 
+- **Phase 8:** proposed on 2026-12-23, after a check of public study notes
+  against this repository (`log/2026-12-23.md`). It waits for the owner's
+  approval, and nothing of it is built.
+
 The phases below are unchanged: what each delivers, when it is done and what
 would show it wrong are as first written. Phase 7 was written on 2026-12-16,
-before any of its work.
+before any of its work. Phase 8 was written on 2026-12-23, before any of its
+work.
 
 ## Where the pieces come from
 
@@ -388,6 +393,129 @@ cheapest in this repository's setting.
     $q$ purchases, makes $q + 1$ tickets that verify more often than the
     spec's bound allows;
   - $m$, a spent rule or the pot has to change for `0x05`.
+
+## Phase 8: R4 with a verifiable oblivious PRF, and the reveals counted
+
+Two parts, independent of each other, both drawn from the notes of
+`anthropics/crypto-notes` at commit `a9d52cd` (`docs/sources.md` on the
+working branch). Either can be approved without the other.
+
+### Part A: R4 with Sylvanite
+
+Phase 7's R4 masks a public table of leaves under Pool's PRF, and the buyer
+unmasks its $k$ leaves by oblivious evaluations. Pool is proved against a
+semi-honest issuer only, and its requests are hidden by transfers that rest
+on module-LWE (`docs/spec/10-hash-ticket.md`, sections 5 and 7). Sylvanite,
+note 000005 there, is a verifiable oblivious PRF in Rust (MIT or CC0). Its
+README says that privacy against a malicious server, once the client has
+validated the server's key, is statistical in the random oracle model and
+depends on no hardness assumption; that security against malicious clients
+rests on module-LWE and on a power-residue PRF that has seen relatively
+little cryptanalysis; and that it has no threshold mode. Its hidden check
+slots let a wrong answer through with probability $2^{-39}$ an attempt, and
+$2^{-42}$ in its batch suite B192, which takes 31 inputs a request
+(`writeup/USE.md` there). With it, R4 by table would be blind against a
+malicious issuer, and the open question of condition 2 in
+`docs/spec/02-schemes.md` becomes whether a bound in hash queries meets it.
+
+- **The mechanism.** As in Phase 7, with Sylvanite in Pool's place:
+  - the issuer generates one Sylvanite key for all trees, as
+    `decisions/0029` chose for Pool, computes each leaf's mask from the
+    PRF's output on an input that names the tree and the leaf, and publishes
+    the masked table;
+  - the buyer validates the issuer's key once, fetches the table or the
+    entries it needs, and gets its $k$ outputs by oblivious evaluation;
+  - the buyer checks each unmasked leaf against the published leaf hashes,
+    as it does under Pool.
+- **Delivers:**
+  - R4 with Sylvanite in `crates/ticket-hash`, beside R4 with Pool;
+  - B192 at three new parameter sets with $k = 31$, one request a ticket:
+    for $q \in \{2^8, 2^{10}, 2^{12}\}$, the least $a$ with
+    $31 (a - \log_2 q) \ge 128$, which is $a = 13, 15, 17$;
+  - Sylvanite's single suite V192, $k$ requests a ticket, at Phase 7's six
+    sets;
+  - a record at the start on how Sylvanite is built here: a git dependency
+    pinned at `a9d52cd`, if its crates build with this repository's
+    toolchain, or else a driver beside it, as `ext/r4/` is for Pool
+    (`decisions/0028`);
+  - a record at the start on how the buyer gets Sylvanite's 57-byte key
+    reference from an authenticated source. If that changes the 42 bytes of
+    `pk`, the record and the spec say so;
+  - `results/phase-8/`, and `docs/spec/10-hash-ticket.md` brought up to
+    date.
+- **Kept as they are:** $m$, $\chi$, $\kappa$, $\rho$, both spent rules, the
+  pot, both routes and the $k = 16$ and $k = 32$ sets. The $k = 31$ sets are
+  parameter sets of `0x05`, not a new scheme.
+- **Single issuer**, as in Phase 7: Sylvanite has no threshold mode.
+- **Done when:**
+  - each suite has recorded, at each of its sets, as Phase 7 recorded for
+    R1 to R4: the bytes up and down per ticket and per key, the key and its
+    proof counted once a buyer; issuer time, the table's build included, and
+    wallet time, the key's validation included; the number of rounds; and
+    which parts are post-quantum;
+  - the check's gas and calldata at the $k = 31$ sets are recorded in the
+    4337 paymaster on anvil, beside Phase 7's;
+  - one ticket fetched by R4 with B192 is spent through the 4337 paymaster
+    on anvil;
+  - the issuer's view of a session is recorded for many sessions under two
+    fixed messages, and a distinguisher's advantage is measured, as Phase 7
+    did;
+  - answers altered by the issuer are put to the buyer in 10,000 trials at
+    each suite, and the number accepted is recorded;
+  - condition 2 is restated for R4 by table with Sylvanite, and whether a
+    bound in hash queries meets it is put to the owner.
+- **Would show it wrong:**
+  - R4 with B192 at $k = 31$ moves no fewer bytes per ticket than R4 with
+    Pool at $k = 32$ and the same $q$, as Phase 7 measured it at `350c63a`;
+  - the issuer's view depends on the message or on the leaves chosen;
+  - the buyer accepts any altered answer in the 10,000 trials at either
+    suite;
+  - at any $k = 31$ set, the check exceeds ERC-7562's
+    `MAX_VERIFICATION_GAS` of 500,000;
+  - $m$, a spent rule or the pot has to change.
+
+### Part B: the reveals counted
+
+Section 3 of `docs/spec/08-threats.md` on the working branch argues that
+$f$ Byzantine issuers can work out honest issuers' shares across reshares,
+when honest issuers' acknowledgements arrive late. A dealer reveals in its
+public log the dealings of players that did not acknowledge in time, and a
+share known in one round fixes, with $f$ more reveals, the polynomial its
+holder deals from in the next. Commonware's `Output::revealed` lists a
+player only when $f + 1$ selected dealers revealed its dealing, so it can
+miss a share known this way, and the issuers do not read it. Nothing has
+tried the attack.
+
+- **Delivers:**
+  - a harness in `crates/ticket-issuer` that plays $f$ Byzantine members of
+    a committee, delays chosen honest members' acknowledgements, reads every
+    public log and its own members' state, and works out every share and
+    key that these fix, round after round;
+  - in the issuer daemon, after each round, a count from the public logs of
+    the shares that could be known: every revealed dealing per player, the
+    $f$ dealings an unknown set of Byzantine dealers could have sent, and
+    the dealings of any holder whose previous share could be known;
+  - a rule, fixed in a record at the start and before any run, under which
+    the committee refuses to reshare a key once the count could let $f$
+    Byzantine members reach the key's threshold, and a fresh key generation
+    under a new key is needed instead;
+  - `docs/spec/08-threats.md` and `docs/spec/03-issuance.md` brought up to
+    date with what the harness found and what the daemon does.
+- **Done when:**
+  - at committees of 4 and 7, with the count off and acknowledgements
+    delayed as section 3 describes, the number of reshares the harness needs
+    to learn an honest share and to learn the key is recorded;
+  - the same runs with the count on are recorded, with the round at which
+    the daemon refused;
+  - Phase 5's three committees, 4, 5 and 7 members, are run again with
+    every acknowledgement in time and the count on, and their refusals, if
+    any, are recorded.
+- **Would show it wrong:**
+  - with the count on, the harness works out a share that the count had not
+    marked, or learns the key;
+  - with every acknowledgement in time, the daemon refuses a reshare;
+  - with the count off, the harness cannot work out the share that section
+    3 says it can: the threat is then overstated, and the row is corrected.
 
 ## Not scheduled
 
