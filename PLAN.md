@@ -89,7 +89,36 @@ are not on the branch `plan` are the files on `main` and its phase branches.
 - **Phase 8:** proposed on 2026-12-23, after a check of public study notes
   against this repository (`log/2026-12-23.md`), and approved by the owner
   the same day, both parts (`decisions/0030`). The choices left to records
-  are in `decisions/0031` and `0032`, written before any run.
+  are in `decisions/0031` and `0032`, written before any run. Built and
+  measured the same day on the working branch (`results/phase-8/` there,
+  and its specification at version 7; `decisions/0033`).
+  - **Part A**, at `222a64e`: R4 ran with Sylvanite in Pool's place, B192
+    at three new sets with $k = 31$ and V192 at Phase 7's six. None of its
+    "would show it wrong" happened. B192 moves 186 kB a ticket, against
+    Pool's 379 kB at $k = 32$. The issuer's view of 5,000 sessions a
+    message was not told apart (0.12 after Bonferroni's correction), while
+    a control that leaks an index was. None of 10,000 altered answers was
+    accepted at either suite. The $k = 31$ checks take 119,130 to 151,426
+    gas, within 500,000. $m$, the spent rules and the pot did not change,
+    and a B192 ticket was spent on anvil. V192 moves 1.0 to 2.0 MB a
+    ticket, five times Pool's, and Sylvanite's table costs the issuer 12 to
+    2,076 s once a key, against Pool's 0.67 to 87 s. Whether R4 by table
+    with Sylvanite, statistically blind under a bound counted in hash
+    queries, meets condition 2 is put to the owner.
+  - **Part B**, at `f023f74`: every round counts the shares its public
+    logs could expose, before any member finalizes, and is refused if any
+    is marked. With the count off, the harness worked out $f$ honest
+    shares every reshare, which `Output::revealed` listed only in the
+    first; the key did not fall from reveals alone, and one leaked share
+    gave it in the first reshare. With the count on, every attacked reshare
+    was refused and no share in use was worked out. With every
+    acknowledgement in time, no round was refused. None of Part B's "would
+    show it wrong" is met in the runs with reveals alone. In the runs with
+    one leak and the count on, the harness worked out shares the count had
+    not marked, which the first test counts as written; the record said
+    before any run that the count cannot see a leak, and the key did not
+    fall. One silent member makes a round refused, as the record also
+    said; a run added afterwards shows it (`decisions/0033`).
 
 The phases below are unchanged: what each delivers, when it is done and what
 would show it wrong are as first written. Phase 7 was written on 2026-12-16,

@@ -38,3 +38,4 @@ to add a dated note that points to the record that supersedes it.
 | [0030](0030-phase-8-approved.md) | Phase 8 approved, both parts: R4 with Sylvanite, and the reveals counted |
 | [0031](0031-phase-8-sylvanite-beside-the-workspace.md) | Sylvanite run by a driver beside the workspace; no key reference registered; the alterations and the view test |
 | [0032](0032-phase-8-the-reveal-count-and-the-refusal.md) | The reveal count, a round refused before anyone finalizes, and the harness's runs |
+| [0033](0033-phase-8-a-run-added-after-the-runs.md) | A silent-member run added after Phase 8's runs, to show the refusal's cost; the true rate of the altered-answer controls; the count in the daemon's replay |
