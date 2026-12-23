@@ -146,3 +146,10 @@ Papers:
   lattice threshold oblivious PRF, read at abstract level.
 - Kondi and Kumar, ePrint 2026/2194. Limits on distributed key generation
   and signing for hash-based schemes.
+
+## Added on 2026-12-23
+
+| Source | Read | Used for |
+| --- | --- | --- |
+| [commonware-cryptography](https://crates.io/crates/commonware-cryptography) 2026.10.0 and 2026.11.0, `src/bls12381/dkg/feldman_desmedt.rs` | from crates.io; built from `commonwarexyz/monorepo` at `92a2f68` and `2a4fd93` | the section "Share Reveals", new in 2026.11.0: the revealed-shares row of `docs/spec/08-threats.md` |
+| [anthropics/crypto-notes](https://github.com/anthropics/crypto-notes), note 000005 (Sylvanite, a two-message post-quantum oblivious PRF) | `main` at `a9d52cd`, MIT or CC0 | `docs/spec/10-hash-ticket.md`, section 7: an oblivious PRF whose requests hide the input with no hardness assumption, claims C8 and C12 of its `SOUNDNESS.md`. Not built or measured here |

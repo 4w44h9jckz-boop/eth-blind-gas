@@ -288,8 +288,11 @@ buyer who reports failures in public bounds the leak further; nothing here
 enforces that.
 
 **Post-quantum status.** The oblivious transfer (module-LWE), SimplePIR and
-YPIR (LWE, RLWE), Pool (LWR, with base transfers from Kyber), the masks and
-the check (keccak256) are all post-quantum. The binding of a ticket to its
+YPIR (LWE, RLWE), Pool, the masks and the check (keccak256) are all
+post-quantum. Pool rests on two things: its transfers, over Kyber base
+transfers (module-LWE) extended with a hash, hide the buyer's input, since
+each row of a request is masked by the transfer messages the issuer did not
+receive (`ext/r4/r4.cpp`); LWR keeps the issuer's key from the buyer. The binding of a ticket to its
 operation is not: $\kappa$ signs with ECDSA over secp256k1 as in `0x01`,
 and a quantum adversary that sees a pending operation could take its
 $\kappa$ and bind the ticket to its own. A post-quantum binding would make
@@ -388,15 +391,26 @@ own `VERIFY` frame.
    against its leaf hash). Selective failure leaks a bounded amount against
    R1 to R3 (section 5).
 2. **Perfectly or statistically blind: not met.** Blindness rests on
-   module-LWE and LWE. These are post-quantum assumptions, but a later
-   algorithm against them would link past purchases, which is what this
-   condition is there to prevent. R1 could meet it with an oblivious
-   transfer whose receiver is statistically hidden, such as the dual-mode
-   transfer of Peikert, Vaikuntanathan and Waters (CRYPTO 2008) in its
-   decryption mode, which needs a common reference string. R2 to R4 cannot:
-   a single-server PIR that hides the query statistically must send the
-   whole table (Chor, Goldreich, Kushilevitz and Sudan, Journal of the ACM
-   45(6), 1998).
+   module-LWE (the transfers of R1 and R2, and Pool's base transfers in R4)
+   and on LWE and RLWE (the PIRs of R2, R3 and R4 by PIR). These are
+   post-quantum assumptions, but a later algorithm against them would link
+   past purchases, which is what this condition is there to prevent. R1
+   could meet it with an oblivious transfer whose receiver is statistically
+   hidden, such as the dual-mode transfer of Peikert, Vaikuntanathan and
+   Waters (CRYPTO 2008) in its decryption mode, which needs a common
+   reference string. R2, R3 and R4 by PIR cannot: a single-server PIR that
+   hides the query statistically must send the whole table (Chor, Goldreich,
+   Kushilevitz and Sudan, Journal of the ACM 45(6), 1998). That bound does
+   not reach R4 by table, which sends the whole table anyway, since it is
+   public: its blindness is the oblivious PRF's alone. Pool's is
+   computational, so R4 by table could meet the condition only with an
+   oblivious PRF whose requests hide the input statistically. Sylvanite
+   claims such requests with no hardness assumption, under a key the buyer
+   has validated, with SHAKE256 as a random oracle to classical or quantum
+   queries (note 000005 of `anthropics/crypto-notes` at commit `a9d52cd`,
+   claims C8 and C12 of its `SOUNDNESS.md`, read 2026-12-23). It is not
+   built or measured here, and whether blindness bounded by a count of
+   hash queries meets this condition is open.
 3. **Publicly checkable answers: not met.** Only the buyer can open an
    answer, so issuance is off chain (`03-issuance.md`, section 5): no refund
    for a request left unanswered and no burn of the bond for a wrong answer.

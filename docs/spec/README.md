@@ -29,6 +29,16 @@ Changes from version 5 to version 6:
 - from Phase 6, one open item: the frames payer's terms under EIP-8298's
   scan for `SETCODEFROM` (`05-route-frames.md`, section 7).
 
+Corrections within version 6, 2026-12-23:
+- a threat and a known limit: revealed dealings that carry across reshares,
+  which need some honest issuers' acknowledgements to arrive late, or a
+  share leaked some other way (`08-threats.md`);
+- why R4 by table is not statistically blind: the bound on single-server
+  PIR does not reach it, and its blindness is the oblivious PRF's alone
+  (`10-hash-ticket.md`, section 7);
+- what Pool rests on: its transfers hide the buyer's input, and LWR keeps
+  the issuer's key (`10-hash-ticket.md`, section 5).
+
 Changes from version 4 to version 5:
 - the committee's daemon, which answers in order and in batches
   (`03-issuance.md`, section 3.1);
