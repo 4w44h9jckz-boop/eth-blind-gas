@@ -39,6 +39,18 @@ Corrections within version 6, 2026-12-23:
 - what Pool rests on: its transfers hide the buyer's input, and LWR keeps
   the issuer's key (`10-hash-ticket.md`, section 5).
 
+Additions within version 6, 2026-12-23, from notes of
+`anthropics/crypto-notes` at commit `a9d52cd` (`docs/sources.md`):
+- what the committee's unforgeability rests on, and what no proof covers
+  yet (`08-threats.md`, section 3);
+- an erasure trigger for an old committee, in the form that fits a blind
+  key (`03-issuance.md`, section 3.3);
+- keccak256 as a random oracle to quantum queries (`10-hash-ticket.md`,
+  section 4), and the exact assumption behind R4's PRF (section 5);
+- a direction for `0x04` (`02-schemes.md`, section 4.3);
+- committees for the generic post-quantum route, and Sylvanite, in the
+  survey (`docs/notes/pq-blind-signatures.md`, sections 3.5 and 9).
+
 Changes from version 4 to version 5:
 - the committee's daemon, which answers in order and in batches
   (`03-issuance.md`, section 3.1);

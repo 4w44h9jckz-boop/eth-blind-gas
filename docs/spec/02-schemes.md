@@ -197,6 +197,15 @@ in Phase 1.
 - **`0x04`, a zero-knowledge ticket.** A proof of membership in a set of
   purchases, with a nullifier, instead of a signature. It is the post-quantum
   successor, once a proof system's verification fits a validation budget.
+  Note 000012 of `anthropics/crypto-notes` (at commit `a9d52cd`, read
+  2026-12-23) builds post-quantum shielded ledgers of this shape from hashes
+  and lattices: a final hash-based proof of 60 kB, or 120 bytes a payment
+  when 500 payments share one; it also finds that a wallet can leak a
+  secret by refusing to pay. One such proof per ticket would cost far more
+  calldata than a validation budget allows (`docs/notes/pq-blind-signatures.md`,
+  section 11.2), so the direction is one proof shared by a bundle. ERC-4337
+  shares only accounts' signatures, through an aggregator, so a shared
+  ticket proof would need a route of its own.
 
 ### 4.4 `0x05`: a ticket checked by hashing alone
 

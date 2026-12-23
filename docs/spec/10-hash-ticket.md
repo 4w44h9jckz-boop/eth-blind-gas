@@ -102,6 +102,13 @@ $k (a - \log_2 q)$ is the security in bits against a classical search. A
 quantum search over messages finds a landing in about the square root of
 as many queries, as for any hash-based signature; FIPS 205's first category
 takes the same view, comparing with a search for an AES-128 key.
+Modelling keccak256 as a random oracle to quantum queries rests on the
+sponge: over an ideal permutation, a sponge of capacity 512, as keccak256
+and SHA3-256 are, cannot be told from a random oracle with advantage 1/2 in
+fewer than about $2^{167}$ calls (note 000094 of `anthropics/crypto-notes`,
+at commit `a9d52cd`, read 2026-12-23). The bound above makes no
+computational assumption, so it carries over without the loss that note
+describes for proofs that do. It is not a claim about Keccak-f itself.
 
 For 128 bits, each budget $q$ and $k \in \{16, 32\}$ take the least $a$
 with $k (a - \log_2 q) \ge 128$:
@@ -292,7 +299,17 @@ YPIR (LWE, RLWE), Pool, the masks and the check (keccak256) are all
 post-quantum. Pool rests on two things: its transfers, over Kyber base
 transfers (module-LWE) extended with a hash, hide the buyer's input, since
 each row of a request is masked by the transfer messages the issuer did not
-receive (`ext/r4/r4.cpp`); LWR keeps the issuer's key from the buyer. The binding of a ticket to its
+receive (`ext/r4/r4.cpp`); LWR keeps the issuer's key from the buyer.
+As the driver computes it, a row is the top 8 bits of
+$\langle a, s \rangle \bmod 2^{12}$, with $a$ from a random oracle and $s$
+the key, a vector of 482 bits, so the rows under one key are samples of
+$\mathrm{LWR}(482, m, 2^{12}, 2^8)$, rounding down, with a binary secret,
+where $m$ counts the rows evaluated. Note 000062 of `anthropics/crypto-notes`
+(at commit `a9d52cd`, Theorem 3.4, read 2026-12-23) reduces
+$\mathrm{LWE}(481, m, 2^{12}, \xi)$, with $\xi$ uniform on $[-15, 0]$, to
+$\mathrm{LWR}(482, m, 2^{12}, 2^8)$ with a uniform secret, for every $m$, at
+a loss of $2^{-481}$. No reduction there covers a binary secret, and its
+cost is not estimated here. The binding of a ticket to its
 operation is not: $\kappa$ signs with ECDSA over secp256k1 as in `0x01`,
 and a quantum adversary that sees a pending operation could take its
 $\kappa$ and bind the ticket to its own. A post-quantum binding would make

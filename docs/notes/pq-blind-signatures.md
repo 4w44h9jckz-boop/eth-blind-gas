@@ -25,6 +25,9 @@ threshold blind BLS (Boldyreva, PKC 2003), which is not post-quantum (PQ).
   were restored from context; where that is uncertain it is said.
 - EIPs were read from `ethereum/EIPs` at commit
   `141441ed76dd195ed3cdf05a6897ddd6410df05f` (branch `master`), on 2026-12-16.
+- Entries marked "added 2026-12-23" come from notes of
+  `anthropics/crypto-notes` at commit `a9d52cd`, read on that date. Their
+  figures are the notes' own; none was measured here.
 - Implementations: repository URL, the HEAD commit seen with `git ls-remote`
   on 2026-12-15 or 2026-12-16, and the licence file as found. Code was read
   where stated, never run.
@@ -359,6 +362,32 @@ and no proof.
   issuer's signature on the commitment is a threshold signature with the
   standard verification equation, because the committee signs only the
   commitment. Section 8 applies this to hash-based signatures.
+- **Committees for the generic route**, added 2026-12-23 from notes of
+  `anthropics/crypto-notes` at commit `a9d52cd` (Section 0). Each would sign
+  the buyer's commitment, and the ticket would prove knowledge of that
+  signature; neither the notes nor this survey estimates that proof.
+  - Threshold ML-DSA under the unmodified FIPS 204 verifier (note 000001:
+    specifications, proofs, Rust and benchmarks for many designs). At
+    ML-DSA-65, assuming its lattice problems, the busiest party sends 4.1 to
+    5.9 kB per signature at 3 of 4 with one corrupt (Ogive, 3.2 to 5 rounds
+    after the message), and 9.8 to 13.7 kB at 5 of 7 with two corrupt
+    (Pingo, five rounds) (`ideas/across/small-groups.md`, Table 1).
+  - Partial responses are masked and honest attempts fail, so evidence
+    against a wrong member has to be built into the design (note 000001,
+    README), where a BLS partial is checked on its own. In Nilas, a design
+    with short-lived keys, the coordinator identifies the sender of a
+    malformed reply, a false opening or a long response.
+  - Potluck, threshold FAEST' (note 000006). FAEST' hashes the message into
+    the third challenge, so its verifier differs from FAEST v3's. Before the
+    message, an honest-majority MPC among at least $2t - 1$ parties makes a
+    presignature: 13 MB and 200 one-way rounds per party at 2 of 3
+    (EM-128f). Signing then takes two round trips and 1.8 kB. A presignature
+    serves one message, so each purchase would need one.
+  - Threshold MQOM (note 000008): the same protocol under MQOM's unmodified
+    verifier. A presignature costs 137 one-way rounds and 10.5 MB per party
+    at 2 of 3 (fast set), for a signature of 3,316 bytes.
+  - All three need an honest majority, where threshold BLS with a quorum of
+    $t = n - \lfloor (n-1)/3 \rfloor$ resists $t - 1$ colluders.
 
 ### 3.6 Non-interactive blind signatures (NIBS)
 
@@ -714,6 +743,26 @@ Version 2026-11-11.
 
   T-LeOPaRd is noted because a threshold OPRF is the missing piece for a
   direct blind PRAWNS (Section 8.1).
+- **Sylvanite** (note 000005 of `anthropics/crypto-notes` at commit
+  `a9d52cd`, added 2026-12-23: a paper, a Rust library and Lean proofs)
+  - A two-message OPRF with the interface of RFC 9497. The PRF is the
+    power-residue symbol $\chi(k + x)$ for a 662-bit prime, evaluated under
+    a Module-LWE encryption of $k$, with proofs from hashing alone on both
+    sides.
+  - Privacy against a server whose key the client has validated is
+    statistical, with SHAKE256 as a random oracle to classical or quantum
+    queries (claims C8 and C12 of its `SOUNDNESS.md`). Against clients it
+    rests on Module-LWE and on the power-residue PRF, which has seen little
+    cryptanalysis.
+  - V192: 62.5 kB per evaluation and a 415 kB key, 30.1 ms for the client
+    and 4.01 ms for the server on one Zen 4 core. B192: 31 inputs in 186 kB,
+    with a 713 kB key (README, "Parameters and performance"; sizes are
+    means).
+  - The server sends no proof. The client hides 39 check slots in its
+    request, so a wrong answer passes with probability $2^{-39}$ per
+    attempt, and only the client is convinced. There is no threshold mode.
+  - `docs/spec/10-hash-ticket.md`, section 7, says what it would change for
+    R4.
 
 ## 10. Impossibility results, lower bounds and concurrent attacks
 

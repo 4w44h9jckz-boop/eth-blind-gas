@@ -202,6 +202,26 @@ each route (`results/phase-5/committee.json`). Nothing on chain tells its
 answers from the current committee's. An old quorum that kept its shares is
 one more set of $t$ colluding issuers, bounded as `08-threats.md` says.
 
+Erasure can at least be tied to a signal. Note 000001 of
+`anthropics/crypto-notes` (at commit `a9d52cd`,
+`ideas/across/old-shares.md`, "The erasure rule", read 2026-12-23) gives
+one. Each new member checks its share, stores it durably and only then
+sends the others an echo that names the sharing; a report on the new
+committee, carrying an order number higher than any assigned before for the
+key, is signed; and an old member that sees the signed report destroys, in
+one step, everything it holds for lower-numbered committees. The note's
+first form has the new committee sign the report under the group key, in a
+message domain that no application can get approved. That form does not
+fit a blind key: every purchase is an evaluation $x \cdot B$ at a point the
+buyer chooses, so a buyer can obtain the group key's signature on any
+report it writes, and with it make members erase before the new shares are
+safe. The note's second form fits: each new member signs its echo with its
+own key, as each dealer already signs its log, and $f + 1$ old members that
+dealt sign as well, with $f = \lfloor (n-1)/3 \rfloor$ for an old committee
+of $n$, all over the key, the committee and its number. Either form gives
+members a trigger, not a guarantee: a member that does not erase still
+signs.
+
 ## 4. What issuance reveals
 
 The purchase is public: who bought, under which key, when and how many. The

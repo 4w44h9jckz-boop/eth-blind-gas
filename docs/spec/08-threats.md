@@ -92,6 +92,20 @@ Phase 5 added two, from the plan, written before its code:
   a fresh key generation, rather than reshare it, once more than $f$ honest
   players' shares may be known. Phase 5 saw no reveal: in every round each player
   acknowledged every dealer (`results/phase-5/reshare.json`).
+- The committee's unforgeability is argued here, not proved. The nearest
+  proof route is note 000010 of `anthropics/crypto-notes` (a framework for
+  threshold protocols with linear openings, at commit `a9d52cd`, read
+  2026-12-23). It places BLS in its evaluation class, one opening
+  $x \cdot H(m)$ from the key alone with no simulation error, and shows a
+  committee that behaves as one signer on the inputs it accepts. It assumes
+  static corruption and shares from a trusted dealer, and proves three ways
+  of opening: Shamir openings with ideal tags, MAC openings and sums. It
+  does not cover a key from a distributed key generation, partial answers
+  checked by a pairing against each member's public share, or one-more
+  unforgeability, which a blind scheme needs; and its adaptive results
+  require that no public image of a single share exist, while each
+  $\mathrm{pk}_i$ is one. Resharing, in its model too, leaves the old
+  members' shares working.
 - A blamed issuer loses nothing on chain yet (`03-issuance.md`, section 6).
 - A read server is not paid on chain in this build (`09-reads.md`,
   section 5).
