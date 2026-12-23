@@ -13,9 +13,11 @@ import {HashHost} from "../test/utils/HashHost.sol";
 /// fetched by a private retrieval (`target/release/ticket-hash issue`,
 /// through FFI) and spent from a fresh EIP-7702 account that holds no ether.
 /// The retrieval is PHASE7_RETRIEVAL: r4 by default, whose oblivious PRF is
-/// run by the driver ext/r4 (ext/setup.sh builds it), or r1 or r2.
-/// contracts/measure7.py then reads the payer's spent record and the
-/// account's credit.
+/// run by the driver ext/r4 (ext/setup.sh builds it), or r1, r2, or r4s
+/// (Phase 8: Sylvanite's PRF, run by ext/r4s). The set is PHASE7_SET,
+/// q8-k32-a12 by default, and the state is written to PHASE7_STATE.
+/// contracts/measure7.py and measure8.py then read the payer's spent record
+/// and the account's credit.
 ///
 /// Every transaction is sent with anvil's first development key. Local chains
 /// only: this repository never broadcasts to a public network.
@@ -45,9 +47,10 @@ contract Phase7 is Script {
     function run() external {
         require(block.chainid == 31337, "local chains only");
         string memory retrieval = vm.envOr("PHASE7_RETRIEVAL", string("r4"));
+        string memory set = vm.envOr("PHASE7_SET", SET);
         bytes32 seed = keccak256("eth-blind-gas: phase 7 anvil key");
         string[] memory a = new string[](3);
-        (a[0], a[1], a[2]) = ("key", SET, vm.toString(seed));
+        (a[0], a[1], a[2]) = ("key", set, vm.toString(seed));
         bytes memory pk = abi.decode(tool(a), (bytes));
 
         vm.startBroadcast(DEV_KEY);
@@ -65,7 +68,7 @@ contract Phase7 is Script {
         bytes32 rho = keccak256("eth-blind-gas: phase 7 rho");
         bytes memory m = pm.message(1, kappa, rho, address(0), 0);
         string[] memory b = new string[](5);
-        (b[0], b[1], b[2], b[3], b[4]) = ("issue", SET, vm.toString(seed), retrieval, vm.toString(m));
+        (b[0], b[1], b[2], b[3], b[4]) = ("issue", set, vm.toString(seed), retrieval, vm.toString(m));
         (bytes memory sigma, uint256 up, uint256 down) = abi.decode(tool(b), (bytes, uint256, uint256));
         bytes memory pay = abi.encodePacked(uint8(1), kappa, rho, sigma);
 
@@ -86,11 +89,11 @@ contract Phase7 is Script {
         vm.serializeBytes32(s, "chi", chi);
         vm.serializeBytes(s, "pk", pk);
         vm.serializeBytes(s, "pay", pay);
-        vm.serializeString(s, "set", SET);
+        vm.serializeString(s, "set", set);
         vm.serializeString(s, "retrieval", retrieval);
         vm.serializeUint(s, "retrieval_up_bytes", up);
         string memory out = vm.serializeUint(s, "retrieval_down_bytes", down);
-        vm.writeJson(out, STATE);
+        vm.writeJson(out, vm.envOr("PHASE7_STATE", STATE));
     }
 
     function _op(address sender, uint256 key, bytes memory pay, uint256 kappaKey)

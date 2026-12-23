@@ -14,22 +14,38 @@
 //!
 //! Every round counts its messages and their encoded sizes, and times each
 //! member's part ([`RoundMetrics`]).
+//!
+//! Before any member finalizes, every round computes the reveal count of
+//! `crate::reveals` from the dealers' public logs, and by default refuses the
+//! round if the count marks any player (`decisions/0032` on the branch
+//! `plan`): every member then keeps its current share. [`round_with`] also
+//! takes a simulated network that delays chosen acknowledgements and logs, and
+//! returns what the round made public and, for the harness, every dealing.
 
-use commonware_codec::{Encode, EncodeSize};
+use crate::reveals::{self, Count};
+use commonware_codec::{Decode, Encode, EncodeSize};
 use commonware_cryptography::{
     Signer,
     bls12381::{
-        dkg::feldman_desmedt::{Dealer, Info, Logs, Output, Player, Reveal},
-        primitives::sharing::Mode,
+        dkg::feldman_desmedt::{
+            Dealer, DealerLogSummary, Info, Logs, Output, Player, Reveal, observe,
+        },
+        primitives::{
+            group::{Scalar, ScalarReadCfg},
+            sharing::Mode,
+        },
     },
     ed25519,
 };
 use commonware_math::algebra::Random;
 use commonware_parallel::Sequential;
-use commonware_utils::{N3f1, TryCollect, ordered::Set};
+use commonware_utils::{Faults, N3f1, TryCollect, ordered::Set};
 use rand_chacha::ChaCha20Rng;
 use rand_core::SeedableRng;
-use std::{collections::BTreeMap, time::Instant};
+use std::{
+    collections::{BTreeMap, BTreeSet},
+    time::Instant,
+};
 use ticket_core::{MinSig, Share, Sharing};
 
 /// The namespace the key generation's transcript is bound to.
@@ -56,6 +72,9 @@ pub struct Committee {
     pub members: Vec<ed25519::PrivateKey>,
     /// Each member's share, in index order: `shares[i].index` is `i`.
     pub shares: Vec<Share>,
+    /// The members whose share the reveal count marks as possibly known: empty
+    /// unless the round was finalized with the count off.
+    pub marked: BTreeSet<u32>,
 }
 
 impl Committee {
@@ -103,6 +122,75 @@ pub struct RoundMetrics {
     pub log_check_ms: Vec<f64>,
     /// The whole round in this one process, every member in turn.
     pub total_ms: f64,
+    /// Dealings revealed in the logs recorded, all dealers together.
+    pub reveals: u64,
+    /// Players the reveal count marks.
+    pub marked: u32,
+    /// Whether the round was refused before any member finalized.
+    pub refused: bool,
+}
+
+/// A simulated network: acknowledgements that reach their dealer only after
+/// it has signed its log, and logs that arrive only after the selection.
+/// Dealers and players are named by their position in their sorted set.
+#[derive(Clone, Debug, Default)]
+pub struct Net {
+    /// `(dealer, player)`: the player's acknowledgement of that dealer's
+    /// dealing arrives late, so the dealer reveals the dealing.
+    pub late_acks: BTreeSet<(u32, u32)>,
+    /// Dealers whose logs arrive after the selection.
+    pub late_logs: BTreeSet<u32>,
+}
+
+/// Whether a round that the reveal count marks is refused.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Policy {
+    /// The rule of `decisions/0032`: refused before any member finalizes.
+    Refuse,
+    /// Finalized all the same, as before Phase 8.
+    Off,
+}
+
+/// What a round made public, beside its output: each recorded log's reveals,
+/// the selection, the players Commonware lists as revealed, and the count.
+#[derive(Clone, Debug)]
+pub struct Seen {
+    /// Positions of the selected dealers.
+    pub selected: Vec<u32>,
+    /// For each dealer whose log was recorded, the players whose dealings it
+    /// revealed.
+    pub reveals: BTreeMap<u32, BTreeSet<u32>>,
+    /// The players `Output::revealed` lists.
+    pub listed: BTreeSet<u32>,
+    /// The count, from the above and the previous round's count.
+    pub count: Count,
+}
+
+/// The dealings of a round, which only a simulation sees whole: for the
+/// harness, which picks out of them what an adversary would hold.
+#[derive(Clone, Debug)]
+pub struct Dealings {
+    /// `values[dealer][player]`: the dealer's dealing to that player.
+    pub values: Vec<Vec<Scalar>>,
+    /// Each dealer's previous share, in a reshare.
+    pub previous: Option<Vec<Scalar>>,
+    /// The new committee's quorum: each dealing has degree `quorum - 1`.
+    pub quorum: u32,
+}
+
+/// How a round ended.
+pub enum End {
+    Done(Committee),
+    Refused,
+}
+
+/// The scalar of a share.
+pub fn scalar_of(share: &Share) -> Scalar {
+    share.private.expose(|s| s.clone())
+}
+
+fn scalar_from(bytes: &[u8]) -> Result<Scalar, DkgError> {
+    Scalar::decode_cfg(bytes.to_vec(), &ScalarReadCfg::AllowZero).map_err(err)
 }
 
 fn ms(t: Instant) -> f64 {
@@ -110,7 +198,7 @@ fn ms(t: Instant) -> f64 {
 }
 
 /// `n` identity keys from the seeded generator, and the generator.
-fn identities(n: u32, seed: u64) -> (Vec<ed25519::PrivateKey>, ChaCha20Rng) {
+pub fn identities(n: u32, seed: u64) -> (Vec<ed25519::PrivateKey>, ChaCha20Rng) {
     let mut rng = ChaCha20Rng::seed_from_u64(seed);
     let keys = (0..n)
         .map(|_| ed25519::PrivateKey::random(&mut rng))
@@ -125,14 +213,37 @@ fn set_of(keys: &[ed25519::PrivateKey]) -> Result<Set<ed25519::PublicKey>, DkgEr
         .map_err(err)
 }
 
-/// One round: a key generation when `previous` is `None`, else a reshare from
-/// `previous` to the members `fresh`.
+/// One round with no delays and the count's refusal: a key generation when
+/// `previous` is `None`, else a reshare from `previous` to the members `fresh`.
 fn round(
     rng: &mut ChaCha20Rng,
     round: u64,
     previous: Option<&Committee>,
     fresh: &[ed25519::PrivateKey],
 ) -> Result<(Committee, RoundMetrics), DkgError> {
+    let (end, m, seen, _) =
+        round_with(rng, round, previous, fresh, &Net::default(), Policy::Refuse)?;
+    match end {
+        End::Done(c) => Ok((c, m)),
+        End::Refused => Err(DkgError(format!(
+            "round {round} refused: the reveal count marks players {:?}",
+            seen.count.marked
+        ))),
+    }
+}
+
+/// One round: a key generation when `previous` is `None`, else a reshare from
+/// `previous` to the members `fresh`, over the network `net`. The reveal
+/// count is computed from the recorded logs before any member finalizes, and
+/// under [`Policy::Refuse`] a round it marks ends [`End::Refused`].
+pub fn round_with(
+    rng: &mut ChaCha20Rng,
+    round: u64,
+    previous: Option<&Committee>,
+    fresh: &[ed25519::PrivateKey],
+    net: &Net,
+    policy: Policy,
+) -> Result<(End, RoundMetrics, Seen, Dealings), DkgError> {
     let total = Instant::now();
     let dealer_keys: Vec<ed25519::PrivateKey> = match previous {
         Some(c) => c.members.clone(),
@@ -150,12 +261,16 @@ fn round(
         players.clone(),
     )
     .map_err(err)?;
+    let quorum = N3f1::quorum(players.len());
+    let pos_d = |pk: &ed25519::PublicKey| dealers.position(pk).expect("a dealer") as u32;
+    let pos_p = |pk: &ed25519::PublicKey| players.position(pk).expect("a player") as u32;
 
     let mut m = RoundMetrics {
         dealers: dealers.len() as u32,
         players: players.len() as u32,
         ..Default::default()
     };
+    let mut values = vec![vec![Scalar::from(0u64); players.len()]; dealers.len()];
     let mut player_ms: BTreeMap<ed25519::PublicKey, f64> = BTreeMap::new();
     let mut ps = BTreeMap::new();
     for k in fresh {
@@ -165,8 +280,10 @@ fn round(
         ps.insert(k.public_key(), p);
     }
     let mut logs = Logs::<MinSig, ed25519::PublicKey, N3f1>::new(info.clone());
+    let mut reveals: BTreeMap<u32, BTreeSet<u32>> = BTreeMap::new();
     for (i, k) in dealer_keys.iter().enumerate() {
         let share = previous.map(|c| c.shares[i].clone());
+        let me = pos_d(&k.public_key());
         let t = Instant::now();
         let (mut dealer, pub_msg, priv_msgs) =
             Dealer::start::<N3f1>(&mut *rng, info.clone(), k.clone(), share).map_err(err)?;
@@ -176,7 +293,9 @@ fn round(
             m.public_messages += 1;
             m.public_bytes += pub_bytes;
             m.private_messages += 1;
-            m.private_bytes += priv_msg.encode().len() as u64;
+            let enc = priv_msg.encode();
+            m.private_bytes += enc.len() as u64;
+            values[me as usize][pos_p(&player_pk) as usize] = scalar_from(&enc)?;
             let Some(player) = ps.get_mut(&player_pk) else {
                 continue;
             };
@@ -188,6 +307,9 @@ fn round(
             if let Some(ack) = ack {
                 m.acks += 1;
                 m.ack_bytes += ack.encode().len() as u64;
+                if net.late_acks.contains(&(me, pos_p(&player_pk))) {
+                    continue;
+                }
                 let t = Instant::now();
                 dealer.receive_player_ack(player_pk, ack).map_err(err)?;
                 dealer_ms += ms(t);
@@ -203,8 +325,49 @@ fn round(
         let checked = signed.check(&info);
         m.log_check_ms.push(ms(t));
         if let Some((dealer_pk, log)) = checked {
-            logs.record(dealer_pk, log);
+            // A late log is public too, only too late for the selection.
+            if let DealerLogSummary::Ok { reveals: r, .. } = log.summary() {
+                m.reveals += r.len() as u64;
+                reveals.insert(me, r.iter().map(&pos_p).collect());
+            }
+            if !net.late_logs.contains(&me) {
+                logs.record(dealer_pk, log);
+            }
         }
+    }
+
+    // The count, from what every member sees, before anyone finalizes.
+    let observed =
+        observe::<MinSig, ed25519::PublicKey, N3f1>(&mut *rng, logs.clone(), &Sequential)
+            .map_err(err)?;
+    let selected: Vec<u32> = observed.dealers().iter().map(&pos_d).collect();
+    let listed: BTreeSet<u32> = observed.revealed().iter().map(&pos_p).collect();
+    let previous_marked = previous.map(|c| c.marked.clone()).unwrap_or_default();
+    let count = reveals::count(
+        &selected,
+        &reveals,
+        &previous_marked,
+        players.len() as u32,
+        quorum,
+        N3f1::max_faults(dealers.len()),
+        N3f1::max_faults(players.len()),
+    );
+    m.marked = count.marked.len() as u32;
+    let seen = Seen {
+        selected,
+        reveals,
+        listed,
+        count,
+    };
+    let dealings = Dealings {
+        values,
+        previous: previous.map(|c| c.shares.iter().map(scalar_of).collect()),
+        quorum,
+    };
+    if policy == Policy::Refuse && !seen.count.marked.is_empty() {
+        m.refused = true;
+        m.total_ms = ms(total);
+        return Ok((End::Refused, m, seen, dealings));
     }
 
     let mut output: Option<RoundOutput> = None;
@@ -225,6 +388,11 @@ fn round(
         shares.push(share);
     }
     let output = output.expect("at least one player");
+    if output != observed {
+        return Err(DkgError(
+            "the observed output differs from the players'".into(),
+        ));
+    }
     shares.sort_by_key(|s| s.index);
     // Order the identities as the shares are: by their index in the player set.
     let mut members = fresh.to_vec();
@@ -238,13 +406,17 @@ fn round(
     m.output_bytes = output.encode_size() as u64;
     m.player_ms = player_ms.into_values().collect();
     m.total_ms = ms(total);
+    let marked = seen.count.marked.clone();
     Ok((
-        Committee {
+        End::Done(Committee {
             output,
             members,
             shares,
-        },
+            marked,
+        }),
         m,
+        seen,
+        dealings,
     ))
 }
 

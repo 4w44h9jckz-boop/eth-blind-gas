@@ -1,10 +1,15 @@
 #!/usr/bin/env bash
-# Builds the external code Phase 7 runs, at pinned commits, and puts three
-# binaries in target/ext/bin/:
+# Builds the external code Phases 7 and 8 run, at pinned commits, and puts
+# four binaries in target/ext/bin/:
 #
 #   ypir-run  YPIR's benchmark (R3), github.com/menonsamir/ypir
 #   oprf      Pool's benchmark (R4's PRF), github.com/tremblaythibaultl/ot-pq-oprf
 #   r4        ext/r4/r4.cpp: Pool's PRF inside one purchase of a 0x05 ticket
+#   r4s       ext/r4s: Sylvanite's PRF inside one purchase (Phase 8), on
+#             note 000005 of github.com/anthropics/crypto-notes
+#
+# `ext/setup.sh r4s` builds only the last, which needs git, cargo and
+# network access to github.com and crates.io.
 #
 # Sources are cloned, and built, under EXT_WORK (default target/ext/work).
 # A step whose output is already there is skipped, so a second run only
@@ -23,6 +28,25 @@ mkdir -p "$W" "$BIN"
 LIBOTE_REV=e05696d14ec617debdec7aa7750c75d0fd89d34c
 POOL_REV=80e2e396e5fa883bd34f4b8262149f1a8d5108f0
 YPIR_REV=a73e550a469605c2fa23945a4d96c20fb2f4a839
+NOTES_REV=a9d52cd52f439085d5bcb306a8c318cd258878e9
+
+# Sylvanite (decisions/0031 on the branch plan): a blobless, sparse clone of
+# its note's folder only, linked where ext/r4s/Cargo.toml looks for it, and
+# the driver built with this repository's toolchain, not the note's nightly.
+if [ ! -d "$W/crypto-notes/.git" ]; then
+    git clone --quiet --filter=blob:none --sparse --no-checkout \
+        https://github.com/anthropics/crypto-notes "$W/crypto-notes"
+    git -C "$W/crypto-notes" sparse-checkout set notes/000005-pq-voprf
+fi
+git -C "$W/crypto-notes" checkout --quiet "$NOTES_REV"
+test "$(git -C "$W/crypto-notes" rev-parse HEAD)" = "$NOTES_REV"
+ln -sfn "$W/crypto-notes/notes/000005-pq-voprf" "$ROOT/target/ext/sylvanite"
+(cd "$ROOT/ext/r4s" && CARGO_TARGET_DIR="$W/r4s-target" cargo build --release --locked)
+cp "$W/r4s-target/release/r4s" "$BIN/r4s"
+if [ "${1:-all}" = r4s ]; then
+    echo "built: $BIN/r4s"
+    exit 0
+fi
 
 clone() {
     local url=$1 dir=$2 rev=$3
@@ -61,4 +85,4 @@ cp "$W/r4-build/r4" "$BIN/r4"
 (cd "$W/ypir" && CARGO_TARGET_DIR="$W/ypir-target" cargo build --release --locked --bin run)
 cp "$W/ypir-target/release/run" "$BIN/ypir-run"
 
-echo "built: $BIN/ypir-run $BIN/oprf $BIN/r4"
+echo "built: $BIN/ypir-run $BIN/oprf $BIN/r4 $BIN/r4s"

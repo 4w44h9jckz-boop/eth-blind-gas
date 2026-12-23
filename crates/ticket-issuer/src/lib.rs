@@ -19,6 +19,8 @@
 pub mod blame;
 pub mod chain;
 pub mod dkg;
+pub mod harness;
+pub mod reveals;
 
 use std::collections::{BTreeMap, BTreeSet};
 use ticket_core::{G1, MinSig, PartialSignature, Share, bls, encoding::decode_g1};

@@ -257,7 +257,9 @@ contract HashTicketTest is HashBase {
 /// paymasterVerificationGasLimit that validates, and the whole operation.
 /// Run by contracts/measure7.py with `--isolate`; writes
 /// target/phase-7/gas.json.
-contract HashMeasureTest is HashBase {
+/// The measurement of one set: the check's gas, the least paymaster
+/// verification gas limit that passes in key mode, and the operation's gas.
+abstract contract HashMeasureBase is HashBase {
     bytes32 constant USER_OP_EVENT =
         keccak256("UserOperationEvent(bytes32,address,address,uint256,bool,uint256,uint256)");
     bytes32 constant SEED = keccak256("eth-blind-gas: phase 7 gas key");
@@ -319,7 +321,10 @@ contract HashMeasureTest is HashBase {
         vm.serializeUint(o, "validation_least_limit_key_mode", lo);
         return vm.serializeUint(o, "operation_actual_gas_tight_limit", actualGas);
     }
+}
 
+/// Phase 7's six sets.
+contract HashMeasureTest is HashMeasureBase {
     function test_gas_sets() public {
         string[6] memory sets = ["q8-k32-a12", "q8-k16-a16", "q10-k32-a14", "q10-k16-a18", "q12-k32-a16", "q12-k16-a20"];
         string memory all;
@@ -327,5 +332,17 @@ contract HashMeasureTest is HashBase {
             all = vm.serializeString("sets", sets[i], row(sets[i]));
         }
         vm.writeJson(all, "../target/phase-7/gas.json");
+    }
+}
+
+/// Phase 8's three sets with k = 31, for Sylvanite's batch suite.
+contract HashK31MeasureTest is HashMeasureBase {
+    function test_gas_sets_k31() public {
+        string[3] memory sets = ["q8-k31-a13", "q10-k31-a15", "q12-k31-a17"];
+        string memory all;
+        for (uint256 i = 0; i < sets.length; i++) {
+            all = vm.serializeString("sets", sets[i], row(sets[i]));
+        }
+        vm.writeJson(all, "../target/phase-8/gas.json");
     }
 }

@@ -17,6 +17,7 @@ pub mod fors;
 pub mod ot;
 pub mod pool;
 pub mod retrieve;
+pub mod sylv;
 pub mod vectors;
 pub mod view;
 
@@ -87,6 +88,23 @@ pub const SETS: [Params; 6] = [
     Params::new(32, 16, 1 << 12),
     Params::new(16, 20, 1 << 12),
 ];
+
+/// The parameter sets added in Phase 8 for Sylvanite's batch suite, which
+/// takes 31 inputs a request: for each budget $q$, $k = 31$ with the least
+/// $a$ such that $31 (a - \log_2 q) \ge 128$.
+pub const SETS_K31: [Params; 3] = [
+    Params::new(31, 13, 1 << 8),
+    Params::new(31, 15, 1 << 10),
+    Params::new(31, 17, 1 << 12),
+];
+
+/// A set by its name, among Phase 7's and Phase 8's.
+pub fn named(s: &str) -> Option<Params> {
+    SETS.iter()
+        .chain(SETS_K31.iter())
+        .find(|p| name(p) == s)
+        .copied()
+}
 
 /// keccak256.
 pub fn keccak256(data: &[u8]) -> [u8; 32] {

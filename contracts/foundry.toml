@@ -20,6 +20,7 @@ fs_permissions = [
   { access = "read-write", path = "../target/phase-4" },
   { access = "read-write", path = "../target/phase-5" },
   { access = "read-write", path = "../target/phase-7" },
+  { access = "read-write", path = "../target/phase-8" },
 ]
 remappings = [
   "account-abstraction/=lib/account-abstraction/contracts/",

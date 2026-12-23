@@ -4,6 +4,8 @@
 //! ```text
 //! ticket-hash measure [NAME ...]          R1 and R2, and the paths by PIR, per set
 //! ticket-hash r4 NAME [per-tree]          R4 end to end, with Pool's PRF run by ext/r4
+//! ticket-hash r4s NAME SUITE              R4 end to end, with Sylvanite's PRF run by ext/r4s
+//! ticket-hash view-r4s SESSIONS [leak]    the issuer-view distinguisher for R4 with Sylvanite
 //! ticket-hash view SESSIONS SEED [leak]   the issuer-view distinguisher
 //! ticket-hash forge TRIALS QUERIES SEED   q+1 tickets from q, at reduced parameters
 //! ticket-hash vectors                     check vectors for the contracts
@@ -14,16 +16,21 @@
 //!
 //! `NAME` is a set's name, such as `q8-k32-a12`, or `k-a-q` for any shape;
 //! `SEED` is a 32-byte hex word from which the key is derived; `R` is `r1`,
-//! `r2` or `r4`; `M` is the message in hex. `r4` needs the driver `ext/r4`,
-//! built by `ext/setup.sh` or named by `POOL_R4`. R4 uses one PRF key for all
-//! trees (`decisions/0029` on the branch `plan`); `per-tree` runs it with one
-//! key per tree instead, for comparison.
+//! `r2`, `r4` or `r4s`; `M` is the message in hex. `r4` needs the driver
+//! `ext/r4`, built by `ext/setup.sh` or named by `POOL_R4`. R4 uses one PRF
+//! key for all trees (`decisions/0029` on the branch `plan`); `per-tree` runs
+//! it with one key per tree instead, for comparison. `r4s` needs the driver
+//! `ext/r4s`, built by `ext/setup.sh r4s` or named by `SYLVANITE_R4`; `SUITE`
+//! is `b192` (31 inputs a request, so $k = 31$) or `v192`
+//! (`decisions/0031`). `issue ... r4s` uses B192 when $k$ is a multiple of
+//! 31 and V192 otherwise.
 
 use serde_json::{Value, json};
 use std::time::Instant;
 use std::{env, process::exit};
 use ticket_hash::fors::{H, Instance, encode_sigma, levels_from_leaves, verify};
 use ticket_hash::retrieve::{Cost, Layout, paths_pir, r1, r2};
+use ticket_hash::sylv::Suite;
 use ticket_hash::{N, Params, SETS, keccak256, name};
 
 fn fail(msg: &str) -> ! {
@@ -32,8 +39,8 @@ fn fail(msg: &str) -> ! {
 }
 
 fn params(s: &str) -> Params {
-    if let Some(p) = SETS.iter().find(|p| name(p) == s) {
-        return *p;
+    if let Some(p) = ticket_hash::named(s) {
+        return p;
     }
     let v: Vec<u32> = s
         .split('-')
@@ -188,6 +195,50 @@ fn r4_measure(p: Params, one: bool) -> Value {
     })
 }
 
+fn sylvanite_driver() -> std::path::PathBuf {
+    ticket_hash::sylv::driver().unwrap_or_else(|| {
+        fail("no R4 Sylvanite driver: run ext/setup.sh r4s, or set SYLVANITE_R4")
+    })
+}
+
+fn r4s_measure(p: Params, suite: Suite) -> Value {
+    let m = fixed_message();
+    let inst = instance(p, b"phase-7 measure");
+    let leaves = inst.leaf_hashes();
+    let layout = Layout::best(p.k as usize * p.t(), p.k as usize, 1.0);
+    let r = ticket_hash::sylv::r4s(
+        &inst,
+        &leaves,
+        &m,
+        &sylvanite_driver(),
+        suite,
+        b"phase-8 sylvanite",
+        [5; 32],
+        layout,
+    )
+    .unwrap_or_else(|e| fail(&e));
+    let sigma = sigma_from(&inst, &leaves, &m, &r.got);
+    json!({
+        "set": name(&p),
+        "params": {"k": p.k, "a": p.a, "q": p.q, "t": p.t()},
+        "security_bits": p.security_bits(),
+        "table_bytes": p.table_bytes(),
+        "sigma_bytes": p.sig_bytes(),
+        "suite": suite.name(),
+        "prf_keys": "one",
+        "leaves_verify": true,
+        "sigma_verifies": verify(&inst.pk.encode(), &m, &sigma),
+        "sigma_equals_issuers": sigma == inst.sign(&m),
+        "driver": r.report,
+        "buyer_s_per_key": r.report["validate_s"],
+        "table_variant": cost_json(&r.table),
+        "pir_variant": {
+            "layout": {"rows": layout.rows, "cols": layout.cols, "per_col": layout.per_col},
+            "cost": cost_json(&r.pir),
+        },
+    })
+}
+
 fn main() {
     let args: Vec<String> = env::args().skip(1).collect();
     let a = |i: usize| {
@@ -210,6 +261,22 @@ fn main() {
         }
         Some("r4") => {
             let v = r4_measure(params(a(1)), args.get(2).is_none_or(|s| s != "per-tree"));
+            println!("{}", serde_json::to_string_pretty(&v).unwrap());
+        }
+        Some("r4s") => {
+            let suite = Suite::parse(a(2)).unwrap_or_else(|| fail("the suite is b192 or v192"));
+            let v = r4s_measure(params(a(1)), suite);
+            println!("{}", serde_json::to_string_pretty(&v).unwrap());
+        }
+        Some("view-r4s") => {
+            let v = ticket_hash::sylv::issuer_view(
+                &sylvanite_driver(),
+                Suite::B192,
+                ticket_hash::SETS_K31[0],
+                a(1).parse().unwrap_or_else(|_| fail("sessions")),
+                args.get(2).is_some_and(|s| s == "leak"),
+            )
+            .unwrap_or_else(|e| fail(&e));
             println!("{}", serde_json::to_string_pretty(&v).unwrap());
         }
         Some("view") => {
@@ -266,7 +333,28 @@ fn main() {
                     .unwrap_or_else(|e| fail(&e));
                     Some((r.got, r.table))
                 }
-                _ => fail("the retrieval is r1, r2 or r4"),
+                // R4-table with Sylvanite (decisions/0031): the bytes are
+                // the oblivious PRF's, the key counted once a key.
+                "r4s" => {
+                    let suite = if p.k.is_multiple_of(31) {
+                        Suite::B192
+                    } else {
+                        Suite::V192
+                    };
+                    let r = ticket_hash::sylv::r4s(
+                        &inst,
+                        &leaves,
+                        &m,
+                        &sylvanite_driver(),
+                        suite,
+                        &bytes(a(2)),
+                        seed,
+                        layout,
+                    )
+                    .unwrap_or_else(|e| fail(&e));
+                    Some((r.got, r.table))
+                }
+                _ => fail("the retrieval is r1, r2, r4 or r4s"),
             }
             .unwrap_or_else(|| fail("the retrieval failed"));
             let sigma = sigma_from(&inst, &leaves, &m, &got);
@@ -275,6 +363,8 @@ fn main() {
             }
             println!("0x{}", hex::encode(abi(&[&sigma], &[cost.up, cost.down])));
         }
-        _ => fail("usage: ticket-hash measure|r4|view|forge|vectors|key|sign|issue ..."),
+        _ => {
+            fail("usage: ticket-hash measure|r4|r4s|view|view-r4s|forge|vectors|key|sign|issue ...")
+        }
     }
 }
