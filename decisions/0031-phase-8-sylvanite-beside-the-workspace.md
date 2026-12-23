@@ -67,3 +67,14 @@ Date: 2026-12-23. Taken at the start of Phase 8, before any measurement.
    - all judged together by Bonferroni at $\alpha = 0.001$.
    The control is a buyer that appends its first index to the request, over
    1,000 sessions each; it must be told apart.
+
+Note, 2026-12-23, before the view run: Sylvanite's requests vary in length
+from session to session; a smoke test of the driver gave B192 requests of
+183,328 and 182,376 bytes. Two changes to item 7 follow, made before any
+view session was generated.
+- The control prepends its first index instead of appending it, since an
+  appended index would land at a different position in each request and no
+  per-bit test could see it.
+- The family adds a Kolmogorov-Smirnov test on the request's length, and
+  tests the bits of the shortest request's length twice: counted from the
+  start and from the end.
