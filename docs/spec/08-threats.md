@@ -9,6 +9,7 @@
 | the issuers | to refuse a buyer | the refusal is public: the request expires, the buyer is refunded, and $b$ of the bond burns (`03-issuance.md`) |
 | one issuer | to make the committee's answers fail by answering wrongly | each partial answer is signed and checked before it is combined; a wrong one is left out and blamed with evidence anyone can check (`03-issuance.md`, section 3.2) |
 | an old committee that kept its shares | to sign after its key was handed on | nothing on chain: an old quorum still signs, which Phase 5 showed on both routes. It counts as one more set of $t$ colluding issuers, and its members are trusted to erase their shares (`03-issuance.md`, section 3.3) |
+| $f$ Byzantine issuers, across reshares | to rebuild an honest issuer's share from revealed shares, and the key once enough are known | nothing yet. A dealer reveals, in its public log, the share of each player that did not acknowledge it, so a Byzantine player forces a reveal by staying silent. A revealed share carries into the next reshare: its holder deals from a polynomial whose constant term is that share. With $n = 3f + 1$, as in our committees of 4 and 7, the revealed share, the $f$ dealings sent to Byzantine players and $f$ more that the holder reveals fix that polynomial. Then every dealing it makes can be worked out, and so can an honest player's new share, while `Output::revealed` may not list that player. The key stays safe only while the adversary knew at most $f$ honest players' previous shares (section 3). The issuers do not read `Output::revealed` (`crates/ticket-issuer/src/dkg.rs`) |
 | a buyer | more tickets than it paid for | one answer settles one paid request recorded on chain |
 | a ticket's holder | to spend it twice | slot mode: the protocol's nonce. Key mode: the payer's spent record. Across payers: $m$ names its payer (`01-ticket.md`) |
 | a ticket's holder | to grief a payer, and everyone bundled with it, with duplicates | one pending transaction per ticket at a node (A-4), and slot mode for a wallet that can wait. Without A-4, one duplicate made skandha cancel every operation bundled with it (`06-route-4337.md`, section 5) |
@@ -73,6 +74,19 @@ Phase 5 added two, from the plan, written before its code:
   unless their holders erase them. Phase 5 measured it: after two reshares,
   the first committee's answers were accepted and its tickets spent on both
   routes (`03-issuance.md`, section 3.3).
+- Revealed shares are not counted across reshares. The module documentation
+  of `commonware-cryptography` 2026.11.0, the version this build pins, warns
+  that a share revealed in one reshare, with later reveals, lets the
+  adversary derive an honest player's new share, which `Output::revealed`
+  may not list. It keeps the shared secret safe only if the adversary knew
+  at most $f$ honest players' previous shares (`src/bls12381/dkg/feldman_desmedt.rs`,
+  section "Share Reveals", read 2026-12-23; repository `commonwarexyz/monorepo`
+  at commit `2a4fd93e2253748188ebcb17fe6ce9e4d7eff7bc`; the passage is not in
+  2026.10.0). A committee that is reshared again and again would have to count
+  reveals over all its rounds, and replace the key with a fresh key
+  generation, rather than reshare it, once more than $f$ honest players'
+  shares may be known. Phase 5 saw no reveal: in every round each player
+  acknowledged every dealer (`results/phase-5/reshare.json`).
 - A blamed issuer loses nothing on chain yet (`03-issuance.md`, section 6).
 - A read server is not paid on chain in this build (`09-reads.md`,
   section 5).
