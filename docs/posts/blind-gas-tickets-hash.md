@@ -8,13 +8,13 @@ This post is the 2nd post on blind gas tickets. See [Blind Gas Tickets on Frames
 
 A BLS ticket stays unlinkable against a quantum adversary, since its blindness is perfect, but a quantum forger could mint tickets, up to one key's pot. Here we try a ticket that the payer checks by hashing alone. A key is one FORS instance, and the buyer fetches the leaves its message selects by a private retrieval, so the issuer learns neither the message nor the leaves. We compare four retrievals at six parameter sets, spend one ticket through the ERC-4337 paymaster, and explain why wallets should not accept it yet.
 
-> We have an accompanying [repo](https://github.com/4w44h9jckz-boop/eth-blind-gas/tree/ef53c9a): the scheme is [`docs/spec/10-hash-ticket.md`](https://github.com/4w44h9jckz-boop/eth-blind-gas/blob/ef53c9a/docs/spec/10-hash-ticket.md), and every figure below links to its file under `results/phase-7/`. Everything ran on local chains.
+> We have an accompanying [repo](https://github.com/4w44h9jckz-boop/eth-blind-gas/tree/c37ebeb): the scheme is [`docs/spec/10-hash-ticket.md`](https://github.com/4w44h9jckz-boop/eth-blind-gas/blob/c37ebeb/docs/spec/10-hash-ticket.md), and every figure below links to its file under `results/phase-7/`. Everything ran on local chains.
 
 > The numbers in this post come from one machine and one commit, and the PIR and OPRF schemes behind them are moving fast. Let us focus more on where the costs sit than on the costs themselves.
 
 ## Why Not a PQ Blind Signature
 
-We first went through the published post-quantum blind signatures ([survey](https://github.com/4w44h9jckz-boop/eth-blind-gas/blob/ef53c9a/docs/notes/pq-blind-signatures.md)). In short:
+We first went through the published post-quantum blind signatures ([survey](https://github.com/4w44h9jckz-boop/eth-blind-gas/blob/c37ebeb/docs/notes/pq-blind-signatures.md)). In short:
 - none has an EVM verifier at a cost near the BLS check's; the two lattice schemes whose final signature is a plain signature are 4.70 KB ([ePrint 2026/1690](https://eprint.iacr.org/2026/1690)) and 31.78 KB ([ePrint 2026/1084](https://eprint.iacr.org/2026/1084)), and neither fits the drafted precompiles
 - the mature route is Fischlin's (CRYPTO 2006): the issuer signs a commitment and the ticket proves knowledge of that signature, at 26 KB and up as implemented. At 16 gas a non-zero byte, its calldata alone costs hundreds of thousands of gas before any verification
 - [EIP-8288](https://eips.ethereum.org/EIPS/eip-8288) could change this for a STARK proof, but its leanSTARK scheme is reserved and not yet defined
@@ -64,7 +64,7 @@ $$
 
 If a retrieval caps only the total, $\sum_c |S_c| \le k q$, the bound still holds by the inequality of arithmetic and geometric means. We take the least $a$ with $k (a - \log_2 q) \ge 128$, for $q \in \{2^8, 2^{10}, 2^{12}\}$ and $k \in \{16, 32\}$. Smaller $k$ gives a shorter $\sigma$ and a cheaper check, but a table $2^{128/k}$ times larger per tree, which the retrieval pays for.
 
-> Reality check: The bound is tight, and we tested it. At reduced parameters ($k = 2$, $a = 6$, $q = 4$, a bound of $1/256$ per query), 400 buyers bought $q$ tickets each with indices chosen to help a forgery, then hashed 100,000 fresh messages each. Of 40,000,000 queries, 156,612 landed and every one verified, against 156,250 expected at the bound, a one-sided p-value of 0.18 ([forge](https://github.com/4w44h9jckz-boop/eth-blind-gas/blob/ef53c9a/results/phase-7/forge.json)).
+> Reality check: The bound is tight, and we tested it. At reduced parameters ($k = 2$, $a = 6$, $q = 4$, a bound of $1/256$ per query), 400 buyers bought $q$ tickets each with indices chosen to help a forgery, then hashed 100,000 fresh messages each. Of 40,000,000 queries, 156,612 landed and every one verified, against 156,250 expected at the bound, a one-sided p-value of 0.18 ([forge](https://github.com/4w44h9jckz-boop/eth-blind-gas/blob/c37ebeb/results/phase-7/forge.json)).
 
 ## Four Retrievals
 
@@ -83,9 +83,9 @@ For each purchase the buyer must get, in each tree, the secret leaf at its index
 | $2^{12}$, 32, 16 | 37.7 MB | 9,792 B | 40.1 MB | 11.3 MB | 21.5 MB | 379 kB |
 | $2^{12}$, 16, 20 | 302 MB | 6,048 B | 303 MB | 19.4 MB | 23.9 MB | 190 kB |
 
-The retrieval columns are bytes per ticket, up and down together, each retrieval run end to end ([retrievals](https://github.com/4w44h9jckz-boop/eth-blind-gas/blob/ef53c9a/results/phase-7/retrievals.json), [YPIR](https://github.com/4w44h9jckz-boop/eth-blind-gas/blob/ef53c9a/results/phase-7/ypir.json), [R4](https://github.com/4w44h9jckz-boop/eth-blind-gas/blob/ef53c9a/results/phase-7/r4.json)). R2 moves fewer bytes than R1 at every set, R3 at four of the six, and R4 fewer than any other at every set.
+The retrieval columns are bytes per ticket, up and down together, each retrieval run end to end ([retrievals](https://github.com/4w44h9jckz-boop/eth-blind-gas/blob/c37ebeb/results/phase-7/retrievals.json), [YPIR](https://github.com/4w44h9jckz-boop/eth-blind-gas/blob/c37ebeb/results/phase-7/ypir.json), [R4](https://github.com/4w44h9jckz-boop/eth-blind-gas/blob/c37ebeb/results/phase-7/r4.json)). R2 moves fewer bytes than R1 at every set, R3 at four of the six, and R4 fewer than any other at every set.
 
-The bytes per ticket are not the whole cost ([retrievals](https://github.com/4w44h9jckz-boop/eth-blind-gas/blob/ef53c9a/results/phase-7/retrievals.json), [Pool](https://github.com/4w44h9jckz-boop/eth-blind-gas/blob/ef53c9a/results/phase-7/pool.json)):
+The bytes per ticket are not the whole cost ([retrievals](https://github.com/4w44h9jckz-boop/eth-blind-gas/blob/c37ebeb/results/phase-7/retrievals.json), [Pool](https://github.com/4w44h9jckz-boop/eth-blind-gas/blob/c37ebeb/results/phase-7/pool.json)):
 - **per key, every buyer** downloads the leaf hashes once to check its leaves, as large as the leaf table; with R4 by download, the masked table too
 - **per ticket, the issuer** spends 0.05 to 4.8 s on R1, 0.23 to 22 s on R2 and 2.3 to 11 s on R3, since the masks, and so the table, the hint or YPIR's offline step, are fresh for each purchase
 - **per key, the R4 issuer** spends 0.67 to 87 s building its table, almost all of it the PRF computed in the clear for every row, then answers a ticket's PRF requests in 0.28 to 1.1 ms
@@ -93,7 +93,7 @@ The bytes per ticket are not the whole cost ([retrievals](https://github.com/4w4
 
 > Notice that R4 moves the cost from the ticket to the key: the issuer pays once to build a public table, and each ticket is then a few hundred kB of PRF traffic. The other three pay for the whole table, or a PIR over it, on every purchase.
 
-We also checked that the issuer's view of an R2 session does not depend on the message: at reduced parameters ($k = 4$, $a = 8$), 168 statistical tests on 5,000 sessions for each of two messages did not tell them apart, while a control that sent the PIR queries unmasked was told apart ([view](https://github.com/4w44h9jckz-boop/eth-blind-gas/blob/ef53c9a/results/phase-7/view.json)).
+We also checked that the issuer's view of an R2 session does not depend on the message: at reduced parameters ($k = 4$, $a = 8$), 168 statistical tests on 5,000 sessions for each of two messages did not tell them apart, while a control that sent the PIR queries unmasked was told apart ([view](https://github.com/4w44h9jckz-boop/eth-blind-gas/blob/c37ebeb/results/phase-7/view.json)).
 
 ## On Chain
 
@@ -106,13 +106,13 @@ We also checked that the issuer's view of an R2 session does not depend on the m
 | $2^{12}$, 32, 16 | 147,302 | 211,326 | 9,972 B | 157,956 |
 | $2^{12}$, 16, 20 | 91,752 | 155,406 | 6,228 B | 98,316 |
 
-The check is the paymaster's execution gas, compiled Solidity at about 270 gas a keccak call ([gas](https://github.com/4w44h9jckz-boop/eth-blind-gas/blob/ef53c9a/results/phase-7/gas.json)). Every set fits ERC-7562's `MAX_VERIFICATION_GAS` of 500,000, and the three sets with $k = 16$ check in less than BLS's 122,992 ([BLS gas](https://github.com/4w44h9jckz-boop/eth-blind-gas/blob/ef53c9a/results/phase-2/gas.json)) and fit the frames draft's 100,000, though no frames payer for `0x05` was built. $\sigma$ is 38 to 77 times as long as a BLS ticket's 128 bytes, and its calldata costs about as much as its check.
+The check is the paymaster's execution gas, compiled Solidity at about 270 gas a keccak call ([gas](https://github.com/4w44h9jckz-boop/eth-blind-gas/blob/c37ebeb/results/phase-7/gas.json)). Every set fits ERC-7562's `MAX_VERIFICATION_GAS` of 500,000, and the three sets with $k = 16$ check in less than BLS's 122,992 ([BLS gas](https://github.com/4w44h9jckz-boop/eth-blind-gas/blob/c37ebeb/results/phase-2/gas.json)) and fit the frames draft's 100,000, though no frames payer for `0x05` was built. $\sigma$ is 38 to 77 times as long as a BLS ticket's 128 bytes, and its calldata costs about as much as its check.
 
-One ticket fetched by R4, with Pool run inside the purchase, was spent through the ERC-4337 paymaster and EntryPoint v0.9 on anvil, from a fresh EIP-7702 account that never held ether. The retrieval moved 370,720 bytes up and 8,224 down, and the bundle used 443,076 gas ([spend](https://github.com/4w44h9jckz-boop/eth-blind-gas/blob/ef53c9a/results/phase-7/spend.json)).
+One ticket fetched by R4, with Pool run inside the purchase, was spent through the ERC-4337 paymaster and EntryPoint v0.9 on anvil, from a fresh EIP-7702 account that never held ether. The retrieval moved 370,720 bytes up and 8,224 down, and the bundle used 443,076 gas ([spend](https://github.com/4w44h9jckz-boop/eth-blind-gas/blob/c37ebeb/results/phase-7/spend.json)).
 
 ## Why Wallets Should Not Accept It Yet
 
-The specification lists five conditions for a scheme that wallets accept ([schemes](https://github.com/4w44h9jckz-boop/eth-blind-gas/blob/ef53c9a/docs/spec/02-schemes.md), section 2). `0x05` fails two of them, perfect or statistical blindness and answers checkable on chain, and has more limits besides:
+The specification lists five conditions for a scheme that wallets accept ([schemes](https://github.com/4w44h9jckz-boop/eth-blind-gas/blob/c37ebeb/docs/spec/02-schemes.md), section 2). `0x05` fails two of them, perfect or statistical blindness and answers checkable on chain, and has more limits besides:
 - **Blindness is computational.** It rests on module-LWE (the transfers, Pool's base transfers included) and on LWE and RLWE (the PIRs), so a later attack on them would link past purchases. Pool's LWR protects the issuer's key, not the buyer. R1 could be made statistically blind with a dual-mode oblivious transfer in its decryption mode (Peikert, Vaikuntanathan and Waters, CRYPTO 2008), which needs a common reference string. R2, R3 and R4 by PIR cannot, since a single-server PIR that hides the query statistically must send the whole table (Chor, Goldreich, Kushilevitz and Sudan, JACM 1998). R4 by table sends its whole table anyway, so its blindness is the oblivious PRF's alone, and Pool's is computational.
 - **Answers cannot be checked on chain.** Only the buyer can open an answer, so issuance moves off chain: no refund for a request left unanswered, and no burnt bond for a wrong answer.
 - **The crowd is at most $q$.** A ticket hides among its key's purchases, 256 at $q = 2^8$, where a BLS key's crowd has no such limit.

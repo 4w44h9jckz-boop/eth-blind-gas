@@ -6,7 +6,7 @@
 
 This post follows [Ephemeral Rollup: The New "L1.5" of Ethereum](https://ethresear.ch/t/ephemeral-rollup-the-new-l1-5-of-ethereum/26187), where gas-less payments with blind gas tickets were the first of three directions we sketched. Here we build that direction and measure it: one ticket format, issued blindly by a committee through an issuer contract that holds the money, and spent on both [EIP-8141](https://eips.ethereum.org/EIPS/eip-8141) frame transactions and [ERC-4337](https://eips.ethereum.org/EIPS/eip-4337) (EntryPoint v0.9). A ticket checked by hashing alone, a first step towards a post-quantum ticket, is left to a follow-up post.
 
-> We have an accompanying [repo](https://github.com/4w44h9jckz-boop/eth-blind-gas/tree/ef53c9a) with the specification, the code (Rust, Solidity and Yul, TypeScript), the test vectors and every measured result. Everything ran on local chains, and nothing is deployed.
+> We have an accompanying [repo](https://github.com/4w44h9jckz-boop/eth-blind-gas/tree/c37ebeb) with the specification, the code (Rust, Solidity and Yul, TypeScript), the test vectors and every measured result. Everything ran on local chains, and nothing is deployed.
 
 A fresh account that holds no ether cannot pay for its first transaction. The usual fixes link it to someone:
 - another account funds it, and the link is on chain
@@ -55,7 +55,7 @@ Blind gas tickets were proposed before: Vitalik's [guide to stealth addresses](h
 ## What Works Today
 
 Nothing is deployed, and nothing is audited. Where each route stands:
-- **ERC-4337 works end to end on a local chain.** Two fresh [EIP-7702](https://eips.ethereum.org/EIPS/eip-7702) accounts that never held ether each had their first operation paid by a ticket, in bundles of 329,621 and 290,226 gas, one under each of the two spent rules described below, and the first account's next operation, paid from what was left of its ticket, used 69,700 ([lifecycle](https://github.com/4w44h9jckz-boop/eth-blind-gas/blob/ef53c9a/results/phase-2/lifecycle.json)). Mainnet has both EIP-2537 and EIP-7702 since Pectra ([EIP-7600](https://eips.ethereum.org/EIPS/eip-7600)), so the protocol already has what this route needs.
+- **ERC-4337 works end to end on a local chain.** Two fresh [EIP-7702](https://eips.ethereum.org/EIPS/eip-7702) accounts that never held ether each had their first operation paid by a ticket, in bundles of 329,621 and 290,226 gas, one under each of the two spent rules described below, and the first account's next operation, paid from what was left of its ticket, used 69,700 ([lifecycle](https://github.com/4w44h9jckz-boop/eth-blind-gas/blob/c37ebeb/results/phase-2/lifecycle.json)). Mainnet has both EIP-2537 and EIP-7702 since Pectra ([EIP-7600](https://eips.ethereum.org/EIPS/eip-7600)), so the protocol already has what this route needs.
 - **EIP-8141 is blocked by the draft as written.** A valid ticket-paid frame transaction needs more than the draft's validation budget, and each payer may have only one pending transaction at a node. Our runs on ethrex raised the budget with a node flag; the figures and what we would ask for are below.
 
 Before a real deployment on ERC-4337, four things are missing:
@@ -95,17 +95,17 @@ The default scheme is Boldyreva's threshold blind BLS ([PKC 2003](https://doi.or
 - each answering issuer returns $S_i = x_i \cdot B$; any $t$ answers combine to $S = \sum_i \lambda_i S_i$, and the issuer contract checks $e(S, g_2) = e(B, pk)$ before it accepts
 - the buyer unblinds $\sigma = r^{-1} \cdot S$, and keeps it only if $e(\sigma, g_2) = e(H(m), pk)$
 
-For any $m$, $B$ is uniform over the nonzero points of $\mathbb{G}_1$, so blindness is perfect: however many issuers collude, even with a quantum computer, a request says nothing about its $m$. In our runs 384 statistical tests on 20,000 requests per message could not tell two messages apart ([uniformity](https://github.com/4w44h9jckz-boop/eth-blind-gas/blob/ef53c9a/results/phase-1/uniformity.json)). Unforgeability is not post-quantum: a quantum forger could mint tickets, though the pot below bounds what it can take.
+For any $m$, $B$ is uniform over the nonzero points of $\mathbb{G}_1$, so blindness is perfect: however many issuers collude, even with a quantum computer, a request says nothing about its $m$. In our runs 384 statistical tests on 20,000 requests per message could not tell two messages apart ([uniformity](https://github.com/4w44h9jckz-boop/eth-blind-gas/blob/c37ebeb/results/phase-1/uniformity.json)). Unforgeability is not post-quantum: a quantum forger could mint tickets, though the pot below bounds what it can take.
 
 ## Issuing on Chain
 
 The buyer calls `buy` with $B$ and $D + f$, and any $t$ issuers answer. The issuer contract checks the combined answer with one pairing check, and only then moves $D$ to the key's pot and $f$ to the issuers. A request left unanswered past a deadline refunds the buyer and burns part of the issuers' bond. So the purchases on chain are the only record of what is owed, and a buyer gets exactly one ticket per purchase.
 
-> Reality check: Counting off chain does not work. When each issuer counted only its own answers, buyers got $n/t$ times the tickets they paid for ([over-issuance](https://github.com/4w44h9jckz-boop/eth-blind-gas/blob/ef53c9a/results/phase-1/over-issuance.json)).
+> Reality check: Counting off chain does not work. When each issuer counted only its own answers, buyers got $n/t$ times the tickets they paid for ([over-issuance](https://github.com/4w44h9jckz-boop/eth-blind-gas/blob/c37ebeb/results/phase-1/over-issuance.json)).
 
 Payers are refilled from the pot up to $K \cdot D$, at most once a block. A circuit breaker stops refills and sales, and burns the bond, when redemptions outnumber the tickets issued, or when someone shows unspent tickets that, with the redemptions, outnumber them. So $t$ colluding issuers can forge, but a forgery takes at most one key's pot, and once shown it burns their bond.
 
-An answer checked on chain costs 279,367 gas, or 53,421 per ticket in a batch of 16 ([gas](https://github.com/4w44h9jckz-boop/eth-blind-gas/blob/ef53c9a/results/phase-2/gas.json)), and a key's whole life, from deployment to the bond's withdrawal, ran in 51 transactions ([lifecycle](https://github.com/4w44h9jckz-boop/eth-blind-gas/blob/ef53c9a/results/phase-2/lifecycle.json)).
+An answer checked on chain costs 279,367 gas, or 53,421 per ticket in a batch of 16 ([gas](https://github.com/4w44h9jckz-boop/eth-blind-gas/blob/c37ebeb/results/phase-2/gas.json)), and a key's whole life, from deployment to the bond's withdrawal, ran in 51 transactions ([lifecycle](https://github.com/4w44h9jckz-boop/eth-blind-gas/blob/c37ebeb/results/phase-2/lifecycle.json)).
 
 ## Spending on Two Routes
 
@@ -124,38 +124,38 @@ One pot serves both routes, and $P$ is inside the blinded message, so a purchase
 nonce:       the slot the ticket names
 ```
 
-> The draft's mempool matches this as its "Basic Transaction" through a paymaster, `[only_verify, pay]`. On ethrex patched to the draft, fresh senders were paid; the `pay` frame used 125,010 gas of execution and 183,600 of state gas, the cost of creating the sender's account ([direct](https://github.com/4w44h9jckz-boop/eth-blind-gas/blob/ef53c9a/results/phase-4/direct.json)).
+> The draft's mempool matches this as its "Basic Transaction" through a paymaster, `[only_verify, pay]`. On ethrex patched to the draft, fresh senders were paid; the `pay` frame used 125,010 gas of execution and 183,600 of state gas, the cost of creating the sender's account ([direct](https://github.com/4w44h9jckz-boop/eth-blind-gas/blob/c37ebeb/results/phase-4/direct.json)).
 
-**On ERC-4337**, the payer is a staked paymaster on EntryPoint v0.9. $\kappa$ signs `userOpHash`, and its signature travels in `paymasterSignature`. In key mode the paymaster records $\kappa$ as spent, and `postOp` credits what is left of $D$ to the sender's deposit, which pays for its next operation. Validation needs 186,329 gas in key mode and 164,033 in slot mode, under ERC-7562's 500,000, of which the ticket check is 122,992 ([gas](https://github.com/4w44h9jckz-boop/eth-blind-gas/blob/ef53c9a/results/phase-2/gas.json)). Through the bundler skandha, a fresh [EIP-7702](https://eips.ethereum.org/EIPS/eip-7702) account's first spend was included in a type-4 bundle, and its next operation was paid from the credit ([first spend](https://github.com/4w44h9jckz-boop/eth-blind-gas/blob/ef53c9a/results/phase-3/first-spend.json)).
+**On ERC-4337**, the payer is a staked paymaster on EntryPoint v0.9. $\kappa$ signs `userOpHash`, and its signature travels in `paymasterSignature`. In key mode the paymaster records $\kappa$ as spent, and `postOp` credits what is left of $D$ to the sender's deposit, which pays for its next operation. Validation needs 186,329 gas in key mode and 164,033 in slot mode, under ERC-7562's 500,000, of which the ticket check is 122,992 ([gas](https://github.com/4w44h9jckz-boop/eth-blind-gas/blob/c37ebeb/results/phase-2/gas.json)). Through the bundler skandha, a fresh [EIP-7702](https://eips.ethereum.org/EIPS/eip-7702) account's first spend was included in a type-4 bundle, and its next operation was paid from the credit ([first spend](https://github.com/4w44h9jckz-boop/eth-blind-gas/blob/c37ebeb/results/phase-3/first-spend.json)).
 
 ### The mempool
 
-A key-mode ticket's holder can sign many operations with $\kappa$, from different senders, and each passes validation alone. Our admission profile checks the ticket and the binding to $\kappa$ before simulation, holds at most one pending transaction per ticket, and recognises a payer by its code, so nobody keeps a list of payers. It has a Rust reference with shared vectors, and runs as [patches](https://github.com/4w44h9jckz-boop/eth-blind-gas/tree/ef53c9a/skandha) to skandha's ERC-4337 mempool and frame pool.
+A key-mode ticket's holder can sign many operations with $\kappa$, from different senders, and each passes validation alone. Our admission profile checks the ticket and the binding to $\kappa$ before simulation, holds at most one pending transaction per ticket, and recognises a payer by its code, so nobody keeps a list of payers. It has a Rust reference with shared vectors, and runs as [patches](https://github.com/4w44h9jckz-boop/eth-blind-gas/tree/c37ebeb/skandha) to skandha's ERC-4337 mempool and frame pool.
 
-> Reality check: Without the profile, a second operation under one ticket made skandha drop a whole bundle, two other users' valid operations included. With it, every duplicate was refused before simulation ([attacks](https://github.com/4w44h9jckz-boop/eth-blind-gas/blob/ef53c9a/results/phase-3/attacks.json)).
+> Reality check: Without the profile, a second operation under one ticket made skandha drop a whole bundle, two other users' valid operations included. With it, every duplicate was refused before simulation ([attacks](https://github.com/4w44h9jckz-boop/eth-blind-gas/blob/c37ebeb/results/phase-3/attacks.json)).
 
 ## Committees and Reads
 
-A committee hands its key on by resharing, and $pk$ stays the same: three committees of 4, 5 and 7 members, under one key reshared twice, issued tickets spent on both routes, and a member that answered wrongly was blamed with signed evidence ([committee](https://github.com/4w44h9jckz-boop/eth-blind-gas/blob/ef53c9a/results/phase-5/committee.json)). A ticket can also name a read server instead of a payer and pay for a private read of account state ([SimplePIR](https://eprint.iacr.org/2022/949)), so reads and gas share one crowd; 20,000 requests of each kind did not tell the two apart ([read crowd](https://github.com/4w44h9jckz-boop/eth-blind-gas/blob/ef53c9a/results/phase-5/read-crowd.json)).
+A committee hands its key on by resharing, and $pk$ stays the same: three committees of 4, 5 and 7 members, under one key reshared twice, issued tickets spent on both routes, and a member that answered wrongly was blamed with signed evidence ([committee](https://github.com/4w44h9jckz-boop/eth-blind-gas/blob/c37ebeb/results/phase-5/committee.json)). A ticket can also name a read server instead of a payer and pay for a private read of account state ([SimplePIR](https://eprint.iacr.org/2022/949)), so reads and gas share one crowd; 20,000 requests of each kind did not tell the two apart ([read crowd](https://github.com/4w44h9jckz-boop/eth-blind-gas/blob/c37ebeb/results/phase-5/read-crowd.json)).
 
 ## What Went Wrong
 
 Before each piece of work we wrote down what would show its claim wrong. Three results did:
-- **The first circuit breaker did not bound a forgery.** It counted redemptions only, so it tripped only once the pot was empty: a forger drew 92.5% of the value issued with 8 tickets bought ([forgery](https://github.com/4w44h9jckz-boop/eth-blind-gas/blob/ef53c9a/results/phase-2/forgery.json)). Evidence of unspent tickets now trips it too.
+- **The first circuit breaker did not bound a forgery.** It counted redemptions only, so it tripped only once the pot was empty: a forger drew 92.5% of the value issued with 8 tickets bought ([forgery](https://github.com/4w44h9jckz-boop/eth-blind-gas/blob/c37ebeb/results/phase-2/forgery.json)). Evidence of unspent tickets now trips it too.
 - **skandha's defaults refused the paymaster, and not because of the ticket.** Its tracer allowed precompiles 0x01 to 0x09, and the hash to the curve calls 0x10, EIP-2537's map to $\mathbb{G}_1$. [ERC-7562](https://eips.ethereum.org/EIPS/eip-7562)'s OP-062 already allows up to 0x11, and with that list the operation went through.
-- **Our first frames profile burnt valid tickets.** A malformed transaction under a valid ticket failed in simulation, and the ticket was burnt ([first run](https://github.com/4w44h9jckz-boop/eth-blind-gas/blob/ef53c9a/results/phase-4/skandha-first-run.json)). The profile now checks the payer's required shape first.
+- **Our first frames profile burnt valid tickets.** A malformed transaction under a valid ticket failed in simulation, and the ticket was burnt ([first run](https://github.com/4w44h9jckz-boop/eth-blind-gas/blob/c37ebeb/results/phase-4/skandha-first-run.json)). The profile now checks the payer's required shape first.
 
-> Reality check: One more we knew before starting. Under EIP-8141's `MAX_VERIFY_GAS` of 100,000, a node refuses every valid ticket-paid frame transaction: the validation prefix needs 138,161 gas, and the pairing check alone is 102,900 at EIP-2537's prices ([direct](https://github.com/4w44h9jckz-boop/eth-blind-gas/blob/ef53c9a/results/phase-4/direct.json)). Our runs raised it with a node flag. And with one pending transaction per non-canonical paymaster, a key's whole market would spend one ticket at a time at each node ([skandha](https://github.com/4w44h9jckz-boop/eth-blind-gas/blob/ef53c9a/results/phase-4/skandha.json)).
+> Reality check: One more we knew before starting. Under EIP-8141's `MAX_VERIFY_GAS` of 100,000, a node refuses every valid ticket-paid frame transaction: the validation prefix needs 138,161 gas, and the pairing check alone is 102,900 at EIP-2537's prices ([direct](https://github.com/4w44h9jckz-boop/eth-blind-gas/blob/c37ebeb/results/phase-4/direct.json)). Our runs raised it with a node flag. And with one pending transaction per non-canonical paymaster, a key's whole market would spend one ticket at a time at each node ([skandha](https://github.com/4w44h9jckz-boop/eth-blind-gas/blob/c37ebeb/results/phase-4/skandha.json)).
 
 ## Asks for EIP-8141 and ERC-7562
 
-For EIP-8141 ([note](https://github.com/4w44h9jckz-boop/eth-blind-gas/blob/ef53c9a/docs/notes/eip-8141.md)):
+For EIP-8141 ([note](https://github.com/4w44h9jckz-boop/eth-blind-gas/blob/c37ebeb/docs/notes/eip-8141.md)):
 - **a validation budget that fits the check**, about 140,000 gas; the 400,000 or so for canonical-contract frames proposed in [Frame Transactions and the Three Gates to Privacy](https://ethresear.ch/t/frame-transactions-and-the-three-gates-to-privacy/24666) covers it
 - **a canonical ticket paymaster template**, recognised by its code as the canonical paymaster is, with each key's terms after it
 - **a pending count bounded by reservation:** a payer holds at most $K \cdot D$, so the draft's reservation rule already limits it to $K$ pending transactions, not one
-- **[EIP-8298](https://eips.ethereum.org/EIPS/eip-8298)'s immutability scan on the template only:** the payer never runs its terms, yet for 27.1% of 100,000 random keys the terms hold an `0xA7` byte that a scan of the whole code reads as `SETCODEFROM` ([scan](https://github.com/4w44h9jckz-boop/eth-blind-gas/blob/ef53c9a/results/phase-6/setcodefrom-scan.json))
+- **[EIP-8298](https://eips.ethereum.org/EIPS/eip-8298)'s immutability scan on the template only:** the payer never runs its terms, yet for 27.1% of 100,000 random keys the terms hold an `0xA7` byte that a scan of the whole code reads as `SETCODEFROM` ([scan](https://github.com/4w44h9jckz-boop/eth-blind-gas/blob/c37ebeb/results/phase-6/setcodefrom-scan.json))
 
-For ERC-7562 ([note](https://github.com/4w44h9jckz-boop/eth-blind-gas/blob/ef53c9a/docs/notes/erc-7562.md)):
+For ERC-7562 ([note](https://github.com/4w44h9jckz-boop/eth-blind-gas/blob/c37ebeb/docs/notes/erc-7562.md)):
 - **a use-once key a paymaster can declare**, under which the mempool holds at most one pending operation. Today a duplicate fails in the bundle and counts against the paymaster, so one buyer, for the price of one ticket, can hurt the reputation of a paymaster that every buyer under the key shares
 - **a test for each precompile OP-062 allows**, so a bundler that is behind the rule finds out before a deployed paymaster does
 
